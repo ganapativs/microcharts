@@ -756,7 +756,13 @@ function PlaygroundView({
       if (decoded.theme) setTheme(decoded.theme);
       if (decoded.format) setFormatKey(decoded.format);
       if (decoded.locale) setLocale(decoded.locale);
-      if (decoded.fixture) setFixture(decoded.fixture);
+      const allowedFixtures = PLAYGROUND_CAPS[skeleton.entry.slug]?.fixtures;
+      if (
+        decoded.fixture &&
+        (decoded.fixture === DEFAULT_FIXTURE || allowedFixtures?.includes(decoded.fixture))
+      ) {
+        setFixture(decoded.fixture);
+      }
       if (decoded.animate !== undefined && skeleton.animates !== false) setAnimate(decoded.animate);
       if (Object.keys(decoded.knobs).length > 0) {
         setState((prev) => ({ ...prev, ...decoded.knobs }));
@@ -766,7 +772,7 @@ function PlaygroundView({
     return () => {
       cancelled = true;
     };
-  }, [skeleton.animates, skeleton.hasInteractive, skeleton.knobs]);
+  }, [skeleton.animates, skeleton.entry.slug, skeleton.hasInteractive, skeleton.knobs]);
 
   // Keep the address bar synchronized with non-default playground state without
   // pushing history entries, so copying the URL always shares the exact view.
@@ -808,10 +814,13 @@ function PlaygroundView({
       skeleton.knobs,
     );
     const shareUrl = `${window.location.origin}${window.location.pathname}${search}${window.location.hash}`;
-    void navigator.clipboard?.writeText(shareUrl).then(() => {
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 1800);
-    });
+    void navigator.clipboard
+      ?.writeText(shareUrl)
+      .then(() => {
+        setCopiedLink(true);
+        window.setTimeout(() => setCopiedLink(false), 1800);
+      })
+      .catch(() => {});
   };
 
   const onCopySvg = (): void => {
@@ -819,10 +828,13 @@ function PlaygroundView({
     if (!svg) return;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     if (!clone.getAttribute("xmlns")) clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    void navigator.clipboard?.writeText(clone.outerHTML).then(() => {
-      setCopiedSvg(true);
-      window.setTimeout(() => setCopiedSvg(false), 1800);
-    });
+    void navigator.clipboard
+      ?.writeText(clone.outerHTML)
+      .then(() => {
+        setCopiedSvg(true);
+        window.setTimeout(() => setCopiedSvg(false), 1800);
+      })
+      .catch(() => {});
   };
 
   const logEvent = (kind: Ev["kind"], d: Datum | null): void =>

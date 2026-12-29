@@ -101,11 +101,16 @@ async function attachMarkdownTokens(
   res: Response,
   headers: Headers,
   method: string,
+  fetchedWithGet: boolean,
 ): Promise<BodyInit | null> {
   const lenHeader = headers.get("Content-Length");
-  if (lenHeader && /^\d+$/.test(lenHeader)) {
+  if (!headers.get("Content-Encoding") && lenHeader && /^\d+$/.test(lenHeader)) {
     headers.set("x-markdown-tokens", String(Math.ceil(Number(lenHeader) / 4)));
     return bodyFor(method, res.body);
+  }
+  if (!fetchedWithGet) {
+    void res.body?.cancel();
+    return null;
   }
   const text = await res.text();
   const bytes = new TextEncoder().encode(text).byteLength;
@@ -115,7 +120,9 @@ async function attachMarkdownTokens(
 
 /** Body only on GET; a HEAD response carries the headers and nothing else. */
 function bodyFor(method: string, body: BodyInit | null): BodyInit | null {
-  return method === "HEAD" ? null : body;
+  if (method !== "HEAD") return body;
+  if (body instanceof ReadableStream) void body.cancel();
+  return null;
 }
 
 /** Render a problem in the format the caller asked for. */
@@ -208,11 +215,13 @@ export default {
         headers.set("Content-Type", "text/markdown; charset=utf-8");
         headers.set("Content-Location", mdPath);
         addVary(headers, "Accept", "Accept-Encoding");
+        addLlmsDescribedBy(headers, origin);
         addServiceDesc(headers, origin);
         maybeAddContentSignal(headers);
-        const body = await attachMarkdownTokens(mirror, headers, method);
+        const body = await attachMarkdownTokens(mirror, headers, method, true);
         return new Response(body, { status: 200, headers });
       }
+      void mirror.body?.cancel();
       // No mirror: fall through to HTML, or to the 406 below if this client
       // cannot read HTML either.
     }
@@ -268,7 +277,7 @@ export default {
       maybeAddContentSignal(headers);
       const ct = (headers.get("Content-Type") ?? "").toLowerCase();
       if (ct.startsWith("text/markdown") || pathname.endsWith(".md")) {
-        const body = await attachMarkdownTokens(response, headers, method);
+        const body = await attachMarkdownTokens(response, headers, method, method === "GET");
         return new Response(body, {
           status: response.status,
           statusText: response.statusText,

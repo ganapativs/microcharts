@@ -107,9 +107,15 @@ export function decodePlaygroundSearch(
     } else if (knob.kind === "segmented") {
       if (knob.options.includes(raw)) out.knobs[knob.key] = raw;
     } else if (knob.kind === "range") {
+      if (raw.trim() === "") continue;
       const n = Number(raw);
       if (Number.isFinite(n)) {
-        out.knobs[knob.key] = Math.min(knob.max, Math.max(knob.min, n));
+        const clamped = Math.min(knob.max, Math.max(knob.min, n));
+        const step = knob.step && knob.step > 0 ? knob.step : 1;
+        const snapped = knob.min + Math.round((clamped - knob.min) / step) * step;
+        const decimals = (String(step).split(".")[1] ?? "").length;
+        const clean = decimals > 0 ? Number(snapped.toFixed(decimals)) : snapped;
+        out.knobs[knob.key] = Math.min(knob.max, Math.max(knob.min, clean));
       }
     }
   }

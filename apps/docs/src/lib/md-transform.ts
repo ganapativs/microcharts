@@ -18,6 +18,9 @@ import { interactionNote } from "./charts/interaction-note.ts";
 import { DOCS_CODE } from "./charts/docs-code.generated.ts";
 import { SHADCN_CHARTS, TREMOR } from "./competitor-facts.ts";
 import chartSizes from "./chart-sizes.json" with { type: "json" };
+import entries from "./charts/entries.generated.json" with { type: "json" };
+
+const STABLE_CATALOG_TOTAL = entries.filter((e) => e.status === "stable").length;
 
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``;
 
@@ -237,12 +240,7 @@ export function expandComponents(md: string, resolveChart?: ResolveChart): strin
   // Inline measured facts & comparison tables for new pages
   const sizesMap = chartSizes as Record<string, { static?: number; interactive?: number }>;
   const spark = sizesMap.sparkline;
-  out = out.replace(/<CatalogTotal\s*\/>/g, () => {
-    const count = Object.keys(sizesMap).filter(
-      (k) => k !== "motion" && k !== "theme" && k !== "index",
-    ).length;
-    return String(count);
-  });
+  out = out.replace(/<CatalogTotal\s*\/>/g, () => String(STABLE_CATALOG_TOTAL));
   out = out.replace(/<SizeMarketing\s*\/>/g, "~2–7 kB interactive · ~1–4 kB static");
   out = out.replace(
     /<ChartSize\s+slug=["']([^"']+)["'](?:\s+which=["'](static|interactive|both)["'])?\s*\/>/g,

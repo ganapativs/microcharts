@@ -68,7 +68,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       {isIntro ? (
         <script type="application/ld+json">{jsonLdScript(faqJsonLd(DOCS_INTRO_FAQS))}</script>
       ) : null}
-      <div className="flex flex-1 flex-col gap-4">
+      <div id="main-content" className="flex flex-1 flex-col gap-4">
         <DocsTitle className="docs-h1">{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0 text-base">{page.data.description}</DocsDescription>
         <div className="flex flex-row items-center gap-1.5 border-b border-hairline pb-6">

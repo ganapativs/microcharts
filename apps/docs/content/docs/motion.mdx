@@ -41,7 +41,7 @@ The entrance follows five rules:
   a single wipe instead of spawning one animation per cell.
 - **Not while something already moves.** Nine charts take no entrance: `TallyMarks`, `DicePips`, `MoonPhase`,
   `Hourglass`, `BreathingDot`, `HeartbeatBlip`, `CometTrail`, `OrbitStatus`, and `TokenConfidence`. Each runs a
-  continuous ambient loop, and the loop is the motion — an entrance would start by fighting it. `CometTrail` is also a
+  continuous ambient loop, and the loop is the motion — an entrance would start by overriding it. `CometTrail` is also a
   unit picker, which is unrelated: you can hover a chart that is already moving.
 
 Easing and stagger are fixed per archetype and never derive from the data, so a bigger change does not get a slower

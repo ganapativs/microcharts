@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { CodeBlock, Pre, type CodeBlockProps } from "fumadocs-ui/components/codeblock";
 import { lexJsx, type Tok } from "@/lib/jsx-lex";
 import { lexConfig, type ConfigLang } from "@/lib/config-lex";
@@ -14,6 +14,34 @@ function tokenize(code: string, lang: string): Tok[] {
     return lexJsx(code);
   }
   return [{ text: code, at: 0 }];
+}
+
+/**
+ * Split a flat token stream on `\n` into per-line token arrays so each row
+ * renders inside a `<span className="line">` matching Fumadocs `<Pre>`'s
+ * `*:flex *:flex-col` contract.
+ */
+export function splitTokenLines(tokens: readonly Tok[]): Tok[][] {
+  const lines: Tok[][] = [[]];
+  for (const tok of tokens) {
+    if (!tok.text.includes("\n")) {
+      lines[lines.length - 1]!.push(tok);
+      continue;
+    }
+    const parts = tok.text.split("\n");
+    let offset = tok.at;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i]!;
+      if (i > 0) lines.push([]);
+      if (part.length > 0) {
+        lines[lines.length - 1]!.push(
+          tok.cls ? { text: part, cls: tok.cls, at: offset } : { text: part, at: offset },
+        );
+      }
+      offset += part.length + 1;
+    }
+  }
+  return lines;
 }
 
 /**
@@ -35,21 +63,28 @@ export function LeanCodeBlock({
   code: string;
   codeblock?: CodeBlockProps;
 }) {
-  const tokens = useMemo(() => tokenize(code, lang), [code, lang]);
+  const lines = useMemo(() => splitTokenLines(tokenize(code, lang)), [code, lang]);
 
   return (
     <CodeBlock {...codeblock}>
       <Pre>
         <code className="font-mono text-[0.8125rem] leading-[1.65]">
-          {tokens.map((t) =>
-            t.cls ? (
-              <span key={t.at} className={t.cls}>
-                {t.text}
+          {lines.map((line, i) => (
+            <Fragment key={i}>
+              <span className="line">
+                {line.map((t) =>
+                  t.cls ? (
+                    <span key={t.at} className={t.cls}>
+                      {t.text}
+                    </span>
+                  ) : (
+                    t.text
+                  ),
+                )}
               </span>
-            ) : (
-              t.text
-            ),
-          )}
+              {i < lines.length - 1 ? "\n" : null}
+            </Fragment>
+          ))}
         </code>
       </Pre>
     </CodeBlock>

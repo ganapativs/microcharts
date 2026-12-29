@@ -452,9 +452,24 @@ export function buildOpenApi() {
           properties: {
             $schema: { type: "string", format: "uri" },
             name: { type: "string", examples: ["io.github.ganapativs/microcharts"] },
+            title: { type: "string", examples: ["microcharts MCP"] },
             description: { type: "string" },
             version: { type: "string" },
             websiteUrl: { type: "string", format: "uri" },
+            icons: {
+              type: "array",
+              description: "Light and dark server icons (SVG and PNG).",
+              items: {
+                type: "object",
+                required: ["src"],
+                properties: {
+                  src: { type: "string", format: "uri" },
+                  mimeType: { type: "string" },
+                  sizes: { type: "array", items: { type: "string" } },
+                  theme: { type: "string", enum: ["light", "dark"] },
+                },
+              },
+            },
             repository: { type: "object" },
             packages: {
               type: "array",

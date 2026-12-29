@@ -145,7 +145,7 @@ export async function ChartDocPage({ slug }: { slug: string[] }) {
           }),
         )}
       </script>
-      <div className="flex flex-1 flex-col gap-4">
+      <div id="main-content" className="flex flex-1 flex-col gap-4">
         <DocsTitle className="docs-h1">{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0 text-base">{page.data.description}</DocsDescription>
         {entry ? <EncodingFacts entry={entry} /> : null}

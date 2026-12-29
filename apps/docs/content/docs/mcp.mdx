@@ -14,7 +14,7 @@ spawns.
 
 ## Add it to your client
 
-The package ships a `microcharts-mcp` binary, so every client below spawns the same thing — `npx -y @microcharts/mcp`.
+The package ships a `microcharts-mcp` binary, so every client below spawns the same command: `npx -y @microcharts/mcp`.
 There is no install step of your own: `npx` fetches it on first run.
 
 Open yours for its command, its config format, and where the file lives.
@@ -22,8 +22,8 @@ Open yours for its command, its config format, and where the file lives.
 <McpClients />
 
 A client that isn't listed takes the same two values, whatever it names the fields: the command is `npx`, and the
-arguments are `-y` and `@microcharts/mcp`. A client that reaches remote connectors only — ChatGPT on the web, a hosted
-agent builder, a browser-only IDE — cannot spawn a local process at all. Point it at [`/llms.txt`](/llms.txt) and
+arguments are `-y` and `@microcharts/mcp`. A client that reaches remote connectors only (ChatGPT on the web, a hosted
+agent builder, a browser-only IDE) cannot spawn a local process. Point it at [`/llms.txt`](/llms.txt) and
 [`/catalog.json`](/catalog.json) instead.
 
 <Callout type="info">
@@ -41,8 +41,8 @@ Three ways a model can end up with a correct chart. They stack; none replaces th
 | **Read** | [`/llms.txt`](/llms.txt), [`/catalog.json`](/catalog.json) | The true API, so the code it writes compiles.         |
 | **Call** | This server                                                | A rendered mark, plus the sentence that describes it. |
 
-Emit is for a surface you control, where you can map a block to a component. Call is for a surface you don't control — a
-chat reply, a terminal, an email draft — where the model needs the finished mark rather than an instruction to draw one.
+Emit is for a surface you control, where you can map a block to a component. Call is for a surface you don't control (a
+chat reply, a terminal, an email draft) where the model needs the finished mark directly.
 
 ## The three tools
 
@@ -75,14 +75,14 @@ Rank the 106 chart types against a question written in plain language.
 ]
 ```
 
-`why` is the `bestFor` phrase that matched, quoted back rather than generated. An optional `dataShape` argument filters
-to the shape you already have.
+`why` quotes the matched `bestFor` phrase directly from the catalog. An optional `dataShape` argument filters to the
+shape you already have.
 
 ### `get_microchart`
 
 Everything needed to wire one chart: import paths, its own props plus the
 [shared grammar](/docs/quickstart#the-shared-grammar), best/avoid guidance, the authored box, its gotchas, a
-copy-runnable example, and `sample` — that same example as JSON props.
+copy-runnable example, and `sample`, which encodes that same example as JSON props.
 
 ```json title="call"
 { "slug": "bullet" }
@@ -115,7 +115,7 @@ carries what a prop description cannot: documented caps, inputs the component de
 
 ### `render_microchart`
 
-Render to a self-contained SVG plus its generated alt text — for a surface that cannot run React.
+Render to a self-contained SVG plus its generated alt text for a surface that cannot run React.
 
 ```json title="call"
 { "type": "sparkline", "data": [132, 148, 141, 165, 159, 182] }
@@ -178,7 +178,7 @@ Alongside the three tools, the server publishes two static resources, one resour
 - **`microcharts://catalog`**: every chart type with its props, data shape, encoding, and the `@microcharts/react`
   version the snapshot was cut from.
 - **`microcharts://agent-setup`**: the same paste-and-run setup prompt served at [`/agent-setup.md`](/agent-setup.md),
-  for when the assistant should wire the library into a repo rather than render a one-off.
+  for wiring the library into a repo.
 - **`microcharts://charts/{slug}`**: a resource template returning one chart's JSON spec (with resource listing and
   `slug` completion), so a client can fetch a single chart without loading the whole catalog.
 
@@ -197,9 +197,9 @@ Alongside the three tools, the server publishes two static resources, one resour
 
 ### Render, on a surface that can't run React
 
-You're talking through last quarter's numbers in a desktop assistant. Instead of describing the trend, it calls
-`render_microchart` and puts a real sparkline in the reply, with the alt text attached, so the sentence and the mark
-carry the same reading. Nothing on the client side has to understand the grammar.
+You're talking through last quarter's numbers in a desktop assistant. It calls `render_microchart` and puts a real
+sparkline in the reply, with the alt text attached, so the sentence and the mark carry the same reading. Nothing on the
+client side has to understand the grammar.
 
 </Step>
 
@@ -253,8 +253,7 @@ same guarantees the components make; [Accessibility](/docs/accessibility) has th
 
 ### Calls it refuses, and what it says
 
-Refusals come back as tool errors with the fix in the message, so the model can correct itself in one turn instead of
-retrying blind:
+Refusals come back as tool errors with the fix in the message, so the model can correct itself in one turn:
 
 | Call                                         | Error                                                                                          |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -268,19 +267,19 @@ retrying blind:
 | Props that would produce an unrenderable box | ``"sparkline" produced an invalid -5×20 box — check that `width`/`height` … are positive``     |
 
 The size limits are deliberate. A series big enough to produce megabytes of markup is a mistake upstream, and returning
-it would fill the model's context instead of helping.
+it would bloat the model's context.
 
 ### What comes back
 
-Every render carries `role="img"` and the generated accessible name, so the mark is usable the moment it lands.
+Every render carries `role="img"` and the generated accessible name, so the mark is usable the moment it renders.
 
 - **`format: "svg"` (default)** embeds the stylesheet inside the SVG, so the result stands alone. Because the embedded
   CSS is the real stylesheet, the mark still answers `prefers-color-scheme`, `forced-colors`, and
-  `prefers-reduced-motion` wherever it lands: a chart pasted into a dark-themed client is drawn for dark.
+  `prefers-reduced-motion` wherever it renders: a chart pasted into a dark-themed client draws for dark.
 - **`format: "bare"`** drops the embedded CSS for a page that already loads `@microcharts/react/styles.css`. It is much
   smaller per response, and the right choice inside your own app.
 - **`mimeType`** is `image/svg+xml` for most charts. `Delta` and `TokenConfidence` are inline **text** marks, so they
-  come back as `text/html` with `width`/`height` of `0`: they size to the font around them, not to a pixel box.
+  come back as `text/html` with `width`/`height` of `0`: they size to the surrounding font.
 - **`library`** is the `@microcharts/react` version that drew it.
 
 ### Props that do cross a tool call
@@ -311,8 +310,8 @@ Reach for the component instead when you need any of these:
   design, which is also why nothing you chart leaves the process.
 - **It doesn't touch your project.** No files written, no dependencies installed. To wire the library into a repo, use
   the [agent setup prompt](/docs/quickstart#set-up-with-an-ai-agent) instead.
-- **Chart props are a closed set.** Arbitrary `data-*` or `aria-*` attributes are not forwarded. That is a library
-  decision, not a limit of the transport.
+- **Chart props are a closed set.** Arbitrary `data-*` or `aria-*` attributes are not forwarded; the library itself
+  closes the prop set.
 
 ## Versioning and compatibility
 
@@ -326,9 +325,9 @@ automatically. Pin the server, not the library, if you need a reproducible rende
 ## Adding a chart
 
 For contributors: nothing about a new chart is written by hand here. The server's catalog is generated from the same
-chart registry that drives this site, and a test re-derives it from those sources on every run. A chart that lands in
-the library without the snapshot being regenerated fails CI instead of shipping a server whose catalog is missing it.
-The rendered sample for every stable chart is exercised in that same suite.
+chart registry that drives this site, and a test re-derives it from those sources on every run. A chart that ships in
+the library without the snapshot being regenerated fails CI before the server can ship with a stale catalog. The
+rendered sample for every stable chart is exercised in that same suite.
 
 ---
 

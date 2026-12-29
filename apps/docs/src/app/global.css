@@ -827,6 +827,14 @@ body {
   background-image: radial-gradient(circle at 1px 1px, rgba(20, 18, 15, 0.06) 1px, transparent 0);
   background-size: 11px 11px;
   color-scheme: light;
+  /* Scope light chrome vars so overlays like ReadoutTile keep crisp dark-on-paper
+     contrast when previewing print/eink in dark mode. */
+  --color-fd-card: #fdfcfa;
+  --color-fd-foreground: #1a1a1a;
+  --color-fd-muted: #eceae4;
+  --color-fd-muted-foreground: #5c5953;
+  --color-fd-primary: #14507a;
+  --hairline: color-mix(in oklab, #1a1815 14%, transparent);
 }
 /* Paper-stock playground preview: keep print/eink inks dark on warm paper even
    when the site or OS is in dark mode. */
@@ -2019,6 +2027,8 @@ div:where(
   }
   :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .ghost-ctrl:hover {
     -webkit-backdrop-filter: none;
@@ -2053,6 +2063,8 @@ div:where(
   }
   :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: inset 0 0 0 1px var(--color-fd-foreground);
   }
 }

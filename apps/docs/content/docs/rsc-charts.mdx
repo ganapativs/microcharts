@@ -5,7 +5,7 @@ description: >-
   /interactive entries where needed.
 ---
 
-Most React chart libraries assume a browser. They call `useState`, `useEffect`, or `ResizeObserver` on mount, which
+Most React chart libraries require a browser. They call `useState`, `useEffect`, or `ResizeObserver` on mount, which
 forces every chart behind a `'use client'` boundary and ships the charting runtime to the browser even when nobody
 hovers the chart.
 
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
 ```
 
 Import `@microcharts/react/styles.css` once in your root layout (`app/layout.tsx`). Because the SVG carries a `viewBox`
-and CSS variables (`--mc-*`), it scales cleanly and respects dark mode on the first byte of HTML.
+and CSS variables (`--mc-*`), it scales cleanly and reads dark mode on the first byte of HTML.
 
 ## Opt into client interactivity selectively
 

@@ -72,10 +72,14 @@ describe("docs surface DESIGN.md invariants", () => {
 
     const reducedTrans =
       /@media\s*\(prefers-reduced-transparency:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
-    expect(reducedTrans).toContain(":root[data-rail-scrolled] .glass-rail");
+    expect(reducedTrans).toMatch(
+      /:root\[data-rail-scrolled\]\s+\.glass-rail\s*\{[^}]*backdrop-filter:\s*none/,
+    );
 
     const highContrast = /@media\s*\(prefers-contrast:\s*more\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
-    expect(highContrast).toContain(":root[data-rail-scrolled] .glass-rail");
+    expect(highContrast).toMatch(
+      /:root\[data-rail-scrolled\]\s+\.glass-rail\s*\{[^}]*backdrop-filter:\s*none/,
+    );
   });
 
   it("hoists .docs-h1 and deletes dead --text-fluid-* tokens", () => {
