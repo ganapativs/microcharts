@@ -87,6 +87,7 @@ export function CalendarStrip(props: InteractiveCalendarStripProps): React.React
   const hostRef = useRef<HTMLSpanElement>(null);
   useEntrance(hostRef, "reveal", animate);
 
+  // oxlint-disable-next-line react/purity -- defaults `end` to today when omitted
   const endDay = useMemo(() => end ?? new Date(), [end]);
   const geo = useMemo(
     () =>

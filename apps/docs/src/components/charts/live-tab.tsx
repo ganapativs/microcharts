@@ -187,9 +187,13 @@ export function LiveTab({ live }: { live: Live }) {
   // once, rather than spamming the live region on every chunk.
   const [announce, setAnnounce] = useState("");
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- announce only on phase transitions, not per chunk
     if (live.phase === "thinking") setAnnounce("Generating a report…");
+    // oxlint-disable-next-line react/set-state-in-effect -- announce only on phase transitions, not per chunk
     else if (live.phase === "done") setAnnounce(speakLiveReply(live.text));
+    // oxlint-disable-next-line react/set-state-in-effect -- announce only on phase transitions, not per chunk
     else if (live.phase === "error") setAnnounce("The on-device model didn’t answer. Ask again.");
+    // oxlint-disable-next-line react/set-state-in-effect -- announce only on phase transitions, not per chunk
     else setAnnounce("");
     // live.text is final by the time phase settles; keying on it would announce
     // every chunk.
