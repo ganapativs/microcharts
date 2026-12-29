@@ -957,3 +957,11 @@ html.dark .surface .shot {
     outline-color: Highlight;
   }
 }
+
+/* On paper: never stamp the fixed catalog dock or sticky header across pages. */
+@media print {
+  .g2-dock,
+  :root[data-g2-mounted] header.glass-rail {
+    display: none !important;
+  }
+}

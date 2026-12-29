@@ -114,7 +114,7 @@ function Cell({ name, mark, children }: { name: string; mark: string; children: 
     <figure className="not-prose m-0 flex flex-col gap-3 rounded-xl border border-hairline p-4">
       <figcaption className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold tracking-tight">{name}</span>
-        <span className="mono-label rounded-full border border-hairline px-2 py-0.5">{mark}</span>
+        <span className="mono-label opacity-70">{mark}</span>
       </figcaption>
       {/* Charts render at their intrinsic viewBox width (some carry a right-hand
           label gutter wider than the base width); cap to the cell and center so

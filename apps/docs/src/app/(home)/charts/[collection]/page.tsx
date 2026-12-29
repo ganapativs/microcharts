@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: hub.title,
     description: hub.description,
     path: `/charts/${hub.key}`,
+    markdown: `/charts/${hub.key}.md`,
     keywords: [
       hub.label.toLowerCase(),
       "react microcharts",

@@ -223,7 +223,7 @@ export function ChartChooser() {
     body: (
       <section>
         <div className="mb-1 flex items-baseline justify-between gap-4">
-          <h3 className="display text-lg text-fd-foreground">{j.q}</h3>
+          <h3 className="text-lg font-semibold tracking-[-0.013em] text-fd-foreground">{j.q}</h3>
           <span className="mono-label shrink-0 tabular-nums opacity-55">
             {j.slugs.length.toString().padStart(2, "0")}
           </span>

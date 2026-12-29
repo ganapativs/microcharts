@@ -40,6 +40,14 @@ Wrap with `mc-inline`, drop endpoint dots, mark decorative when the sentence alr
   </p>
 </LiveDemo>
 
+### How `.mc-inline` seats a chart
+
+Every chart emits an inline seat from its own plot geometry (`seat: "floor"` for bars and areas that stand on the text
+baseline; `seat: "center"` for symmetric marks and win/loss strips centered on the cap band). `Delta` and
+`TokenConfidence` render inline HTML and own their own baseline without a `.mc-inline` wrapper:
+
+<InlineSeatDemo />
+
 ### In a table cell
 
 <LiveDemo label="Table cell">

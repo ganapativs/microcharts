@@ -13,25 +13,19 @@
  */
 import { notFound, problemMarkdown } from "./agent-errors";
 import { STABLE_CHARTS } from "./catalog";
-import { COLLECTIONS } from "./collections";
+import { COLLECTIONS, getCollection } from "./collections";
 import { CATALOG, SIZE, SIZE_MARKETING } from "./docs-facts";
-import { SHOWCASE } from "./showcase";
+import {
+  machineSurfacesBlock,
+  renderCollectionMarkdown,
+  renderExampleMarkdown,
+} from "./page-mirror-render";
+import { SHOWCASE, getShowcase } from "./showcase";
 import { SITE, abs } from "./site";
 
 /** The block every twin ends with: where to go for the machine-readable set. */
 function machineSurfaces(): string {
-  return [
-    "## Machine-readable surfaces",
-    "",
-    `- [${abs("/llms.txt")}](${abs("/llms.txt")}) — index of this site, written for agents.`,
-    `- [${abs("/llms-full.txt")}](${abs("/llms-full.txt")}) — every documentation page as one file.`,
-    `- [${abs("/catalog.json")}](${abs("/catalog.json")}) — all ${CATALOG.total} chart types with props and data shapes.`,
-    `- [${abs("/api/charts.json")}](${abs("/api/charts.json")}) — the same catalog as an index, one chart per fetch.`,
-    `- [${abs("/openapi.json")}](${abs("/openapi.json")}) — OpenAPI 3.1 description of every endpoint here.`,
-    `- [${abs("/agent-setup.md")}](${abs("/agent-setup.md")}) — paste-and-run setup prompt for a coding agent.`,
-    "",
-    "Any page on this site answers `Accept: text/markdown` with its Markdown twin, and every twin is also fetchable by adding `.md` to the URL.",
-  ].join("\n");
+  return machineSurfacesBlock(CATALOG.total);
 }
 
 /** `/` — what the library is, how to install it, where everything else lives. */
@@ -146,6 +140,22 @@ Logos, wordmarks and color for writing about microcharts. The full set, includin
 
 ${machineSurfaces()}
 `;
+}
+
+/** `/charts/<collection>` — one shelf of the catalog. */
+export function collectionMarkdown(collection: string): string | null {
+  const hub = getCollection(collection);
+  if (!hub) return null;
+  const charts = STABLE_CHARTS.filter((c) => c.collection === hub.key);
+  return renderCollectionMarkdown(hub, charts, CATALOG.total);
+}
+
+/** `/examples/<slug>` — one deployed example app. */
+export function exampleMarkdown(slug: string): string | null {
+  const app = getShowcase(slug);
+  if (!app) return null;
+  const bySlug = new Map(STABLE_CHARTS.map((c) => [c.slug, c] as const));
+  return renderExampleMarkdown(app, bySlug, CATALOG.total);
 }
 
 /** `/404.md` — the recovery note, as a static file for hosts with no Worker. */

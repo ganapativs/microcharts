@@ -1,4 +1,4 @@
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { LeanCodeBlock } from "@/components/ui/lean-code-block";
 import { AI_SNIPPETS } from "@/lib/ai-snippets";
 
 /**
@@ -9,5 +9,5 @@ import { AI_SNIPPETS } from "@/lib/ai-snippets";
 export function Snippet({ id }: { id: keyof typeof AI_SNIPPETS }) {
   const s = AI_SNIPPETS[id];
   if (!s) return null;
-  return <DynamicCodeBlock lang={s.lang} code={s.code} />;
+  return <LeanCodeBlock lang={s.lang} code={s.code} />;
 }

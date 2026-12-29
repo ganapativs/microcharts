@@ -25,11 +25,12 @@ gitignored so installs stay local to the machine. Public deploys are **`noindex`
 | 6   | **atlas-realestate**   | Vite + React 19       | 4006 | **vivid** preset, histogram / quadrant-dot / dumbbell / slope / percentile-ladder, dense tables                                      |
 | 7   | **cortex-ai**          | Vite + React 19       | 4007 | LLM/agent eval + observability — token-confidence, calibration-strip, confusion-grid, rubric-strip, trace-fold, waveform, star-spoke |
 
-Together they cover: **all 106 chart types**, static vs interactive entries, all five theme presets + dark +
-**print/eink**, categorical palettes, inline-in-text and inline-in-table, annotations (`Threshold` / `Marker` /
-`TargetZone` / `Callout`), `animate`, `format`/`domain` scaling, **picker callbacks** (`onActive` / `onSelect` /
-`selectedIndex`), **`readout={false}` + `datum.formatted`**, **`SparkGroup`**, **`defineTheme` + `MicroProvider`**, and
-responsive reflow (tested at 375 / 768 / 1280). Each app is a multi-section product with light+dark support.
+Together they cover: **all 106 chart types**, static vs interactive entries, all six theme presets (modern, editorial,
+mono, vivid, print, eink) + dark, categorical palettes, inline-in-text and inline-in-table, annotations (`Threshold` /
+`Marker` / `TargetZone` / `Callout`), `animate`, `format`/`domain` scaling, **picker callbacks** (`onActive` /
+`onSelect` / `selectedIndex`), **`readout={false}` + `datum.formatted`**, **`SparkGroup`**, **`defineTheme` +
+`MicroProvider`**, and responsive reflow (tested at 375 / 768 / 1280). Each app is a multi-section product with
+light+dark support.
 
 ## Feature matrix
 

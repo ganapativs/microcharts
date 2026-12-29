@@ -16,6 +16,7 @@ import { AI_LOGOS } from "./ai-logos.ts";
 import { MCP_CLIENT_GROUPS } from "./mcp-clients.ts";
 import { interactionNote } from "./charts/interaction-note.ts";
 import { DOCS_CODE } from "./charts/docs-code.generated.ts";
+import chartSizes from "./chart-sizes.json" with { type: "json" };
 
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``;
 
@@ -160,6 +161,9 @@ const VISUAL_ONLY = [
   "CatalogFacts",
   "PackageTabs",
   "ChartChooser",
+  "MotionShowcase",
+  "A11yInspector",
+  "InlineSeatDemo",
 ];
 
 /**
@@ -222,6 +226,12 @@ export function expandComponents(md: string, resolveChart?: ResolveChart): strin
   out = out.replace(/<FourContexts\s+slug=["']([^"']+)["']\s*\/>/g, (_m, slug) =>
     fourContextsMarkdown(slug),
   );
+
+  // <MotionSize /> → measured gzip of `@microcharts/react/motion`
+  out = out.replace(/<MotionSize\s*\/>/g, () => {
+    const motionKb = (chartSizes as Record<string, { static?: number }>).motion?.static;
+    return motionKb !== undefined ? `${motionKb} kB gzip` : "";
+  });
 
   // <Snippet id="x" /> → the real code block
   out = out.replace(/<Snippet\s+id=["']([^"']+)["']\s*\/>/g, (_m, id) => {

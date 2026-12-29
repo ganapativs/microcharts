@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CHART_GZIP } from "@/lib/stats";
-import { CATALOG, SIZE, SIZE_MARKETING } from "@/lib/docs-facts";
+import { CATALOG, MOTION_ENGINE_KB, SIZE, SIZE_MARKETING } from "@/lib/docs-facts";
 import {
   CHART_JS,
   MUI_X_CHARTS,
@@ -36,6 +36,12 @@ export function ChartSize({
 
 export function SizeMarketing() {
   return <span>{SIZE_MARKETING}</span>;
+}
+
+/** CI-measured gzip of `@microcharts/react/motion`, read from `size-snapshot.json`. */
+export function MotionSize() {
+  if (MOTION_ENGINE_KB === undefined) return null;
+  return <span className="tabular-nums">{MOTION_ENGINE_KB} kB gzip</span>;
 }
 
 /** Shared comparison table — rides the site's `.prose table` panel shell (same

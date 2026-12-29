@@ -4,22 +4,14 @@
 @import "@microcharts/react/styles.css";
 
 /*
- * Docs chrome: frosted glass tokens + reusable classes (.glass, .panel,
- * .cta-accent, .ghost-ctrl). Charts stay opaque — never blurred here.
+ * Docs chrome: flat matte panels, inset accent hover, ink + rule controls,
+ * and frosted floating overlays. Charts stay opaque — never blurred here.
  */
 
 @theme {
   --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-src), ui-monospace, "SF Mono", monospace;
   --font-display: var(--font-display-src), ui-sans-serif, system-ui, sans-serif;
-
-  /* Fluid type ramp for the marketing surface. Pulled down to the docs scale
-     2026-07-26: a doc title is 2.15rem/500, and the marketing pages were
-     running a full step above it, which is most of why they read synthetic.
-     The h2 ceiling now lands just under the doc title, so a section heading is
-     never louder than the page it links to. */
-  --text-fluid-hero: clamp(2.1rem, 1.4rem + 2.9vw, 3.2rem);
-  --text-fluid-h2: clamp(1.5rem, 1.12rem + 1.5vw, 2.2rem);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -74,6 +66,8 @@
   --faint: var(--color-fd-muted-foreground);
   --rule: var(--color-fd-border);
   --signal: var(--accent);
+  /* Shared hover accent edge — same weight as surface.css so docs & marketing respond identically. */
+  --edge-accent: color-mix(in oklab, var(--mc-accent) 42%, transparent);
 
   /* Glass material (light): translucent frost, thin rim, soft bevel, matte grain.
      Keep cool field (not warm cream); avoid blue panel tint (split UI). */
@@ -188,6 +182,7 @@
   --color-fd-ring: var(--accent);
 
   --signal: var(--accent);
+  --edge-accent: color-mix(in oklab, var(--mc-accent) 62%, transparent);
 
   /* ── Liquid glass material (dark) ── bright cool bevel; the field glows
      through the translucent surface. */
@@ -655,11 +650,30 @@ body {
   );
 }
 /* Fixed layers have no meaning on a sheet — under a paginated medium they paint
-   on every page. */
+   on every page. Strip floating chrome and preserve chart ink on paper. */
 @media print {
   .site-grain,
-  .site-wash {
-    display: none;
+  .site-wash,
+  header.glass-rail,
+  .site-nav-sheet,
+  #nd-sidebar,
+  #nd-tocnav,
+  footer canvas,
+  .g2-dock,
+  .appearance-popover,
+  .agent-prompt-actions,
+  [data-print-hide] {
+    display: none !important;
+  }
+  .mc-root {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .panel,
+  figure,
+  .sandbox,
+  .command-well {
+    break-inside: avoid;
   }
 }
 ::selection {
@@ -711,6 +725,29 @@ body {
   font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.06;
+}
+
+/* Shared docs page title — hoisted from docs/[[...slug]]/page.tsx and chart-doc-page.tsx. */
+.docs-h1 {
+  font-family: var(--font-display);
+  font-size: 2.15em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+/* Underlined inline link — shared across docs and marketing surfaces. */
+.ulink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--accent) 42%, transparent);
+  transition:
+    color 0.18s var(--ease-out-expo),
+    text-decoration-color 0.18s var(--ease-out-expo);
+}
+.ulink:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 /* The footer wordmark's face. The canvas draws "microcharts" itself, so it reads
@@ -789,6 +826,29 @@ body {
   background-color: #f7f6f3;
   background-image: radial-gradient(circle at 1px 1px, rgba(20, 18, 15, 0.06) 1px, transparent 0);
   background-size: 11px 11px;
+  color-scheme: light;
+}
+/* Paper-stock playground preview: keep print/eink inks dark on warm paper even
+   when the site or OS is in dark mode. */
+.preset-paper [data-mc-theme="print"] {
+  --mc-stroke: #1a1a1a;
+  --mc-neutral: #666666;
+  --mc-positive: #0c6249;
+  --mc-negative: #a33f22;
+  --mc-accent: #14507a;
+  --mc-moon: #7a5a12;
+  --mc-band: color-mix(in oklab, #1a1a1a 9%, transparent);
+  --mc-stroke-width: 1.25;
+}
+.preset-paper [data-mc-theme="eink"] {
+  --mc-stroke: #000000;
+  --mc-positive: #000000;
+  --mc-negative: #595959;
+  --mc-neutral: #8c8c8c;
+  --mc-accent: #000000;
+  --mc-moon: #000000;
+  --mc-band: color-mix(in oklab, #000000 14%, transparent);
+  --mc-stroke-width: 2;
 }
 
 /* Ink surface — the dark twin of .preset-paper. A fixed near-black "page" (never
@@ -816,22 +876,21 @@ body {
   background-size: 100% 1.5px;
 }
 
-/* Glass material: .glass / .glass-strong / .glass-lift. Charts never get these. */
+/* Flat matte panel material (.panel / .glass) and floating overlay frost (.glass-strong).
+   Charts never get these. Nothing on the docs surface lifts, glows, or casts ambient shadows. */
 @layer components {
-  /* Portal plate — translucent matte surface, quiet 50% rim, ambient shadow
-     only (no bevel / no backdrop stack). Docs chrome: the marketing surface has
-     no elevation at all, and builds its own plates from a single edge. */
+  /* Docs plate — one hairline edge, no elevation, no glass rim/shadow. */
   .glass,
   .panel {
     position: relative;
     isolation: isolate;
-    background-color: var(--glass-surface);
+    background-color: var(--color-fd-card);
     border-radius: var(--radius-panel);
-    border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent);
-    box-shadow: var(--glass-shadow);
+    border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent);
+    box-shadow: inset 0 0 0 1px transparent;
     transition:
-      border-color 0.32s var(--ease-out-quint),
-      box-shadow 0.32s var(--ease-out-quint);
+      border-color 0.18s var(--ease-out-expo),
+      box-shadow 0.18s var(--ease-out-expo);
   }
   .glass-strong {
     /* Floating overlays (appearance menu) — near-opaque so page ink can't
@@ -840,38 +899,43 @@ body {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   }
-  /* Interactive hover: accent rim + lift. */
-  .glass-lift {
+  /* Reachable card link on the docs surface: inset --edge-accent hover,
+     pointer-down scale press, zero translateY or elevation shadow. */
+  .docs-card-link {
     transition:
-      box-shadow 0.32s var(--ease-out-quint),
-      border-color 0.32s var(--ease-out-quint),
-      transform 0.32s var(--ease-out-quint);
+      border-color 0.18s var(--ease-out-expo),
+      box-shadow 0.18s var(--ease-out-expo),
+      transform 0.12s var(--ease-out-expo);
   }
-  /* Gate the hover lift behind a real pointer — a touch tap fires :hover and
-     would leave the card lifted mid-navigation. Colour/shadow-only hover is fine
-     on touch; the transform is the part that must not fire without a cursor. */
-  @media (hover: hover) and (pointer: fine) {
-    .glass-lift:hover {
-      border-color: color-mix(in oklab, var(--accent) 42%, var(--hairline));
-      box-shadow: var(--glass-edge-lift), var(--glass-shadow-lift);
-      transform: translateY(-2px);
+  .docs-card-link:hover,
+  .docs-card-link:focus-within {
+    border-color: var(--edge-accent);
+    box-shadow: inset 0 0 0 1px var(--edge-accent);
+  }
+  .docs-card-link:active {
+    transform: scale(0.99);
+  }
+
+  /* Origin-aware floating popover (AppearanceMenu) — scales from trigger,
+     no blur filter, no @keyframes, interruptible transition ≤ 180ms. */
+  .appearance-popover {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 160ms var(--ease-out-expo),
+      transform 160ms var(--ease-out-expo);
+  }
+  @starting-style {
+    .appearance-popover {
+      opacity: 0;
+      transform: scale(0.97);
     }
-  }
-  /* Press feedback for the interactive lift cards (copyable colour chips, link
-     cards): the raised card presses down + in on pointer-down, fast, then
-     settles back up via the base 0.32s curve on release. Not hover-gated —
-     touch presses too. */
-  .glass-lift:active {
-    transform: scale(0.98);
-    transition-duration: 0.12s;
   }
 
   /* Presentational stage — a surface that demonstrates something, never a
      control. No rim, no shadow: the fill pools under the content and
      dissolves before it reaches the edges, so the stage reads as part of the
-     page rather than a card sitting on it (2026-07 de-slop pass — a hard
-     1px shell on every block read as generated chrome). Interactive surfaces
-     (wells, popovers, doc cards, gallery cards) keep the crisp .panel shell. */
+     page rather than a card sitting on it. */
   .panel-soft {
     position: relative;
     isolation: isolate;
@@ -894,37 +958,39 @@ body {
   .panel :where([class*="border-hairline"]),
   .panel-soft :where([class*="border-hairline"]),
   .glass :where([class*="border-hairline"]) {
-    border-color: color-mix(in oklab, var(--hairline) 50%, transparent);
+    border-color: color-mix(in oklab, var(--hairline) 65%, transparent);
   }
 
-  /* The "set up with AI" chip. It lives here rather than with the catalog plane
-     (`(home)/marketing.css`) because the docs sidebar and the chart pages carry
-     it too — it is docs chrome that the catalog's dock borrows, not the other
-     way round. */
+  /* The "set up with AI" chip in the catalog dock — ink + accent rule door,
+     no filled accent wash. */
   .g2-setup-chip {
+    position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     gap: 0.35rem;
     height: 2rem;
-    padding-inline: 0.55rem 0.7rem;
+    padding-inline: 0.55rem 0.65rem;
     border-radius: var(--radius-control);
-    border: 1px solid color-mix(in oklab, var(--accent) 38%, var(--hairline));
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    border: 0;
+    background: transparent;
     color: var(--color-fd-primary);
-    font-size: 0.72rem;
-    font-weight: 500;
+    font-size: 0.74rem;
+    font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
+    box-shadow: inset 0 -1.5px 0 0 var(--edge-accent);
     transition:
-      background 0.2s var(--ease-out-quint),
-      border-color 0.2s var(--ease-out-quint),
-      color 0.2s var(--ease-out-quint);
+      color 0.18s var(--ease-out-expo),
+      box-shadow 0.18s var(--ease-out-expo),
+      transform 0.12s var(--ease-out-expo);
   }
   .g2-setup-chip:hover {
-    background: color-mix(in oklab, var(--accent) 22%, transparent);
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--hairline));
     color: var(--color-fd-foreground);
+    box-shadow: inset 0 -2px 0 0 var(--accent);
+  }
+  .g2-setup-chip:active {
+    transform: scale(0.97);
   }
   .g2-setup-chip:focus-visible {
     outline: 2px solid var(--accent);
@@ -949,99 +1015,145 @@ body {
       padding-inline: 0;
       justify-content: center;
       border-radius: 999px;
+      box-shadow: inset 0 0 0 1px var(--edge-accent);
     }
   }
 }
 
-/* Primary CTA — a solid accent lozenge (kept opaque for punch + contrast) with
-   a specular top edge and a slow light sweep on hover. Never translucent: the
-   primary action must stay unmistakable. */
-.cta-accent {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--accent-fg);
-  border: none;
-  box-shadow:
-    inset 0 1px 0.5px color-mix(in oklab, #ffffff 55%, transparent),
-    inset 0 -1px 1px color-mix(in oklab, #000 14%, transparent),
-    0 1px 2px color-mix(in oklab, #000 14%, transparent);
+/* Docs door — primary and secondary actions on the docs surface. Same language
+   as `.surface .door`: hierarchy is ink + accent rule, no filled pills, no
+   shadows, no light sweep, pointer-down press on `:active`. */
+.docs-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 0 -1px 0 0 var(--hairline);
   transition:
-    box-shadow 0.3s var(--ease-out-quint),
-    transform 0.3s var(--ease-out-quint);
+    color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
 }
-/* light sweep */
-.cta-accent::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    color-mix(in oklab, #ffffff 26%, transparent) 48%,
-    transparent 66%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.72s var(--ease-out-expo);
+.docs-door:hover {
+  color: var(--color-fd-foreground);
+  box-shadow: inset 0 -1.5px 0 0 var(--accent);
 }
-.cta-accent:hover {
-  box-shadow:
-    inset 0 1px 0.5px color-mix(in oklab, #ffffff 70%, transparent),
-    inset 0 -1px 1px color-mix(in oklab, #000 16%, transparent),
-    0 4px 12px -6px color-mix(in oklab, var(--accent) 55%, transparent);
+.docs-door:active {
+  transform: scale(0.97);
 }
-.cta-accent:hover::after {
-  transform: translateX(120%);
+.docs-door[data-primary] {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 0 var(--accent);
 }
-/* Tactile press — the primary action scales down on pointer-down, matching
-   .cta-ghost, so the button acknowledges the press instantly (feedback on
-   press, not release). !important so it wins over the Tailwind hover-lift
-   utility on the buttons that carry one (same specificity, later layer). */
-.cta-accent:active {
-  transform: scale(0.97) !important;
-  /* Press must register instantly (Apple: feedback on press, ~100ms), not ease
-     in over the base 0.3s hover-lift curve. Only the press-down is fast; on
-     release the base transition resumes so the button settles back gracefully. */
-  transition-duration: 0.1s;
+.docs-door[data-primary]:hover {
+  color: color-mix(in oklab, var(--accent) 80%, var(--color-fd-foreground));
+  box-shadow: inset 0 -2px 0 0 currentColor;
 }
 
-/* Secondary action — quiet frost at button scale. Every small text/icon action
-   (shuffle, Source, copy) routes through it. Accent only on hover rim, never as
-   a fill wash (that read as a blue pill on Cobalt). */
-.cta-ghost {
+/* Quiet bordered docs action (Copy Markdown, Open, Source) — flat hairline at
+   rest, inset --edge-accent on hover, instant press on :active. No frost/bevel/shadow. */
+.docs-action {
   position: relative;
-  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border-radius: var(--radius-control);
-  background-color: color-mix(in oklab, var(--color-fd-background) 78%, transparent);
-  background-image: none;
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  backdrop-filter: blur(12px) saturate(1.2);
+  background-color: var(--color-fd-card);
   border: 1px solid var(--hairline);
   color: var(--color-fd-muted-foreground);
-  box-shadow: var(--glass-edge), var(--glass-shadow);
+  box-shadow: inset 0 0 0 1px transparent;
   transition:
-    border-color 0.2s var(--ease-out-quint),
-    box-shadow 0.2s var(--ease-out-quint),
-    color 0.2s var(--ease-out-quint),
-    transform 0.12s var(--ease-out-quint);
+    border-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    color 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
 }
-/* Hover: accent rim + soft glow; no elevation jump. */
-.cta-ghost:hover {
-  border-color: color-mix(in oklab, var(--accent) 34%, var(--hairline));
+.docs-action:hover {
+  border-color: var(--edge-accent);
+  box-shadow: inset 0 0 0 1px var(--edge-accent);
   color: var(--color-fd-foreground);
-  box-shadow:
-    var(--glass-edge),
-    0 2px 9px -5px color-mix(in oklab, var(--accent) 34%, transparent);
 }
-.cta-ghost:active {
+.docs-action:active {
   transform: scale(0.97);
 }
 
-/* Ghost control — borderless icon button; hover is a soft frosted wash + lift. */
+/* Docs tab / filter option — type at rest, full ink + bottom accent rule when active. */
+.docs-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem 0.4rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 0 transparent;
+  transition:
+    color 0.18s var(--ease-out-expo),
+    background-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
+}
+.docs-tab:hover {
+  color: var(--color-fd-foreground);
+  background-color: var(--color-fd-muted);
+}
+.docs-tab[data-active="true"],
+.docs-tab[aria-selected="true"],
+.docs-tab[aria-pressed="true"] {
+  color: var(--color-fd-foreground);
+  box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+.docs-tab:active {
+  transform: scale(0.97);
+}
+
+/* Docs grid choice (AppearanceMenu theme/accent/style, TokenStudio presets/accents) —
+   flat hairline cell at rest, inset --edge-accent hover, active = ink + bottom accent rule. */
+.docs-choice {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--color-fd-muted-foreground);
+  box-shadow: inset 0 0 0 1px transparent;
+  cursor: pointer;
+  transition:
+    color 0.18s var(--ease-out-expo),
+    border-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
+}
+.docs-choice:hover {
+  color: var(--color-fd-foreground);
+  border-color: var(--edge-accent);
+  box-shadow: inset 0 0 0 1px var(--edge-accent);
+}
+.docs-choice[aria-pressed="true"],
+.docs-choice[data-active="true"] {
+  color: var(--color-fd-foreground);
+  border-color: var(--edge-accent);
+  box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+.docs-choice:active {
+  transform: scale(0.97);
+}
+
+/* Ghost control — borderless icon button; quiet field hover + pointer-down press. */
 .ghost-ctrl {
   display: inline-flex;
   align-items: center;
@@ -1049,16 +1161,14 @@ body {
   border-radius: var(--radius-control);
   color: var(--color-fd-muted-foreground);
   transition:
-    background-color 0.2s var(--ease-out-quint),
-    box-shadow 0.2s var(--ease-out-quint),
-    color 0.2s var(--ease-out-quint),
-    transform 0.2s var(--ease-out-quint);
+    background-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    color 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
 }
 .ghost-ctrl:hover {
-  background: color-mix(in oklab, var(--color-fd-background) 70%, transparent);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2);
-  backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: none;
+  background: var(--color-fd-muted);
+  box-shadow: inset 0 0 0 1px var(--edge-accent);
   color: var(--color-fd-foreground);
 }
 .ghost-ctrl:active {
@@ -1091,9 +1201,19 @@ body {
 }
 
 /* One keyboard focus ring for the whole control canon — the accent, offset so
-   it reads on glass in both themes. :where() keeps specificity at zero so any
+   it reads cleanly in both themes. :where() keeps specificity at zero so any
    component can override. Charts keep the library's own focus treatment. */
-:where(.cta-accent, .cta-ghost, .ghost-ctrl, .seg-opt, .mc-range, .link-underline):focus-visible {
+:where(
+  .docs-door,
+  .docs-action,
+  .docs-tab,
+  .docs-choice,
+  .ghost-ctrl,
+  .seg-opt,
+  .mc-range,
+  .link-underline,
+  .ulink
+):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1160,76 +1280,68 @@ body {
   }
 }
 
-/* Standalone command block — the SAME shell as .panel (one border language for
-   every top-level container: rim + bevel + soft lift, not a recessed well). Code
-   nested INSIDE a panel stays flat via .code-inset; this is only for standalone. */
+/* Standalone command block — flat plate matching .panel (one hairline border,
+   zero elevation shadow). Code nested INSIDE a panel stays flat via .code-inset. */
 .command-well {
   position: relative;
-  background-color: var(--glass-surface-strong);
-  border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent);
+  background-color: var(--color-fd-card);
+  border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent);
   border-radius: var(--radius-panel);
-  box-shadow: var(--glass-shadow);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Unified code language. Every code-ish surface — install panels, fenced code,
-   inline chips, table cells — shares the recessed frosted command-well; every
-   tab switcher shares one raised pill. One vocabulary, applied everywhere.
+   Unified code & control language. Every container is flat with one hairline;
+   every tab switcher uses ink + bottom accent rule (no raised bevelled pills).
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* Segmented control — package tabs, preview/code toggle, playground segments.
-   Recessed track + a raised, bevelled pill for the active option. */
+   Quiet flat track; active state = full ink + bottom accent rule. */
 .seg {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
-  border-radius: 11px;
-  background-color: var(--glass-surface-strong);
-  -webkit-backdrop-filter: blur(8px) saturate(var(--glass-sat));
-  backdrop-filter: blur(8px) saturate(var(--glass-sat));
-  box-shadow:
-    inset 0 1px 2px color-mix(in oklab, #000 10%, transparent),
-    inset 0 0 0 1px var(--hairline);
+  padding: 2px;
+  border-radius: 10px;
+  background-color: transparent;
+  border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent);
 }
 .seg-opt {
   appearance: none;
   border: 0;
   background: transparent;
   cursor: pointer;
-  border-radius: 8px;
-  padding: 4px 11px;
+  border-radius: 7px;
+  padding: 4px 10px 5px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   line-height: 1.15;
   letter-spacing: 0.02em;
   color: var(--color-fd-muted-foreground);
+  box-shadow: inset 0 -2px 0 0 transparent;
   transition:
-    color 0.2s var(--ease-out-quint),
-    background-color 0.2s var(--ease-out-quint),
-    box-shadow 0.2s var(--ease-out-quint);
+    color 0.18s var(--ease-out-expo),
+    background-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
 }
 .seg-opt:hover {
   color: var(--color-fd-foreground);
+  background-color: var(--color-fd-muted);
 }
-/* Active pill sits raised out of the recessed track: opaque fill + a crisp
-   hairline rim + a soft contact shadow, so active vs inactive is unmistakable in
-   both themes (a translucent near-surface fill was invisible on light). */
+.seg-opt:active {
+  transform: scale(0.97);
+}
+/* Active option: full ink + 2px accent rule — state is never color alone. */
 .seg-opt[data-active="true"] {
   color: var(--color-fd-foreground);
-  background-color: var(--color-fd-card);
-  box-shadow:
-    inset 0 1px 0.5px color-mix(in oklab, #ffffff 55%, transparent),
-    0 1px 2px color-mix(in oklab, #000 12%, transparent),
-    0 0 0 1px var(--hairline);
+  font-weight: 500;
+  background-color: transparent;
+  box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 
-/* Code INSIDE a panel (install / live-demo / playground) — a full-bleed recessed
-   band, never a bordered box. The panel already frames it, so a second ring reads
-   as a double border. A soft inset top-shadow gives the recess; the divider on the
-   row above does the separating. Standalone fences (below) keep their own box. */
+/* Code INSIDE a panel (install / live-demo / playground) — flat recessed band,
+   no inner shadow or second border. */
 .code-inset {
-  background-color: var(--glass-surface-strong);
-  box-shadow: inset 0 2px 4px -2px color-mix(in oklab, #000 14%, transparent);
+  background-color: color-mix(in oklab, var(--color-fd-muted) 55%, var(--color-fd-card));
 }
 
 /* Chooser row glyph — a favicon-scale, decorative mini of each chart. Marks
@@ -1313,15 +1425,14 @@ body {
   padding-right: 2.75rem !important;
 }
 
-/* Standalone markdown code fences (Fumadocs) — the SAME shell as .panel /
-   .command-well, so a ```fenced block```, an install panel, and a LiveDemo all
-   share one border, radius, and edge. (Code nested in a panel uses .code-inset.) */
+/* Standalone markdown code fences (Fumadocs) — flat plate matching .panel /
+   .command-well, one hairline border and no elevation shadow. */
 figure:has(> pre),
 .prose figure:has(pre) {
-  background-color: var(--glass-surface-strong) !important;
-  border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent) !important;
+  background-color: var(--color-fd-card) !important;
+  border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent) !important;
   border-radius: var(--radius-panel) !important;
-  box-shadow: var(--glass-shadow) !important;
+  box-shadow: none !important;
 }
 figure:has(> pre) pre,
 figure:has(> pre) .shiki,
@@ -1570,26 +1681,28 @@ figure:has(> pre) .shiki,
   /* fixed width so swapping "Copy setup prompt" ↔ "Copied" never re-flows the row */
   min-width: 12rem;
   gap: 0.45rem;
-  padding: 0.5rem 1.05rem;
+  padding: 0.5rem 0.95rem;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  color: var(--accent-fg);
-  background: var(--accent);
-  border: none;
+  color: var(--accent);
+  background: var(--color-fd-card);
+  border: 1px solid var(--edge-accent);
   border-radius: var(--radius-control);
   cursor: pointer;
-  box-shadow:
-    inset 0 1px 0.5px color-mix(in oklab, #fff 50%, transparent),
-    0 6px 18px -6px color-mix(in oklab, var(--accent) 60%, transparent),
-    0 1px 2px color-mix(in oklab, #000 28%, transparent);
+  box-shadow: inset 0 -2px 0 0 var(--accent);
   transition:
-    transform 0.15s var(--ease-out-quint),
-    background 0.2s var(--ease-out-quint);
+    transform 0.12s var(--ease-out-expo),
+    color 0.18s var(--ease-out-expo),
+    border-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo);
 }
 .agent-prompt-copy:hover {
-  transform: translateY(-1px);
-  background: color-mix(in oklab, var(--accent) 90%, #000);
+  color: var(--color-fd-foreground);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-accent),
+    inset 0 -2px 0 0 var(--accent);
 }
 .agent-prompt-copy:active {
   transform: scale(0.97);
@@ -1606,19 +1719,21 @@ figure:has(> pre) .shiki,
   font-weight: 500;
   line-height: 1;
   color: var(--color-fd-muted-foreground);
-  background: var(--glass-surface-strong);
-  border: 1px solid color-mix(in oklab, var(--hairline) 60%, transparent);
+  background: var(--color-fd-card);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-control);
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
   transition:
-    transform 0.15s var(--ease-out-quint),
-    color 0.2s var(--ease-out-quint),
-    background 0.2s var(--ease-out-quint);
+    transform 0.12s var(--ease-out-expo),
+    color 0.18s var(--ease-out-expo),
+    border-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo);
 }
 .agent-prompt-copy-alt:hover {
-  transform: translateY(-1px);
   color: var(--color-fd-foreground);
-  background: color-mix(in oklab, var(--glass-surface-strong) 80%, var(--color-fd-foreground) 8%);
+  border-color: var(--edge-accent);
+  box-shadow: inset 0 0 0 1px var(--edge-accent);
 }
 .agent-prompt-copy-alt:active {
   transform: scale(0.97);
@@ -1637,18 +1752,18 @@ figure:has(> pre) .shiki,
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hairline) 50%, transparent);
 }
 
-/* Tables (markdown + PropTable) — the SAME container shell as .panel (real
-   hairline border + --radius-panel + bevel + lift), so a table reads as one of
-   the family. Row dividers are the same hairline; header = mono label. */
+/* Tables (markdown + PropTable) — flat plate matching .panel (hairline border,
+   --radius-panel, no shadow). Row dividers are the same hairline; header = mono. */
 .prose table:not(.mc-inline-table),
 .mc-table {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent);
+  background-color: var(--color-fd-card);
+  border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent);
   border-radius: var(--radius-panel);
-  box-shadow: var(--glass-shadow);
+  box-shadow: none;
 }
 .prose thead th,
 .mc-table thead th {
@@ -1756,30 +1871,31 @@ table.mc-inline-table tbody td:last-child {
   padding-inline-end: 0;
 }
 
-/* Fumadocs doc cards (the <Cards>/<Card> blocks) AND the built-in prev/next page
-   footer → the glass panel language, so bottom-of-page navigation is the SAME
-   pill as every card. The footer links are identified by the chevron they carry
-   (content <Cards> keep their own bg-fd-card/rounded-xl hook); scoped to <a> so
-   it never touches the code figure. */
+/* Fumadocs doc cards (<Cards>/<Card>) AND prev/next page footer — flat plate
+   with inset --edge-accent hover and pointer-down scale press (zero lift/shadow). */
 a:where([class~="bg-fd-card"][class~="rounded-xl"]),
 a:where(:has(> div > svg[class~="lucide-chevron-left"])),
 a:where(:has(> div > svg[class~="lucide-chevron-right"])) {
-  background-color: var(--glass-surface) !important;
-  border: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent) !important;
+  background-color: var(--color-fd-card) !important;
+  border: 1px solid color-mix(in oklab, var(--hairline) 65%, transparent) !important;
   border-radius: var(--radius-panel) !important;
-  box-shadow: var(--glass-shadow) !important;
+  box-shadow: inset 0 0 0 1px transparent !important;
   transition:
-    box-shadow 0.3s var(--ease-out-quint),
-    border-color 0.3s var(--ease-out-quint),
-    transform 0.3s var(--ease-out-quint);
+    box-shadow 0.18s var(--ease-out-expo),
+    border-color 0.18s var(--ease-out-expo),
+    transform 0.12s var(--ease-out-expo);
 }
 a:where([class~="bg-fd-card"][class~="rounded-xl"]):hover,
 a:where(:has(> div > svg[class~="lucide-chevron-left"])):hover,
 a:where(:has(> div > svg[class~="lucide-chevron-right"])):hover {
-  background-color: var(--glass-surface) !important;
-  border-color: color-mix(in oklab, var(--accent) 42%, var(--hairline)) !important;
-  box-shadow: var(--glass-edge-lift), var(--glass-shadow-lift) !important;
-  transform: translateY(-2px);
+  background-color: var(--color-fd-card) !important;
+  border-color: var(--edge-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--edge-accent) !important;
+}
+a:where([class~="bg-fd-card"][class~="rounded-xl"]):active,
+a:where(:has(> div > svg[class~="lucide-chevron-left"])):active,
+a:where(:has(> div > svg[class~="lucide-chevron-right"])):active {
+  transform: scale(0.99);
 }
 
 /* Breathing room + a closure hairline above the built-in prev/next page nav —
@@ -1792,22 +1908,6 @@ div:where(
   margin-top: 3rem;
   padding-top: 2.25rem;
   border-top: 1px solid color-mix(in oklab, var(--hairline) 50%, transparent);
-}
-
-/* Chip / swatch press feedback in the picker. */
-@keyframes chip-pop {
-  0% {
-    transform: scale(0.8);
-  }
-  60% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.chip-pop {
-  animation: chip-pop 0.32s var(--ease-out-quint);
 }
 
 /* Gentle morph when a playground/prop change swaps the rendered chart. Keyed
@@ -1871,39 +1971,20 @@ div:where(
    this site is invisible in the server HTML; if a rule here ever sets
    `opacity: 0` on a reveal again, first paint is gated on JS. */
 
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.97);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-.pop-in {
-  animation: pop-in 0.2s var(--ease-out-expo) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pop-in,
   .mc-morph,
   .mc-stream-chart,
   .mc-tok,
-  .chip-pop,
+  .appearance-popover,
   .ghost-ctrl,
-  .glass-lift,
+  .docs-card-link,
+  .docs-door,
+  .docs-action,
+  .docs-tab,
+  .docs-choice,
   .link-underline {
     animation: none !important;
     transition: none !important;
-  }
-  .cta-accent::after {
-    display: none;
-  }
-  .pop-in {
-    filter: none;
   }
   .link-underline {
     background-size: 100% 1.5px;
@@ -1936,7 +2017,7 @@ div:where(
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-rail[data-scrolled] {
+  :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
   }
   .ghost-ctrl:hover {
@@ -1948,15 +2029,6 @@ div:where(
     background-color: var(--color-fd-card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .cta-ghost {
-    background-color: var(--color-fd-card);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    /* keep the bevel (opaque insets, no transparency needed) so the button still
-       has dimension when frost is off — just no blurred field behind it. */
-    box-shadow: var(--glass-edge), var(--glass-shadow);
   }
 }
 @media (prefers-contrast: more) {
@@ -1979,7 +2051,7 @@ div:where(
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-rail[data-scrolled] {
+  :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
     box-shadow: inset 0 0 0 1px var(--color-fd-foreground);
   }
@@ -1989,7 +2061,10 @@ div:where(
   .panel,
   .panel-soft,
   .glass-rail,
-  .cta-accent {
+  .docs-action,
+  .docs-choice,
+  .agent-prompt-copy,
+  .agent-prompt-copy-alt {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border: 1px solid CanvasText;
@@ -1997,8 +2072,21 @@ div:where(
   .panel-soft::before {
     display: none;
   }
-  .cta-accent::after {
-    display: none;
+  .seg-opt[data-active="true"],
+  .docs-tab[data-active="true"],
+  .docs-tab[aria-selected="true"],
+  .docs-tab[aria-pressed="true"],
+  .docs-choice[aria-pressed="true"],
+  .docs-choice[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .docs-door[data-primary],
+  .agent-prompt-copy,
+  .g2-setup-chip {
+    border-bottom: 2px solid Highlight;
+    color: LinkText;
   }
 }
 

@@ -1,9 +1,12 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildOpenApi } from "./openapi.ts";
 import { STABLE_CHARTS } from "./catalog.ts";
+import { COLLECTIONS } from "./collections.ts";
+import { collectionMarkdown, exampleMarkdown } from "./page-mirrors.ts";
+import { SHOWCASE } from "./showcase.ts";
 import { SITE } from "./site.ts";
 
 /**
@@ -27,6 +30,23 @@ function resolves(path: string): boolean {
   const clean = path === "/" ? "/index.html" : path;
   return exists(clean) || exists(`${clean}.html`) || exists(`${clean}/index.html`);
 }
+
+/** Collect every HTML file emitted into `out/` (excluding `_next`). */
+function collectHtml(dir: string, base = ""): string[] {
+  const res: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = base ? `${base}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      if (rel === "_next") continue;
+      res.push(...collectHtml(join(dir, entry.name), rel));
+    } else if (entry.name.endsWith(".html")) {
+      res.push(rel);
+    }
+  }
+  return res;
+}
+
+const ERROR_OR_REDIRECT_HTML = new Set(["404.html", "_not-found.html", "_not-found/index.html"]);
 
 describe.skipIf(!hasBuild)("the built agent surface", () => {
   it("publishes the OpenAPI document the source describes", () => {
@@ -59,6 +79,32 @@ describe.skipIf(!hasBuild)("the built agent surface", () => {
   it("gives every mirrored page an HTML twin at the same route", () => {
     for (const page of ["index", "charts", "examples", "brand", "contact", "privacy"]) {
       expect(exists(`${page}.html`), page).toBe(true);
+    }
+  });
+
+  it("ships a matching .md twin for every non-error, non-redirect HTML page in out/ (100% parity)", () => {
+    const pages = collectHtml(out).filter((rel) => {
+      if (ERROR_OR_REDIRECT_HTML.has(rel)) return false;
+      // Exclude meta-refresh redirect stubs (e.g. /gallery → /charts).
+      return !/http-equiv=["']refresh["']/i.test(read(rel));
+    });
+    expect(pages.length).toBeGreaterThanOrEqual(148);
+    const missing = pages.filter((rel) => !exists(rel.replace(/\.html$/, ".md")));
+    expect(missing, `HTML pages missing .md twins: ${missing.join(", ")}`).toEqual([]);
+  });
+
+  it("publishes collection and example .md twins matching page-mirrors and advertises them in <head>", () => {
+    for (const c of COLLECTIONS) {
+      const mdPath = `charts/${c.key}.md`;
+      expect(exists(mdPath), mdPath).toBe(true);
+      expect(read(mdPath)).toBe(collectionMarkdown(c.key));
+      expect(read(`charts/${c.key}.html`), c.key).toContain(`${SITE.url}/${mdPath}`);
+    }
+    for (const app of SHOWCASE) {
+      const mdPath = `examples/${app.slug}.md`;
+      expect(exists(mdPath), mdPath).toBe(true);
+      expect(read(mdPath)).toBe(exampleMarkdown(app.slug));
+      expect(read(`examples/${app.slug}.html`), app.slug).toContain(`${SITE.url}/${mdPath}`);
     }
   });
 

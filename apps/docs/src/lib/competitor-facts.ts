@@ -17,7 +17,7 @@ export const RECHARTS = {
    */
   oneChartGzipKb: 106,
   runtimeDeps: 11,
-  measuredAt: "2026-07",
+  measuredAt: "2026-07-21",
 } as const;
 
 /** `react-sparklines` — still heavily downloaded; last npm publish 2017.

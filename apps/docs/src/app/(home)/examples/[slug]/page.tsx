@@ -18,6 +18,7 @@ export async function generateMetadata(props: PageProps<"/examples/[slug]">): Pr
     title: `${app.name} — a microcharts example`,
     description: app.story,
     path: `/examples/${app.slug}`,
+    markdown: `/examples/${app.slug}.md`,
     image: `/og/examples/${app.slug}/image.png`,
     imageAlt: `${app.name}: ${app.blurb}`,
     keywords: [`${app.name} microcharts`, "microcharts example", ...app.charts.slice(0, 6)],

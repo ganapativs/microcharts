@@ -104,8 +104,8 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!value)}
         className={cn(
-          "relative h-6 w-10 shrink-0 rounded-full border transition-colors",
-          value ? "border-fd-primary bg-fd-primary/25" : "border-fd-border bg-fd-muted",
+          "relative h-6 w-10 shrink-0 rounded-full border transition-colors active:scale-95",
+          value ? "border-fd-primary bg-fd-muted" : "border-fd-border bg-fd-muted",
         )}
       >
         <span
@@ -185,7 +185,7 @@ function ReadoutTile({
     k === "window" ? "win" : k === "select" ? "sel" : "act";
 
   return (
-    <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex w-[11.5rem] flex-col overflow-hidden rounded-lg border border-hairline bg-fd-card/85 text-left shadow-lg backdrop-blur-md sm:w-[13rem]">
+    <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex w-[11.5rem] flex-col overflow-hidden rounded-lg border border-hairline bg-fd-card/88 text-left backdrop-blur-md sm:w-[13rem]">
       <div className="flex h-7 shrink-0 items-center justify-between gap-1.5 pl-2.5 pr-1.5">
         <span className="mono-label min-w-0 flex-1 truncate leading-none text-[0.5rem]">
           {label}
@@ -203,7 +203,7 @@ function ReadoutTile({
               )}
             >
               {state === "live" && (
-                <span className="size-1 shrink-0 animate-pulse rounded-full bg-fd-primary" />
+                <span className="size-1.5 shrink-0 rounded-full bg-fd-primary" />
               )}
               {open
                 ? state === "empty"
@@ -249,8 +249,8 @@ function ReadoutTile({
             <div className="flex flex-col gap-0.5 px-2.5 pb-1.5 pt-0.5">
               <span
                 className={cn(
-                  "font-display font-medium leading-tight tracking-tight tabular-nums break-all",
-                  value && value.length > 12 ? "text-[0.85rem]" : "text-lg leading-none",
+                  "font-mono font-medium leading-tight tracking-[-0.04em] tabular-nums break-all",
+                  value && value.length > 12 ? "text-[0.82rem]" : "text-lg leading-none",
                   value === null
                     ? "text-fd-muted-foreground/40"
                     : state === "idle"
@@ -382,7 +382,7 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
   const shown = drawers.find((d) => d.key === open);
   const dirty = drawers.some((d) => d.badge);
   return (
-    <div className="border-t border-hairline">
+    <div data-print-hide className="border-t border-hairline">
       <div className="flex flex-wrap items-center gap-1.5 px-4 py-2">
         {drawers.map((d) => (
           <button
@@ -392,11 +392,11 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
             aria-controls={open === d.key ? paneId : undefined}
             data-active={open === d.key}
             onClick={() => setOpen((o) => (o === d.key ? null : d.key))}
-            className="group flex items-center gap-1.5 rounded-md border border-hairline px-2 py-1 text-[0.7rem] text-fd-muted-foreground transition-colors hover:bg-fd-muted/60 hover:text-fd-foreground data-[active=true]:border-fd-primary/30 data-[active=true]:bg-fd-primary/[0.06] data-[active=true]:text-fd-foreground"
+            className="docs-tab group text-[0.72rem]"
           >
             {d.label}
             {d.badge && (
-              <span className="rounded bg-fd-primary/10 px-1 font-mono text-[0.55rem] leading-[1.5] text-fd-primary">
+              <span className="rounded border border-hairline px-1 font-mono text-[0.55rem] leading-[1.5] text-fd-primary">
                 {d.badge}
               </span>
             )}
@@ -412,11 +412,7 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
         {/* One way back to the chart as documented — otherwise a reader who has
             wandered through four axes has to remember each default. */}
         {dirty && onReset && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="ml-auto rounded-md px-2 py-1 text-[0.68rem] text-fd-muted-foreground transition-colors hover:bg-fd-muted/60 hover:text-fd-foreground"
-          >
+          <button type="button" onClick={onReset} className="docs-tab ml-auto text-[0.68rem]">
             Reset
           </button>
         )}
@@ -473,11 +469,12 @@ function Shell({
   themeScope?: string | undefined;
   onReset?: () => void;
 }) {
+  const paperStock = themeScope === "print" || themeScope === "eink";
   return (
     <div className="panel not-prose my-6 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
         <span className="mono-label">Live playground</span>
-        <div className="flex items-center gap-2">
+        <div data-print-hide className="flex items-center gap-2">
           {onReplay && (
             <button
               type="button"
@@ -510,7 +507,17 @@ function Shell({
           content-driven height would jump on the mode switch. A fixed frame with
           the chart centered keeps the container identical across static ↔
           interactive AND while the overlay's log fills. */}
-      <div className="grid-paper relative flex h-52 items-center justify-center px-6 py-8">
+      <div
+        className={cn(
+          "relative flex h-52 items-center justify-center px-6 py-8",
+          paperStock ? "preset-paper text-[#1a1a1a]" : "grid-paper",
+        )}
+      >
+        {paperStock && (
+          <span className="mono-label pointer-events-none absolute left-3 top-2.5 text-[0.52rem] !text-black/55">
+            paper stock
+          </span>
+        )}
         {/* `data-mc-theme` scopes a preset to this chart only — the same
             attribute `MicroProvider` sets, so nothing docs-only is in play. */}
         <div
@@ -525,6 +532,7 @@ function Shell({
       </div>
       {mode && onMode && (
         <p
+          data-print-hide
           title={mode === "interactive" ? hint : undefined}
           className="truncate border-t border-hairline px-4 py-2 text-center text-[0.72rem] leading-snug text-fd-muted-foreground"
         >
@@ -535,6 +543,7 @@ function Shell({
       )}
       {mode && onMode && (
         <div
+          data-print-hide
           role="radiogroup"
           aria-label="Chart entry"
           className="grid grid-cols-2 border-t border-hairline"
@@ -552,7 +561,7 @@ function Shell({
               aria-checked={mode === m}
               data-active={mode === m}
               onClick={() => onMode(m)}
-              className="group flex flex-col items-start gap-0.5 px-4 py-2.5 text-left transition-colors first:border-r first:border-hairline hover:bg-fd-muted/60 data-[active=true]:bg-fd-primary/[0.05] data-[active=true]:shadow-[inset_0_2px_0_var(--accent)]"
+              className="group flex flex-col items-start gap-0.5 px-4 py-2.5 text-left transition-colors first:border-r first:border-hairline hover:bg-fd-muted/60 active:scale-[0.99] data-[active=true]:shadow-[inset_0_2px_0_var(--accent)]"
             >
               <span className="text-[0.82rem] font-medium text-fd-muted-foreground transition-colors group-hover:text-fd-foreground group-data-[active=true]:text-fd-foreground">
                 {label}
@@ -562,7 +571,10 @@ function Shell({
           ))}
         </div>
       )}
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-4 border-t border-hairline px-4 py-4">
+      <div
+        data-print-hide
+        className="flex flex-wrap items-start gap-x-6 gap-y-4 border-t border-hairline px-4 py-4"
+      >
         {controls}
       </div>
       {drawers?.length ? <Drawers drawers={drawers} onReset={onReset} /> : null}
