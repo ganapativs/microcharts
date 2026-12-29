@@ -11,7 +11,7 @@ import { EN_SKYLINE, type SkylineStrings } from "../../core/strings-skyline.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
 import { labelFont } from "../../core/labels.js";
-import { isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue } from "../../core/types.js";
 import { PAD, citySkylineGeometry, skylineBands } from "./geometry.js";
 
 export interface SkylineDatum {
@@ -96,7 +96,7 @@ export function CitySkyline(props: CitySkylineProps): ReactNode {
     children,
   } = props;
 
-  const height = props.height ?? 24;
+  const height = chartSide(props.height ?? 24, 24);
   const fontSize = props.fontSize ?? labelFont(height, 0.3, labelSize);
   const { groundY, maxH } = skylineBands(height, fontSize, label, labels);
   const geo = citySkylineGeometry({

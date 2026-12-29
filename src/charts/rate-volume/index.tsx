@@ -15,6 +15,7 @@ import {
   type RateVolumeGeometry,
   type RateVolumePoint,
 } from "./geometry.js";
+import { chartSide } from "../../core/types.js";
 
 export function rateVolumeSummary(
   geo: RateVolumeGeometry,
@@ -90,8 +91,8 @@ export function RateVolume(props: RateVolumeProps): ReactNode {
     label = "last",
     domain,
     volumeDomain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -104,6 +105,8 @@ export function RateVolume(props: RateVolumeProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   // label size in viewBox units (~0.62·height, clamped 7–11) — see graded-band
   const FONT = labelFont(height, 0.62, labelSize);

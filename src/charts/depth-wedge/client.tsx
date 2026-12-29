@@ -153,7 +153,6 @@ export function DepthWedge(props: InteractiveDepthWedgeProps): React.ReactNode {
         data-mc-active=""
         data-mc-ui=""
         data-mc-w={pinned ? "tick" : "support"}
-        vectorEffect="non-scaling-stroke"
         style={{ transform: `translateX(${s.x}px)` }}
       />
     );

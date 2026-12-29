@@ -169,8 +169,8 @@ function layoutProfile(
 
   const { align, width, height, gutter } = opts;
   const pad = 1;
-  const plotW = width - gutter - pad;
-  const rowH = (height - pad * 2) / n;
+  const plotW = Math.max(0, width - gutter - pad);
+  const rowH = Math.max(0, (height - pad * 2) / n);
   const maxMass = rows.reduce((m, r) => Math.max(m, r.mass), 0) || 1;
 
   // bin i at y (bottom-up: lowest level at the bottom)
@@ -194,8 +194,8 @@ function layoutProfile(
   const valueAreaRect: Rect = {
     x: pad,
     y: yOf(hiI),
-    width: round2(width - pad * 2),
-    height: round2((hiI - loI + 1) * rowH),
+    width: Math.max(0, round2(width - pad * 2)),
+    height: Math.max(0, round2((hiI - loI + 1) * rowH)),
   };
 
   return {

@@ -70,10 +70,10 @@ export function miniBarGeometry(opts: {
     orientation === "vertical" ? scaleLinear(domain, [hi, lo]) : scaleLinear(domain, [lo, hi]);
   const zero = round2(clamp(scale(0), lo, hi));
 
-  const band = (catLen - gap * (n - 1)) / n;
+  const band = Math.max(0, (catLen - gap * (n - 1)) / n);
   const bars: MiniBarRect[] = values.map((v, i) => {
     const pos = round2(i * (band + gap));
-    const bw = round2(Math.min(band, round2(catLen - pos)));
+    const bw = Math.max(0, round2(Math.min(band, round2(catLen - pos))));
     if (!isFiniteValue(v)) {
       return orientation === "vertical"
         ? { x: pos, y: zero, w: bw, h: 0, sign: 0, index: i, empty: true }

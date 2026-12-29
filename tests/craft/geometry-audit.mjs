@@ -90,5 +90,14 @@ export function geometryAudit(name, html) {
     }
   }
 
+  // 2-dp precision gate: geometry coords must be rounded to ≤ 2 decimal places
+  for (const m of html.matchAll(/\b(?:x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|d)="([^"]*)"/g)) {
+    const dec = m[1].match(/-?\d+\.\d{3,}/);
+    if (dec) {
+      issues.push(`${name}: COORD-PRECISION ${m[0].slice(0, 60)} (expected ≤ 2 decimals)`);
+      break;
+    }
+  }
+
   return issues;
 }

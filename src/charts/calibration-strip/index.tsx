@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { EN_CALIBRATION, type CalibrationStrings } from "../../core/strings-calibration.js";
 import {
   calibrationGeometry,
@@ -66,8 +66,8 @@ export function CalibrationStrip(props: CalibrationStripProps): ReactNode {
     minSupport,
     mode = "dots",
     color,
-    width = 100,
-    height = 32,
+    width: widthProp = 100,
+    height: heightProp = 32,
     format,
     locale,
     strings = EN_CALIBRATION,
@@ -78,6 +78,8 @@ export function CalibrationStrip(props: CalibrationStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 100);
+  const height = chartSide(heightProp, 32);
 
   const fmt = makeFormatter(format, locale);
   const ms = resolveMinSupport(data, minSupport);

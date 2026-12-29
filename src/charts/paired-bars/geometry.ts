@@ -55,7 +55,7 @@ export function pairedBarsGeometry(opts: {
       : scaleLinear(domain, [0, valLen]);
   const zero = round2(clamp(scale(0), 0, valLen));
 
-  const band = (catLen - gap * (n - 1)) / n;
+  const band = Math.max(0, (catLen - gap * (n - 1)) / n);
   const pitch = band + gap;
 
   const barRect = (v: Value, pos: number, w: number): Rect | null => {
@@ -66,7 +66,7 @@ export function pairedBarsGeometry(opts: {
     // round the band position FIRST, then clamp the width to what remains —
     // 2-dp rounding can never push the last band past the box (shared rule)
     const p = round2(pos);
-    const bw = round2(Math.min(w, round2(catLen - p)));
+    const bw = Math.max(0, round2(Math.min(w, round2(catLen - p))));
     return orientation === "vertical"
       ? { x: p, y: lo, w: bw, h: len }
       : { x: lo, y: p, w: len, h: bw };

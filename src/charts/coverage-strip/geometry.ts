@@ -135,8 +135,8 @@ export function coverageGeometry(opts: {
     return {
       x,
       y,
-      w: round2(Math.min(cellW - m.inset * 2, round2(width - x))),
-      h: round2(size - m.inset * 2),
+      w: Math.max(0, round2(Math.min(cellW - m.inset * 2, round2(width - x)))),
+      h: Math.max(0, round2(size - m.inset * 2)),
       rx: m.rx,
       present: c.present,
       value: c.value,

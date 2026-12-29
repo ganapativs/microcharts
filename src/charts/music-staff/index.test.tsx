@@ -29,6 +29,14 @@ describe("<MusicStaff>", () => {
     expect(container.querySelectorAll("ellipse").length).toBe(2);
   });
 
+  it("merges non-last noteheads into one compound path above 60 notes", () => {
+    const big = Array.from({ length: 500 }, (_, i) => (i % 12) + 1);
+    const { container } = draw(<MusicStaff data={big} />);
+    expect(container.querySelectorAll("ellipse").length).toBe(1);
+    const merged = container.querySelector('path[data-mc-ink="point"]')!;
+    expect((merged.getAttribute("d")!.match(/M/g) ?? []).length).toBe(499);
+  });
+
   it("label='last' prints the final value", () => {
     const { container } = draw(<MusicStaff data={MELODY} label="last" />);
     expect(container.querySelector("text")!.textContent).toBe("9");
@@ -56,7 +64,7 @@ describe("<MusicStaff>", () => {
     const contour = container.querySelector('path[data-mc-w="tick"]')!;
     expect(contour.getAttribute("data-mc-ink")).toBe("ghost");
     expect(contour.getAttribute("fill")).toBe("none"); // never a filled wedge
-    expect(contour.getAttribute("style")).not.toMatch(/stroke:/);
+    expect(contour.getAttribute("style")).toBeNull();
 
     const painted = draw(<MusicStaff data={MELODY} color="#c00" />);
     expect(

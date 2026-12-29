@@ -11,7 +11,7 @@ import { devWarn } from "../../core/dev.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { labelFont, labelFitsBand, textGutter } from "../../core/labels.js";
 import { EN_CATEGORY, type CategoryStrings } from "../../core/strings-category.js";
-import { isFiniteValue, round2 } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2 } from "../../core/types.js";
 import { miniBarGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 
@@ -91,8 +91,8 @@ export function MiniBar(props: MiniBarProps): ReactNode {
     positive,
     label = "none",
     domain,
-    width = 50,
-    height = 16,
+    width: widthProp = 50,
+    height: heightProp = 16,
     color,
     format,
     locale,
@@ -105,6 +105,8 @@ export function MiniBar(props: MiniBarProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 50);
+  const height = chartSide(heightProp, 16);
 
   if (data.length > 8) {
     devWarn(

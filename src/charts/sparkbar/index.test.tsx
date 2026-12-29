@@ -78,6 +78,14 @@ describe("<SparkBar> static structure", () => {
     expect(container.querySelectorAll("rect")).toHaveLength(0);
     expect(container.querySelector("svg")!.getAttribute("aria-label")).toBe("e. No data.");
   });
+
+  it("caps high-N series to 120 bars by default; maxPoints={Infinity} opts out", () => {
+    const big = Array.from({ length: 500 }, (_, i) => i + 1);
+    expect(draw(<SparkBar data={big} />).container.querySelectorAll("rect")).toHaveLength(120);
+    expect(
+      draw(<SparkBar data={big} maxPoints={Infinity} />).container.querySelectorAll("rect"),
+    ).toHaveLength(500);
+  });
 });
 
 describe("<SparkBar> hostile config never paints outside the frame", () => {

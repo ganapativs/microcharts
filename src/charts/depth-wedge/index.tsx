@@ -6,6 +6,7 @@ import { Chart } from "../../shared/Chart.js";
 import { labelFont, labelFitsY } from "../../core/labels.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { EN_DEPTH_WEDGE, type DepthWedgeStrings } from "../../core/strings-depth-wedge.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { depthWedgeGeometry, type DepthWedgeResult, type Level } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 
@@ -63,8 +64,8 @@ export function DepthWedge(props: DepthWedgeProps): ReactNode {
     levels,
     label = "spread",
     normalize = false,
-    width = 100,
-    height = 24,
+    width: widthProp = 100,
+    height: heightProp = 24,
     format,
     locale,
     strings = EN_DEPTH_WEDGE,
@@ -76,6 +77,8 @@ export function DepthWedge(props: DepthWedgeProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 100);
+  const height = chartSide(heightProp, 24);
 
   const fmt = makeFormatter(format, locale);
   const fontSize = labelFont(height, 0.18, labelSize);
@@ -92,7 +95,7 @@ export function DepthWedge(props: DepthWedgeProps): ReactNode {
   // viewBox units, so under a ~9-unit box that gutter is taller than the chart
   // and the readout hangs out of the bottom. It DROPS instead — the two wedges
   // and the mid hairline still read the balance, which is the primary encoding.
-  const spreadY = fontSize * 0.7;
+  const spreadY = round2(fontSize * 0.7);
   // Gate on the wedges that actually rendered, not on the raw row counts: a book
   // whose bids were all dropped (zero amounts, or outside the `levels` window)
   // has no touch to measure, and the raw-count gate still printed "0" over the
@@ -122,28 +125,16 @@ export function DepthWedge(props: DepthWedgeProps): ReactNode {
           the spread stationary as they grow outward — instead of the gap
           visibly widening/closing under a center origin. */}
       {geo.demandPath ? (
-        <path
-          d={geo.demandPath}
-          data-mc-ink="positive"
-          data-mc-origin="right"
-          fillOpacity={0.5}
-          shapeRendering="crispEdges"
-        />
+        <path d={geo.demandPath} data-mc-ink="positive" data-mc-origin="right" fillOpacity={0.5} />
       ) : null}
       {geo.supplyPath ? (
-        <path
-          d={geo.supplyPath}
-          data-mc-ink="negative"
-          data-mc-origin="left"
-          fillOpacity={0.5}
-          shapeRendering="crispEdges"
-        />
+        <path d={geo.supplyPath} data-mc-ink="negative" data-mc-origin="left" fillOpacity={0.5} />
       ) : null}
       <line
         x1={geo.midX}
         x2={geo.midX}
-        y1={showSpread ? fontSize + 1 : 0.5}
-        y2={height - 0.5}
+        y1={showSpread ? round2(fontSize + 1) : 0.5}
+        y2={round2(height - 0.5)}
         data-mc-ink="muted"
         data-mc-w="support"
         strokeDasharray="1.5 1.5"

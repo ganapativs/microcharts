@@ -4,7 +4,7 @@
 // HEURISTIC, not statistics: two-segment mean-shift via binary segmentation,
 // gated on both an SS-reduction ratio and an effect size, recursing up to `max`.
 // Coords 2-dp, integer viewBox.
-import { round2, isFiniteValue } from "../../core/types.js";
+import { chartSide, round2, isFiniteValue } from "../../core/types.js";
 import { scaleLinear } from "../../core/scale.js";
 
 /** A split is accepted only if it cuts the pooled sum-of-squares by > this. */
@@ -127,11 +127,13 @@ export function changePointGeometry(opts: {
   domain?: readonly [number, number] | undefined;
   pad?: number | undefined;
 }): ChangePointGeometry | null {
-  const { width, height, data } = opts;
+  const { data } = opts;
+  const width = chartSide(opts.width, 80);
+  const height = chartSide(opts.height, 16);
   const n = data.length;
   if (n === 0) return null;
 
-  const pad = opts.pad ?? CHANGE_POINT_PAD;
+  const pad = Math.min(opts.pad ?? CHANGE_POINT_PAD, height / 2);
   // one pass for the y-domain (inlined min/max — avoids the `extent` import)
   let lo = Infinity;
   let hi = -Infinity;

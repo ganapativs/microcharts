@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { EN_QUANTILE, type QuantileStrings } from "../../core/strings-quantile.js";
-import { round2, type Polarity, type Value } from "../../core/types.js";
+import { chartSide, round2, type Polarity, type Value } from "../../core/types.js";
 import { labelFont, labelFitsY } from "../../core/labels.js";
 import { benchmarkStripGeometry, type BenchmarkStripGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
@@ -80,8 +80,8 @@ export function BenchmarkStrip(props: BenchmarkStripProps): ReactNode {
     label = "percentile",
     positive,
     domain,
-    width = 80,
-    height = 12,
+    width: widthProp = 80,
+    height: heightProp = 12,
     color,
     format,
     locale,
@@ -94,6 +94,8 @@ export function BenchmarkStrip(props: BenchmarkStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 12);
 
   // label size in viewBox units (~0.62·height, clamped 7–11) — see coverage-strip
   const FONT = labelFont(height, 0.62, labelSize);

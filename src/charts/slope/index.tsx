@@ -15,6 +15,7 @@ import { pairChange, type DumbbellDatum } from "../dumbbell/index.js";
 import { truncateLabel } from "../dot-plot/geometry.js";
 import { slopeFitFrame } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export type SlopeDatum = DumbbellDatum & { label: string };
 
@@ -92,8 +93,8 @@ export function Slope(props: SlopeProps): ReactNode {
     positive,
     label = "none",
     domain,
-    width = 40,
-    height = 40,
+    width: widthProp = 40,
+    height: heightProp = 40,
     color,
     format,
     locale,
@@ -106,6 +107,8 @@ export function Slope(props: SlopeProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 40);
+  const height = chartSide(heightProp, 40);
 
   if (data.length > 7) {
     devWarn(`<Slope> ${data.length} categories — crossings tangle past 7.`);
@@ -220,9 +223,9 @@ export function Slope(props: SlopeProps): ReactNode {
                 x2={line.y0 !== null ? line.x0 + 6 : line.x1}
                 y2={(line.y0 ?? line.y1)!}
                 data-mc-ink={ink ?? "muted"}
-                style={{ strokeWidth: "var(--mc-sw)", ...(paint ? { stroke: color } : null) }}
+                data-mc-w="full"
+                style={paint ? { stroke: color } : undefined}
                 strokeDasharray="1.5 1.5"
-                vectorEffect="non-scaling-stroke"
               />
             ) : null}
             {line.y0 !== null ? (

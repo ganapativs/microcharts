@@ -8,7 +8,7 @@ import { resolveAnnotations, annotationFontSize } from "../../shared/annotations
 import { scaleLinear } from "../../core/scale.js";
 import { makeFormatter, unsigned, withPlus, type Format } from "../../core/format.js";
 import { EN_FLOW, type FlowStrings } from "../../core/strings-flow.js";
-import { isFiniteValue, round2 } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2 } from "../../core/types.js";
 import { waterfallGeometry, placeWaterfallLabels } from "./geometry.js";
 import type { MiniBarDatum } from "../mini-bar/index.js";
 import { labelFont, textGutter } from "../../core/labels.js";
@@ -74,8 +74,8 @@ export function Waterfall(props: WaterfallProps): ReactNode {
     label = "delta",
     positive = "up",
     domain,
-    width = 70,
-    height = 18,
+    width: widthProp = 70,
+    height: heightProp = 18,
     format,
     locale,
     strings = EN_FLOW,
@@ -87,6 +87,8 @@ export function Waterfall(props: WaterfallProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 70);
+  const height = chartSide(heightProp, 18);
 
   // The opening level is a caller prop and it seeds every running total. A
   // non-finite one made `lo`/`hi` NaN, which `clamp` quietly absorbed — so the

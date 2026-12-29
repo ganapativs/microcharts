@@ -14,6 +14,7 @@ import { EN_CYCLE, type CycleStrings } from "../../core/strings-cycle.js";
 import type { Value } from "../../core/types.js";
 import { CYCLE_PAD, cycleGeometry, type CycleGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 const slotName = (slots: readonly string[] | undefined, i: number): string =>
   slots?.[i] ?? `slot ${i + 1}`;
@@ -97,8 +98,8 @@ export function CyclePlot(props: CyclePlotProps): ReactNode {
     domain,
     format,
     locale,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     strings = EN_CYCLE,
     title,
@@ -108,6 +109,8 @@ export function CyclePlot(props: CyclePlotProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   if (period < 4 || period > 12)
     devWarn(`CyclePlot: period ${period} is outside 4–12; the cycle read stops working.`);

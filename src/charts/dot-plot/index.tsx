@@ -7,7 +7,7 @@ import { Chart } from "../../shared/Chart.js";
 import { devWarn } from "../../core/dev.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { EN_CATEGORY, type CategoryStrings } from "../../core/strings-category.js";
-import { isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue } from "../../core/types.js";
 import { dotPlotGeometry, truncateLabel, dotPlotFontSize, dotPlotLabelChars } from "./geometry.js";
 import type { MiniBarDatum } from "../mini-bar/index.js";
 import { miniBarSummary } from "../mini-bar/index.js";
@@ -51,7 +51,7 @@ export function DotPlot(props: DotPlotProps): ReactNode {
     highlight,
     label = "none",
     domain,
-    width = 60,
+    width: widthProp = 60,
     color,
     format,
     locale,
@@ -64,7 +64,9 @@ export function DotPlot(props: DotPlotProps): ReactNode {
     style,
     children,
   } = props;
-  const height = props.height ?? Math.max(16, data.length * 9);
+  const width = chartSide(widthProp, 60);
+  const defaultH = Math.max(16, data.length * 9);
+  const height = chartSide(props.height ?? defaultH, defaultH);
 
   if (data.length > 7) {
     devWarn(`<DotPlot> ${data.length} rows — past 7 the rows blur (documented cap).`);

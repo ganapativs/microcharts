@@ -13,6 +13,7 @@ import { ensembleEndLabel, ensembleGeometry, PAD, type EnsembleGeometry } from "
 import { resolveSummary } from "../../core/summary.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
 import { labelFont, labelFitsY } from "../../core/labels.js";
+import { chartSide } from "../../core/types.js";
 
 export function ensembleSummary(
   geo: EnsembleGeometry,
@@ -69,8 +70,8 @@ export function EnsembleGhosts(props: EnsembleGhostsProps): ReactNode {
     domain,
     format,
     locale,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     strings = EN_ENSEMBLE,
     labelSize,
@@ -81,6 +82,8 @@ export function EnsembleGhosts(props: EnsembleGhostsProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   if (data.some((m) => m.some((v) => !Number.isFinite(v))))
     devWarn(

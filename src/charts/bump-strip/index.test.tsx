@@ -27,15 +27,20 @@ describe("<BumpStrip>", () => {
 
   it("dots='changes' marks only rank moves", () => {
     const { container } = draw(<BumpStrip data={[3, 3, 2, 2]} />);
-    expect(container.querySelectorAll("circle").length).toBe(1);
+    const d = container.querySelector("[data-mc-bump-dots]")?.getAttribute("d") ?? "";
+    expect((d.match(/M/g) ?? []).length).toBe(1);
   });
 
   it("an isolated period still paints (a lone step-path M is never stroked)", () => {
     const { container } = draw(<BumpStrip data={[3, null, 2]} />);
-    expect(container.querySelectorAll("circle").length).toBe(2);
+    const d = container.querySelector("[data-mc-bump-dots]")?.getAttribute("d") ?? "";
+    expect((d.match(/M/g) ?? []).length).toBe(2);
     const { container: one } = draw(<BumpStrip data={[3]} />);
-    expect(one.querySelectorAll("circle").length).toBe(1);
-    expect(draw(<BumpStrip data={[3]} dots="none" />).container.querySelector("circle")).toBeNull();
+    const dOne = one.querySelector("[data-mc-bump-dots]")?.getAttribute("d") ?? "";
+    expect((dOne.match(/M/g) ?? []).length).toBe(1);
+    expect(
+      draw(<BumpStrip data={[3]} dots="none" />).container.querySelector("[data-mc-bump-dots]"),
+    ).toBeNull();
   });
 
   it("an unusable maxRank paints the scale it announces, with a dev warning", () => {

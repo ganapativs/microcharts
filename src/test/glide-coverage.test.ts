@@ -54,7 +54,6 @@ const ANIMATABLE = ["x", "y", "width", "height", "cx", "cy", "r"];
  * same reading `focus-ring-symmetry.browser.test.tsx` was written to protect:
  *   - `cohort-triangle` — ring around one cohort cell.
  *   - `constellation` — ring around the largest star.
- *   - `control-strip` — ring on an out-of-limits point.
  *
  * A control, not a reading:
  *   - `minimap-strip` — the window rect is the slider's thumb. `onPointerMove`
@@ -65,7 +64,6 @@ const ANIMATABLE = ["x", "y", "width", "height", "cx", "cy", "r"];
 const BACKLOG: Record<string, number> = {
   "cohort-triangle": 1,
   constellation: 1,
-  "control-strip": 1,
   "minimap-strip": 1,
   ohlc: 1,
   "status-dot": 3,

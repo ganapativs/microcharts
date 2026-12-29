@@ -10,6 +10,7 @@ import { Chart } from "../../shared/Chart.js";
 import { EN_TALLY, type TallyStrings } from "../../core/strings-tally.js";
 import { tallyGeometry, type TallyOverflow, type TallyPen } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export interface TallyMarksProps {
   /** The count. Floored to an integer; negatives clamp to 0 (documented). */
@@ -54,7 +55,7 @@ export function TallyMarks(props: TallyMarksProps): ReactNode {
     total = 25,
     overflow = "numeral",
     pen = "ruled",
-    height = 16,
+    height: heightProp = 16,
     strings = EN_TALLY,
     labelSize,
     title,
@@ -64,6 +65,7 @@ export function TallyMarks(props: TallyMarksProps): ReactNode {
     style,
     children,
   } = props;
+  const height = chartSide(heightProp, 16);
 
   const fontSize = numeralFont(labelSize);
   const geo = tallyGeometry({ value, total, height, pad: PAD, pen, overflow, fontSize });

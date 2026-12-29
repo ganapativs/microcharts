@@ -7,7 +7,7 @@
 // Coords 2-dp, integer viewBox.
 import { linePath } from "../../core/path.js";
 import { clamp, extent, scaleLinear } from "../../core/scale.js";
-import { isFiniteValue, round2, type XY } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2, type XY } from "../../core/types.js";
 
 /** Default plot inset. Exported so the no-data branch — which renders before
  *  there is any geometry to read a box from — seats on the same number the
@@ -59,9 +59,10 @@ export function controlGeometry(opts: {
   const n = data.length;
   if (n === 0) return null;
 
-  const { width, height } = opts;
-  const pad = opts.pad ?? CONTROL_STRIP_PAD;
-  const W = width - 2 * pad;
+  const width = chartSide(opts.width, 80);
+  const height = chartSide(opts.height, 16);
+  const pad = Math.min(opts.pad ?? CONTROL_STRIP_PAD, height / 2);
+  const W = Math.max(0, width - 2 * pad);
 
   // `sum / n` is exact enough and cheap, but the running total overflows to
   // ±Infinity past ~1.8e308 — a series of entirely finite readings then
@@ -136,7 +137,7 @@ export function controlGeometry(opts: {
     center: { y: Y(center), value: stat(center) },
     band: {
       y: bandTop,
-      height: round2(bandBottom - bandTop),
+      height: Math.max(0, round2(bandBottom - bandTop)),
       lo: stat(lo),
       hi: stat(hi),
     },

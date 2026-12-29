@@ -8,7 +8,7 @@ import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
 import { scaleLinear } from "../../core/scale.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { EN_CONTROL, type ControlStrings } from "../../core/strings-control.js";
 import { resolveSummary } from "../../core/summary.js";
 import {
@@ -57,6 +57,12 @@ export interface ControlStripProps {
   children?: ReactNode | undefined;
 }
 
+/** Append one circle subpath (two semicircular arcs) to a compound path. */
+function circleD(cx: number, cy: number, r: number): string {
+  const d = round2(r * 2);
+  return `M${round2(cx - r)} ${cy}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0 ${-d} 0`;
+}
+
 export function ControlStrip(props: ControlStripProps): ReactNode {
   const {
     data,
@@ -64,8 +70,8 @@ export function ControlStrip(props: ControlStripProps): ReactNode {
     rules = "none",
     dots = "out",
     domain,
-    width = 80,
-    height = 16,
+    width: widthProp = 80,
+    height: heightProp = 16,
     color,
     format,
     locale,
@@ -77,6 +83,8 @@ export function ControlStrip(props: ControlStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 16);
 
   const fmt = makeFormatter(format, locale);
   const cls = className ? `mc-control-strip ${className}` : "mc-control-strip";
@@ -125,6 +133,24 @@ export function ControlStrip(props: ControlStripProps): ReactNode {
   // — a negative dot at 1.6× the ordinary vertex, so the cue stays shape+size,
   // never color alone.
   const ringClears = (y: number) => Math.abs(y - geo.center.y) >= rRing;
+
+  // Merge each uniform circle family into one compound <path> so a 500-point
+  // series emits ≤ 7 SVG nodes instead of ~870 circles (same pattern as RugStrip).
+  let flagPath = "";
+  let ringPath = "";
+  let outPath = "";
+  let dotPath = "";
+  for (let i = 0; i < geo.points.length; i++) {
+    const p = geo.points[i]!;
+    if (flagIdx.has(i)) flagPath += circleD(p.x, p.y, rFlag);
+    if (dots === "none") continue;
+    if (p.out) {
+      if (ringClears(p.y)) ringPath += circleD(p.x, p.y, rRing);
+      outPath += circleD(p.x, p.y, rOut);
+    } else if (dots === "all") {
+      dotPath += circleD(p.x, p.y, rDot);
+    }
+  }
 
   // annotations host contract: Marker x = data INDEX (point position),
   // Threshold/TargetZone y = data values on the shared value scale.
@@ -186,55 +212,23 @@ export function ControlStrip(props: ControlStripProps): ReactNode {
         style={color ? { stroke: color } : undefined}
       />
       {/* secondary run-rule (WE-2/4) markers — hollow, distinct from the ring */}
-      {geo.points.map((p, i) =>
-        flagIdx.has(i) ? (
-          <circle key={`f${i}`} cx={p.x} cy={p.y} r={rFlag} data-mc-ink="muted" data-mc-w="tick" />
-        ) : null,
-      )}
-      {/* OOC: negative ring stroke (role fills; no ink role for hollow ring). */}
-      {/* Keyed by INDEX, never by x: coords are 2-dp rounded, so a long series
-          on a short strip puts several points on the same x and React saw
-          duplicate keys (marks silently dropped or doubled). */}
-      {geo.points.flatMap((p, i) =>
-        dots === "none"
-          ? []
-          : p.out
-            ? [
-                ...(ringClears(p.y)
-                  ? [
-                      <circle
-                        key={`o${i}`}
-                        cx={p.x}
-                        cy={p.y}
-                        r={rRing}
-                        fill="none"
-                        stroke="var(--mc-negative)"
-                        strokeOpacity={0.5}
-                        data-mc-w="tick"
-                      />,
-                    ]
-                  : []),
-                <circle key={`d${i}`} cx={p.x} cy={p.y} r={rOut} data-mc-ink="negative" />,
-              ]
-            : dots === "all"
-              ? [
-                  // A custom `color` rides an INLINE fill, not a `fill`
-                  // attribute: an attribute loses to any stylesheet rule, so the
-                  // dot could only keep its custom color by dropping its ink
-                  // role — and a mark with no role is invisible to everything
-                  // keyed on one, including the data-change transition and the
-                  // forced-colors remap. Inline wins outright, so the role stays.
-                  <circle
-                    key={`a${i}`}
-                    cx={p.x}
-                    cy={p.y}
-                    r={rDot}
-                    data-mc-ink="point"
-                    style={color ? { fill: color } : undefined}
-                  />,
-                ]
-              : [],
-      )}
+      {flagPath ? <path d={flagPath} data-mc-ink="muted" data-mc-w="tick" /> : null}
+      {/* OOC hollow rings take `data-mc-ink="negative"` with `fill="none"` so
+          styles.css strokes them via `--mc-negative` and High Contrast Mode
+          remaps them consistently. */}
+      {ringPath ? (
+        <path
+          d={ringPath}
+          fill="none"
+          data-mc-ink="negative"
+          strokeOpacity={0.5}
+          data-mc-w="tick"
+        />
+      ) : null}
+      {outPath ? <path d={outPath} data-mc-ink="negative" /> : null}
+      {dotPath ? (
+        <path d={dotPath} data-mc-ink="point" style={color ? { fill: color } : undefined} />
+      ) : null}
       {ann.over}
       {ann.rest}
     </Chart>

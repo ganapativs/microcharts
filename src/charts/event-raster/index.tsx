@@ -17,7 +17,7 @@ import {
 } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 import { maxOf } from "../../core/scale.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 
 export type EventRasterDatum = RasterLaneInput;
 
@@ -88,7 +88,7 @@ export function EventRaster(props: EventRasterProps): ReactNode {
     labels: labelsProp,
     overflow = "bin",
     domain: domainProp,
-    width = 120,
+    width: widthProp = 120,
     height: heightProp,
     strings = EN_EVENT_RASTER,
     labelSize,
@@ -99,11 +99,13 @@ export function EventRaster(props: EventRasterProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 120);
 
   if (data.length > LANE_CAP)
     devWarn(`<EventRaster> ${data.length} lanes — capped at ${LANE_CAP}.`);
   const lanesN = Math.max(1, Math.min(LANE_CAP, data.length));
-  const height = heightProp ?? lanesN * LANE_UNIT;
+  const defaultH = Math.max(1, lanesN * LANE_UNIT);
+  const height = chartSide(heightProp ?? lanesN * LANE_UNIT, defaultH);
   // Lane names are seat-gated: they drop (and hand their gutter back to the
   // events) once a lane is under one em tall or the widest name outgrows its
   // share of the width — see `rasterLabels`, shared with the interactive entry.
@@ -199,7 +201,6 @@ export function EventRaster(props: EventRasterProps): ReactNode {
                 data-mc-w="full"
                 strokeLinecap="round"
                 opacity={dim}
-                vectorEffect="non-scaling-stroke"
               />,
             ];
         if (labels)

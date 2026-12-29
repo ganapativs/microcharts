@@ -7,7 +7,7 @@ import { Chart } from "../../shared/Chart.js";
 import { describeSeries, type SeriesStrings, resolveSummary } from "../../core/summary.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { lastFinite } from "../../core/stats.js";
-import { isFiniteValue, type Value } from "../../core/types.js";
+import { round2, type Value } from "../../core/types.js";
 import { DEFAULT_HEIGHT, DEFAULT_WIDTH, musicStaffFrame, musicStaffGeometry } from "./geometry.js";
 
 export interface MusicStaffProps {
@@ -39,8 +39,6 @@ export interface MusicStaffProps {
   children?: ReactNode | undefined;
 }
 
-const PAD = 2;
-
 export function MusicStaff(props: MusicStaffProps): ReactNode {
   const {
     data,
@@ -64,7 +62,7 @@ export function MusicStaff(props: MusicStaffProps): ReactNode {
 
   const fmt = makeFormatter(format, locale);
   const last = lastFinite(data);
-  const labelText = label === "last" && isFiniteValue(last) ? fmt(last) : undefined;
+  const labelText = label === "last" && last !== undefined ? fmt(last) : undefined;
   // One resolution of the box + label metrics, shared with ./client so the two
   // entries cannot disagree about where a note sits.
   const { width, height, fontSize, gutter } = musicStaffFrame({
@@ -81,10 +79,20 @@ export function MusicStaff(props: MusicStaffProps): ReactNode {
     width: width - gutter,
     height,
     mode,
-    pad: PAD,
+    pad: 2,
   });
   const accName = resolveSummary(summary, () => describeSeries(data, { format, locale, strings }));
-  const paint = color;
+  const r = geo.notes[0]?.rx ?? 0;
+  const d = round2(r * 2);
+  const headD =
+    geo.notes.length > 60
+      ? geo.notes
+          .slice(0, -1)
+          .map((n) => `M${round2(n.cx - r)} ${n.cy}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0 ${-d} 0`)
+          .join("")
+      : "";
+  const tail = headD ? geo.notes.slice(-1) : geo.notes;
+  const fill = color ? { fill: color } : undefined;
 
   return (
     <Chart
@@ -108,77 +116,54 @@ export function MusicStaff(props: MusicStaffProps): ReactNode {
           lift it back to a legible weight (compare the `unit-off`/`gap` roles,
           whose forced-colors mapping resets stroke-opacity to 1). */}
       <path
-        d={geo.staffYs.map((y) => `M${PAD} ${y}L${width - gutter - PAD} ${y}`).join("")}
+        d={geo.staffYs.map((y) => `M2 ${y}H${width - gutter - 2}`).join("")}
         data-mc-ink="muted"
         strokeOpacity={0.4}
       />
-      {geo.ledger.length ? (
+      {geo.ledger[0] ? (
         <path
-          d={geo.ledger.map((l) => `M${l.x1} ${l.y}L${l.x2} ${l.y}`).join("")}
+          d={geo.ledger.map((l) => `M${l.x1} ${l.y}H${l.x2}`).join("")}
           data-mc-ink="muted"
           strokeOpacity={0.7}
         />
       ) : null}
-      {/* Contour line — shape only; noteheads carry the values. That is the
-          `ghost` role's job description ("low-precision context behind the
-          primary mark"), and Constellation's connector between stars already
-          takes it. It used to paint an inline `var(--mc-accent)` at 0.28, which
-          under `forced-color-adjust: none` reaches High Contrast Mode as a fixed
-          brand hex at 28% — invisible against a forced black background. The
-          role strokes GrayText there instead. `color` still overrides inline. */}
-      {geo.notes.length >= 2 ? (
+      {geo.notes[1] ? (
         <path
           d={geo.notes
-            .map((nt, i) => {
-              // break the line across a rest (a gap in the original indices) so it
-              // never implies a note carried through silence
-              const brk = i === 0 || nt.index !== geo.notes[i - 1]!.index + 1;
-              return `${brk ? "M" : "L"}${nt.cx} ${nt.cy}`;
-            })
+            .map(
+              (nt, i) =>
+                `${i && nt.index === geo.notes[i - 1]!.index + 1 ? "L" : "M"}${nt.cx} ${nt.cy}`,
+            )
             .join("")}
           fill="none"
           data-mc-ink="ghost"
           data-mc-w="tick"
-          style={{
-            ...(paint ? { stroke: paint } : null),
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-          }}
+          style={color ? { stroke: color } : undefined}
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       ) : null}
-      {/* note heads — tilted ovals, as a real engraved notehead sits; the tilt is
-          what reads them as notes rather than squashed dots. The final note (the
-          current pitch) is accented — the "you are here" of the melody. */}
-      {geo.notes.map((nt, i) => {
-        const isLast = i === geo.notes.length - 1;
-        return (
-          <ellipse
-            key={`n${nt.index}`}
-            cx={nt.cx}
-            cy={nt.cy}
-            rx={nt.rx}
-            ry={nt.ry}
-            // The current pitch takes the accent ROLE, not an inline
-            // `fill: var(--mc-accent)`: inline paint survives
-            // `forced-color-adjust: none` verbatim, so the one note that matters
-            // most kept a brand hex in High Contrast Mode while its neighbours
-            // mapped to CanvasText. The role maps it to Highlight instead. Same
-            // shape as DotPlot's highlighted dot.
-            data-mc-ink={isLast && !paint ? "accent" : "point"}
-            style={paint ? { fill: paint } : undefined}
-          />
-        );
-      })}
+      {headD ? <path d={headD} data-mc-ink="point" style={fill} /> : null}
+      {tail.map((nt, i) => (
+        <ellipse
+          key={nt.index}
+          cx={nt.cx}
+          cy={nt.cy}
+          rx={r}
+          ry={r}
+          data-mc-ink={i === tail.length - 1 && !color ? "accent" : "point"}
+          style={fill}
+        />
+      ))}
       {showLabel && geo.lastX !== null ? (
         <text
           x={width - gutter + 1}
           y={height / 2}
           fontSize={fontSize}
           dominantBaseline="central"
-          textAnchor="start"
           data-mc-ink="label"
         >
-          {fmt(last as number)}
+          {labelText}
         </text>
       ) : null}
       {children}

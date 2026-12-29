@@ -8,6 +8,7 @@ import { EN_SCALAR, type ScalarStrings } from "../../core/strings-scalar.js";
 import { labelFont, labelFitsBand } from "../../core/labels.js";
 import { progressGeometry, resolveSegments } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 /** Resolved Progress model — shared by the static and interactive entries. */
 export interface ProgressModel {
@@ -102,8 +103,8 @@ export interface ProgressProps {
 export function Progress(props: ProgressProps): ReactNode {
   const {
     segments,
-    width = 48,
-    height = 8,
+    width: widthProp = 48,
+    height: heightProp = 8,
     color,
     labelSize,
     title,
@@ -113,6 +114,8 @@ export function Progress(props: ProgressProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 48);
+  const height = chartSide(heightProp, 8);
 
   const model = progressModel(props);
   const fontSize = labelFont(height, 0.75, labelSize);

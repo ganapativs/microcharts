@@ -142,7 +142,6 @@ export function Seismogram(props: SeismogramProps): ReactNode {
           data-mc-ink={polarity(false)}
           data-mc-w="full"
           strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
           style={polarityStroke}
         />
       ) : null}
@@ -153,7 +152,6 @@ export function Seismogram(props: SeismogramProps): ReactNode {
           data-mc-ink={polarity(true)}
           data-mc-w="full"
           strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
           style={polarityStroke}
         />
       ) : null}

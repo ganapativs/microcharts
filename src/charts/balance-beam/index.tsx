@@ -8,7 +8,7 @@ import { Chart } from "../../shared/Chart.js";
 import { EN_BEAM, type BeamStrings } from "../../core/strings-beam.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
-import { isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2 } from "../../core/types.js";
 import { labelFont } from "../../core/labels.js";
 import {
   balanceBeamGeometry,
@@ -97,8 +97,6 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
     domain,
     label = "none",
     color,
-    width = 48,
-    height = 20,
     format,
     locale,
     strings = EN_BEAM,
@@ -110,6 +108,8 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(props.width ?? 48, 48);
+  const height = chartSide(props.height ?? 20, 20);
   const fontSize = props.fontSize ?? labelFont(height, 0.4, labelSize);
   const fmt = makeFormatter(format, locale);
   // Degradation: the two numerals sit side by side under their own pans, and
@@ -119,11 +119,9 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
   // drops with them so the box stops reserving a strip of height for text it no
   // longer draws. Pure arithmetic on the 0.62 em/char estimate: the static path
   // may never measure text.
-  const numerals = (data as readonly (BeamDatum | undefined)[])
-    .slice(0, 2)
-    .map((d) => (d && Number.isFinite(d.value) ? fmt(d.value) : ""));
   const l = data[0] as BeamDatum | undefined;
   const r = data[1] as BeamDatum | undefined;
+  const numerals = [l, r].map((d) => (d && Number.isFinite(d.value) ? fmt(d.value) : ""));
   const geo = balanceBeamGeometry({
     a: l?.value,
     b: r?.value,
@@ -137,7 +135,7 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
   // keep a centered value numeral inside the box (the beam ends ride the edges)
   const labelX = (cx: number, text: string) => {
     const half = (text.length * 0.62 * fontSize) / 2;
-    return Math.min(Math.max(cx, half + 1), width - half - 1);
+    return round2(Math.min(Math.max(cx, half + 1), width - half - 1));
   };
   // Two gates, because the box is not the only thing that can crowd them. The
   // pair must fit the width (`sum + 2`), and it must fit the SEPARATION between
@@ -154,35 +152,26 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
     labelX(geo.weights[1]?.cx ?? 0, numerals[1] ?? "") -
       labelX(geo.weights[0]?.cx ?? 0, numerals[0] ?? ""),
   );
-  const drawn = numerals.filter((t) => t.length > 0).length;
+  const drawn = numerals.filter(Boolean).length;
   const showValues = label === "values" && sum + 2 <= width && (drawn < 2 || sum + 4 <= 2 * dx);
-  // value numerals sit in their own gutter below the apparatus (never over the beam)
   const labelBand = showValues ? Math.ceil(fontSize * 1.3) : 0;
-  // The numerals' text baseline — also the inline seat's floor when they render.
-  const labelY = height + labelBand - fontSize * 0.32;
-
+  const labelY = round2(height + labelBand - fontSize * 0.32);
   const accName = resolveSummary(summary, () =>
     balanceBeamSummary(data, { mode, domain, strings, format, locale }),
   );
-
-  // The heavier pan is accented — the "which side wins" read is instant, and it
-  // only reinforces the tilt (never the sole cue), so direction stays legible
-  // without colour. An explicit `color` overrides the fill (user intent wins)
-  // but never replaces the ink role: `data-mc-ink` is also what the interactive
-  // entrance selector and the forced-colors mapping key off, and dropping it
-  // left a coloured beam with weights that never settled in.
   const fillStyle = color ? ({ fill: color } as CSSProperties) : undefined;
   const weightMark = (w: { cx: number; cy: number; half: number }, key: string, heavy: boolean) => {
     const ink = heavy ? "accent" : "point";
+    const s = round2(w.half * 2);
     return shape === "round" ? (
       <circle key={key} cx={w.cx} cy={w.cy} r={w.half} data-mc-ink={ink} style={fillStyle} />
     ) : (
       <rect
         key={key}
-        x={w.cx - w.half}
-        y={w.cy - w.half}
-        width={w.half * 2}
-        height={w.half * 2}
+        x={round2(w.cx - w.half)}
+        y={round2(w.cy - w.half)}
+        width={s}
+        height={s}
         data-mc-ink={ink}
         style={fillStyle}
       />
@@ -220,17 +209,17 @@ export function BalanceBeam(props: BalanceBeamProps): ReactNode {
       {geo.known[1] ? weightMark(geo.weights[1], "wr", geo.heavier === 1) : null}
 
       {showValues
-        ? ([l, r] as (BeamDatum | undefined)[]).map((d, i) =>
+        ? [l, r].map((d, i) =>
             geo.known[i] ? (
               <text
                 key={i}
-                x={labelX(geo.weights[i]!.cx, fmt(d!.value))}
+                x={labelX(geo.weights[i]!.cx, numerals[i]!)}
                 y={labelY}
                 fontSize={fontSize}
                 textAnchor="middle"
                 data-mc-ink="label"
               >
-                {fmt(d!.value)}
+                {numerals[i]}
               </text>
             ) : null,
           )
