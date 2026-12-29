@@ -100,6 +100,12 @@ interface Case {
    * a callback is passed, TokenConfidence roves across its flagged tokens.
    */
   focusable?: boolean;
+  /**
+   * Expected ARIA role on the interactive entry when it differs from `"img"`.
+   * Interactive TokenConfidence holds roving `tabIndex={0}` token spans, so it
+   * uses `"group"` to keep focusable descendants legal under WCAG/axe.
+   */
+  liveRole?: string;
 }
 
 // The eight glyph charts below shadowed the `summary` PROP with the generated
@@ -175,6 +181,7 @@ const CASES: Record<string, Case> = {
     live: (p) => <TokenConfidence data={SENT} {...p} />,
     fixed: (p) => <StaticTokenConfidence data={SENT} {...p} />,
     focusable: false,
+    liveRole: "group",
   },
 };
 
@@ -215,6 +222,7 @@ describe("summary={false} resolves the same on both entries", () => {
     // The wrapper is the tab stop everywhere except the two charts that rove
     // inside themselves or focus only once a callback is passed.
     const focusable = c.focusable !== false;
+    const liveRole = c.liveRole ?? "img";
 
     it(`${name}: decorative (no title) is hidden on both, focusable on neither`, async () => {
       const s = await surface(c.fixed({ summary: false }));
@@ -234,7 +242,7 @@ describe("summary={false} resolves the same on both entries", () => {
       // silently discarding the only name the author wrote.
       const s = await surface(c.fixed({ summary: false, title: "Latency" }));
       const l = await surface(c.live({ summary: false, title: "Latency" }), c.host);
-      expect(l.surface).toEqual(s.surface);
+      expect(l.surface).toEqual({ ...s.surface, role: liveRole });
       expect(s.surface.role).toBe("img");
       expect(s.surface.hidden).toBeNull();
       expect(s.surface.name).toBe("Latency");
@@ -245,7 +253,7 @@ describe("summary={false} resolves the same on both entries", () => {
       const s = await surface(c.fixed({}));
       const l = await surface(c.live({}), c.host);
       expect(s.surface.role).toBe("img");
-      expect(l.surface.role).toBe("img");
+      expect(l.surface.role).toBe(liveRole);
       expect(s.surface.hidden).toBeNull();
       expect(l.surface.hidden).toBeNull();
       expect(s.surface.name).toBeTruthy();
@@ -269,7 +277,7 @@ describe("summary={false} resolves the same on both entries", () => {
       // and StationGlyph did) now yields a second named image inside the first.
       for (const p of [{}, { title: "Latency" }, { summary: false as const, title: "Latency" }]) {
         const screen = await render(c.live(p));
-        expect(screen.container.querySelectorAll('[role="img"]').length).toBe(1);
+        expect(screen.container.querySelectorAll(`[role="${liveRole}"]`).length).toBe(1);
       }
     });
   }

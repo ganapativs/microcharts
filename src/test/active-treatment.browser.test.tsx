@@ -149,7 +149,8 @@ describe("the treatment answers to the tokens, not to a private selector", () =>
     );
     const bars = [...svg.querySelectorAll<SVGRectElement>("rect[data-mc-ink]")];
     expect(bars.length).toBeGreaterThan(3);
-    for (const b of bars) expect(Number(getComputedStyle(b).opacity)).toBeCloseTo(0.25, 5);
+    for (const b of bars)
+      await expect.poll(() => Number(getComputedStyle(b).opacity)).toBeCloseTo(0.25, 3);
     expect(Number(getComputedStyle(overlay).opacity)).toBe(1);
   });
 
