@@ -10,8 +10,8 @@
  * @knipignore — canonical hex source-of-truth for the stylesheet + non-CSS
  *   renderers; intentionally exported though nothing imports it yet (2026-07). */
 export const PALETTE = {
-  gold: "#D2982F",
-  azure: "#5B9FD4",
+  gold: "#C08820",
+  azure: "#5295CB",
   emerald: "#2E8C66",
   sapphire: "#285788",
   terracotta: "#BC5138",
@@ -23,7 +23,7 @@ export const SEMANTIC = {
   stroke: "#1A1917",
   positive: "#0E7A5F", // deep viridian
   negative: "#BD4B2D", // burnt terracotta
-  neutral: "#8A8986",
+  neutral: "#6E6D6A",
   accent: "#1F6091", // deep steel blue
 } as const;
 

@@ -446,13 +446,10 @@ describe("the interaction overlay is a channel, not a hardcode", () => {
   // change its SHAPE only by scoping CSS onto `data-mc-*` — package internals,
   // from outside the package. `data-mc-active` + four tokens replaced it.
   //
-  // Two charts are excused, both because their mark is filled rather than
-  // stroked and the block below would paint over what they encode.
-  const EXEMPT = new Set([
-    // The active sector is a FILLED accent wedge, not an outline — it repaints
-    // the arc it names. Giving it the marker would add a stroke it never had.
-    "polar-clock",
-  ]);
+  // No client entry is exempted from `data-mc-active`: `polar-clock` moved
+  // onto the channel in phase 2. Keep the set here empty so the partition check
+  // stays explicit if a future filled-only mark ever needs review.
+  const EXEMPT = new Set<string>([]);
 
   it("no client entry paints the overlay with a literal accent", () => {
     const offenders = chartSources()
@@ -489,7 +486,6 @@ describe("the interaction overlay is a channel, not a hardcode", () => {
     // (one unit — there is no per-unit mark for a ring to name), or is excused
     // here with the reason a reviewer signed off on.
     const EXCUSED = new Set([
-      "polar-clock", // filled accent wedge repaints the arc (see EXEMPT above)
       "minimap-strip", // role="slider" window picker — its own interaction shape
       "token-confidence", // inline HTML tokens; underline tiers, not overlays
     ]);
