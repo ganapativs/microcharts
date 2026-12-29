@@ -101,13 +101,11 @@ export interface Theme {
 }
 
 // Preset bundles (mirror styles.css; theme.test.ts keeps them honest).
-const MONO_CATS: Vars = Object.fromEntries([
-  ["--mc-on-cat", "var(--mc-stroke)"],
-  ...[28, 22, 16, 11, 7, 3].flatMap((p, i) => [
-    [`--mc-cat-${i + 1}`, `color-mix(in oklab, var(--mc-stroke) ${p}%, transparent)`],
-    [`--mc-on-cat-${i + 1}`, "var(--mc-stroke)"],
-  ]),
-]);
+const MONO_CATS: Vars = { "--mc-on-cat": "var(--mc-stroke)" };
+[28, 22, 16, 11, 7, 3].forEach((p, i) => {
+  MONO_CATS[`--mc-cat-${i + 1}`] = `color-mix(in oklab, var(--mc-stroke) ${p}%, transparent)`;
+  MONO_CATS[`--mc-on-cat-${i + 1}`] = "var(--mc-stroke)";
+});
 const PRESETS: Record<ThemePreset, Vars> = {
   modern: {},
   editorial: { "--mc-accent": "#a32236", "--mc-stroke-width": "1" },
@@ -178,50 +176,37 @@ function parseHex(hex: string): [number, number, number] | null {
   const n = parseInt(h, 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
-function toHex(r: number, g: number, b: number): string {
-  const ch = (x: number) =>
-    Math.round(Math.min(1, Math.max(0, x)) * 255)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${ch(r)}${ch(g)}${ch(b)}`;
-}
-function rgbToOklab(r: number, g: number, b: number): [number, number, number] {
-  const lr = toLinear(r);
-  const lg = toLinear(g);
-  const lb = toLinear(b);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
 function oklabToRgb(okl: number, oka: number, okb: number): [number, number, number] {
-  const l = (okl + 0.3963377774 * oka + 0.2158037573 * okb) ** 3;
-  const m = (okl - 0.1055613458 * oka - 0.0638541728 * okb) ** 3;
-  const s = (okl - 0.0894841775 * oka - 1.291485548 * okb) ** 3;
+  const l = (okl + 0.39634 * oka + 0.2158 * okb) ** 3;
+  const m = (okl - 0.10556 * oka - 0.06385 * okb) ** 3;
+  const s = (okl - 0.08948 * oka - 1.29149 * okb) ** 3;
   return [
-    toGamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    toGamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    toGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    toGamma(4.07674 * l - 3.30771 * m + 0.23097 * s),
+    toGamma(-1.26844 * l + 2.60976 * m - 0.34132 * s),
+    toGamma(-0.0042 * l - 0.70342 * m + 1.70761 * s),
   ];
 }
 
-interface Oklch {
-  L: number;
-  C: number;
-  H: number;
-}
-function hexToOklch(hex: string): Oklch | null {
+// Matrix constants rounded to 5 dp (100× finer than 8-bit sRGB channels).
+function hexToOklch(hex: string): [number, number, number] | null {
   const rgb = parseHex(hex);
   if (!rgb) return null;
-  const [L, a, b] = rgbToOklab(rgb[0], rgb[1], rgb[2]);
-  return { L, C: Math.hypot(a, b), H: (Math.atan2(b, a) * 180) / Math.PI };
+  const lr = toLinear(rgb[0]);
+  const lg = toLinear(rgb[1]);
+  const lb = toLinear(rgb[2]);
+  const l = Math.cbrt(0.41222 * lr + 0.53633 * lg + 0.05145 * lb);
+  const m = Math.cbrt(0.2119 * lr + 0.6807 * lg + 0.1074 * lb);
+  const s = Math.cbrt(0.0883 * lr + 0.28172 * lg + 0.62998 * lb);
+  const a = 1.978 * l - 2.42859 * m + 0.45059 * s;
+  const b = 0.0259 * l + 0.78277 * m - 0.80868 * s;
+  return [
+    0.21045 * l + 0.79362 * m - 0.00407 * s,
+    Math.hypot(a, b),
+    (Math.atan2(b, a) * 180) / Math.PI,
+  ];
 }
 /** OKLCH → hex, reducing chroma toward gray until the colour is inside sRGB. */
-function oklchToHex({ L, C, H }: Oklch): string {
+function oklchToHex(L: number, C: number, H: number): string {
   const h = (H * Math.PI) / 180;
   const cos = Math.cos(h);
   const sin = Math.sin(h);
@@ -238,22 +223,28 @@ function oklchToHex({ L, C, H }: Oklch): string {
     }
     c = lo;
   }
-  const [r, g, b] = oklabToRgb(L, c * cos, c * sin);
-  return toHex(r, g, b);
+  return (
+    "#" +
+    oklabToRgb(L, c * cos, c * sin)
+      .map((x) =>
+        Math.round(Math.min(1, Math.max(0, x)) * 255)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
 }
-
-const isHex = (v: string): boolean => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 
 /**
  * Dark twin of a light-mode colour: near-black ink lifts to a warm off-white;
- * mid-tones brighten for a dark surface while holding hue and chroma. Mirrors
- * the shape of the hand-tuned dark tokens; override any twin via `dark`.
+ * mid-tones brighten past the contrast dead zone (L >= 0.62) for a dark surface
+ * while holding hue and chroma.
  */
 function darkTwin(hex: string): string {
   const c = hexToOklch(hex);
   if (!c) return hex;
-  if (c.L < 0.35) return oklchToHex({ L: 0.94 - c.L * 0.12, C: Math.min(c.C, 0.015), H: c.H });
-  return oklchToHex({ L: Math.min(0.82, Math.max(0.62, c.L + 0.18)), C: c.C * 0.94, H: c.H });
+  if (c[0] < 0.35) return oklchToHex(0.94 - c[0] * 0.12, Math.min(c[1], 0.015), c[2]);
+  return oklchToHex(Math.min(0.82, Math.max(0.62, c[0] + 0.18)), c[1] * 0.94, c[2]);
 }
 
 /**
@@ -263,11 +254,11 @@ function darkTwin(hex: string): string {
  * >= 4.5:1 on its own knockout ink and >= 3:1 against white across 360°.
  */
 function deriveCats(accent: string, n: number, dark: boolean): string[] {
-  const seed = hexToOklch(accent) ?? { L: 0.5, C: 0.11, H: 250 };
+  const seed = hexToOklch(accent) ?? [0.5, 0.11, 250];
   const L = dark ? 0.72 : 0.57;
   const d = dark ? 0.05 : 0.07;
   return Array.from({ length: n }, (_, i) =>
-    oklchToHex({ L: L + (i % 2 ? -d : d), C: 0.108, H: (seed.H + (i * 360) / (n || 1)) % 360 }),
+    oklchToHex(L + (i % 2 ? -d : d), 0.108, (seed[2] + (i * 360) / (n || 1)) % 360),
   );
 }
 
@@ -278,61 +269,41 @@ const INK_LIGHT = "rgba(255, 255, 255, 0.96)";
 const lum = (r: number, g: number, b: number) =>
   0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 
-/** Pick whichever of INK_DARK / INK_LIGHT has higher exact WCAG contrast on `hex`. */
+/** Pick whichever of INK_DARK / INK_LIGHT has higher exact WCAG contrast on `hex`.
+ *  Since INK_DARK <= bg <= INK_LIGHT always holds, comparing ratios reduces to
+ *  cross-multiplying `(bg+0.05)^2 >= (darkFg+0.05) * (lightFg+0.05)`. */
 function pickInk(hex: string): string {
-  const rgb = parseHex(hex);
-  if (!rgb) return INK_DARK;
-  const bg = lum(rgb[0], rgb[1], rgb[2]);
-  const cr = (v: number, a: number) => {
-    const fg = lum(v * a + rgb[0] * (1 - a), v * a + rgb[1] * (1 - a), v * a + rgb[2] * (1 - a));
-    return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
-  };
-  return cr(0, 0.9) >= cr(1, 0.96) ? INK_DARK : INK_LIGHT;
+  const c = parseHex(hex);
+  if (!c) return INK_DARK;
+  const b = lum(c[0], c[1], c[2]) + 0.05;
+  const m = (v: number, a: number) =>
+    lum(v * a + c[0] * (1 - a), v * a + c[1] * (1 - a), v * a + c[2] * (1 - a)) + 0.05;
+  return b * b >= m(0, 0.9) * m(1, 0.96) ? INK_DARK : INK_LIGHT;
 }
 
 function setCats(out: Vars, cats: readonly string[], onCat?: string): void {
+  let d = 2;
+  let dk = INK_DARK;
   cats.forEach((c, i) => {
     out[`--mc-cat-${i + 1}`] = c;
-    out[`--mc-on-cat-${i + 1}`] = onCat ?? pickInk(c);
+    const ink = onCat ?? pickInk(c);
+    out[`--mc-on-cat-${i + 1}`] = ink;
+    const rgb = parseHex(c);
+    const l = rgb ? lum(rgb[0], rgb[1], rgb[2]) : 2;
+    if (l < d) {
+      d = l;
+      dk = ink;
+    }
   });
-  out["--mc-on-cat"] =
-    onCat ??
-    pickInk(cats.reduce((a, b) => ((hexToOklch(a)?.L ?? 1) < (hexToOklch(b)?.L ?? 1) ? a : b)));
+  out["--mc-on-cat"] = onCat ?? dk;
 }
-
-const num = (v: number | string): string => (typeof v === "number" ? String(v) : v);
-
-const FKEYS: (keyof ThemeSpec)[] = [
-  "stroke",
-  "positive",
-  "negative",
-  "neutral",
-  "accent",
-  "band",
-  "moon",
-  "font",
-  "fontNumeric",
-  "labelSize",
-  "labelWeight",
-  "strokeWidth",
-  "density",
-  "gap",
-  "duration",
-  "easing",
-  "surface",
-  "surfaceInk",
-  "surfaceEdge",
-  "onFill",
-  "onCat",
-];
 
 /** Map a spec's colour/typography fields onto their `--mc-*` names (no derivation). */
 function directVars(spec: ThemeSpec): Vars {
   const v: Vars = {};
-  for (const k of FKEYS) {
-    const val = spec[k];
-    if (val !== undefined) {
-      v["--mc-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())] = num(val as string | number);
+  for (const [k, val] of Object.entries(spec)) {
+    if (val !== undefined && !/^(extends|cat|derive|dark)$/.test(k)) {
+      v["--mc-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())] = String(val);
     }
   }
   return v;
@@ -363,6 +334,7 @@ function build(spec: ThemeSpec): Theme {
     setCats(vars, deriveCats(seedAccent, catCount, false), spec.onCat);
   }
   Object.assign(vars, directVars(spec));
+  const isHex = (v: string) => v.trim().startsWith("#") && !!parseHex(v);
   if (spec.onFill === undefined && vars["--mc-accent"] && isHex(vars["--mc-accent"])) {
     vars["--mc-on-fill"] = pickInk(vars["--mc-accent"]);
   }

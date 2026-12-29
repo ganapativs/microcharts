@@ -120,6 +120,12 @@ describe("defineTheme — dark strategy", () => {
     expect(t.vars["--mc-accent"]).toBe("var(--mc-stroke)");
     expect(t.darkVars["--mc-accent"]).toBeUndefined();
   });
+
+  it("3-digit numeric weights are not mistaken for hex colours", () => {
+    const t = defineTheme({ labelWeight: 500 });
+    expect(t.vars["--mc-label-weight"]).toBe("500");
+    expect(t.darkVars["--mc-label-weight"]).toBeUndefined();
+  });
 });
 
 describe("defineTheme — output shapes", () => {
