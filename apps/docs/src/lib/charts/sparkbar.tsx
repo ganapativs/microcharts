@@ -47,6 +47,12 @@ export const entry: ChartEntry = {
       description: "Empty fraction of each slot (0–0.9).",
     },
     {
+      name: "maxPoints",
+      type: "number",
+      required: false,
+      description: "Peak-preserving downsample cap (default 120; Infinity disables).",
+    },
+    {
       name: "label",
       type: '"none" | "last"',
       required: false,

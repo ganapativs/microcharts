@@ -57,7 +57,7 @@ external where bundled).
 
 | Library                | Measured cost (gzip)                            | Runtime deps | Notes                                                                                                                |
 | ---------------------- | ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
-| **@microcharts/react** | **1.08–4.27 kB** static · **2.27–6.88 kB** live | **0**        | RSC-safe SVG, generated ARIA summary, 106 types (Sparkline: 4.27 kB static / 6.88 kB live)                           |
+| **@microcharts/react** | **1.08–4.27 kB** static · **2.30–6.88 kB** live | **0**        | RSC-safe SVG, generated ARIA summary, 106 types (Sparkline: 4.27 kB static / 6.88 kB live)                           |
 | `react-sparklines`     | 7.9 kB                                          | 1            | Last published 2017 (`1.7.0`), class component, no ARIA. [Compare](https://microcharts.dev/docs/vs-react-sparklines) |
 | `visx`                 | 16.3 kB minimal sparkline                       | 5            | Low-level primitives (`@visx/shape` + `scaleLinear`). [Compare](https://microcharts.dev/docs/vs-visx)                |
 | `TanStack Charts`      | 20.2 kB one `lineY` chart                       | 4            | Unpublished `0.0.0` product proof. [Compare](https://microcharts.dev/docs/vs-tanstack-charts)                        |

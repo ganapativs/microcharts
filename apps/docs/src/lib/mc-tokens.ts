@@ -45,7 +45,7 @@ export const SEMANTIC_TOKENS: ColorToken[] = [
   {
     cssVar: "--mc-neutral",
     role: "No-signal marks, baselines",
-    light: "#8a8986",
+    light: "#6e6d6a",
     dark: "#9a9a97",
   },
   {
@@ -64,7 +64,7 @@ export const SEMANTIC_TOKENS: ColorToken[] = [
   {
     cssVar: "--mc-moon",
     role: "MoonPhase lit area — warm amber",
-    light: "#c1922f",
+    light: "#b38018",
     dark: "#e0be6f",
   },
 ];
@@ -75,14 +75,14 @@ export const CATEGORICAL_TOKENS: ColorToken[] = [
     cssVar: "--mc-cat-1",
     role: "",
     tone: "Gold",
-    light: "#d2982f",
+    light: "#c08820",
     dark: "#e2b45c",
   },
   {
     cssVar: "--mc-cat-2",
     role: "",
     tone: "Azure",
-    light: "#5b9fd4",
+    light: "#5295cb",
     dark: "#6fb0e0",
   },
   {
@@ -159,8 +159,8 @@ export const PRESETS: Preset[] = [
     label: "Vivid",
     note: "Bolder ink and punchier valence; accent stays yours.",
     changes: [
-      { cssVar: "--mc-positive", value: "#0f9e78" },
-      { cssVar: "--mc-negative", value: "#e24d2e" },
+      { cssVar: "--mc-positive", value: "#057e5c" },
+      { cssVar: "--mc-negative", value: "#c8381b" },
       { cssVar: "--mc-stroke-width", value: "2" },
     ],
   },
@@ -190,7 +190,7 @@ export const PRESETS: Preset[] = [
       { cssVar: "--mc-stroke", value: "#000000" },
       { cssVar: "--mc-positive", value: "#000000" },
       { cssVar: "--mc-negative", value: "#595959" },
-      { cssVar: "--mc-neutral", value: "#8c8c8c" },
+      { cssVar: "--mc-neutral", value: "#666666" },
       { cssVar: "--mc-accent", value: "#000000" },
       { cssVar: "--mc-moon", value: "#000000" },
       {
