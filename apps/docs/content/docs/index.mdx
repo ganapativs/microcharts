@@ -1,7 +1,7 @@
 ---
 title: Introduction
-description:
-  Word-sized React charts — 106 types, one API, zero dependencies, ~2–7 kB interactive · ~1–4 kB static, accessible by
+description: >-
+  Word-sized React charts: 106 types, one API, zero dependencies, ~2–7 kB interactive · ~1–4 kB static, accessible by
   default, RSC-safe.
 ---
 
@@ -35,7 +35,7 @@ description generated from the data itself.
 
 - **AI-native.** A chart is plain `data` plus generated words, so a model can emit one mid-sentence and read one back.
   [Chat streams, agents, and tool output](/docs/ai) are primary surfaces. One grammar across 106 types means an LLM that
-  has seen one chart can write them all, and an assistant that speaks [MCP](/docs/mcp) can call them directly.
+  has seen one chart can write them all, and an assistant that supports [MCP](/docs/mcp) can call them directly.
 - **Zero dependencies.** No chart engine, no D3, just SVG. CI-enforced, forever.
 - **Server-component safe.** Static charts are hook-free and listener-free; they render to HTML with zero client
   JavaScript. Interactivity comes from a separate `/interactive` subpath, where one contract covers the catalog: hover,
@@ -64,14 +64,13 @@ Browse them all on the [All charts](/docs/charts) page, which files every type u
 A word-sized chart belongs inside the interface it describes. And because it's plain SVG rendered from `data` alone,
 "interface" reaches past the browser tab:
 
-- **In your product** — a trend in a table cell, a KPI card, a tab header, a dense dashboard.
-- **In a report or slide** — a figure in a rendered PDF or deck, the same markup that drops into a table cell, with
-  nothing to export.
-- **In your docs** — inline in Markdown, next to the sentence that explains it. The charts on this page are rendered
-  that way: MDX in, live SVG out.
-- **In an AI reply** — streamed mid-sentence by a model. [AI-native](/docs/ai) shows a live stream doing it.
+- **In your product.** A trend in a table cell, a KPI card, a tab header, or a dense dashboard.
+- **In a report or slide.** A figure in a rendered PDF or deck, using the same SVG markup with nothing to export.
+- **In your docs.** Inline in Markdown, next to the sentence that explains it. The charts on this page render that way:
+  MDX in, live SVG out.
+- **In an AI reply.** Streamed mid-sentence by a model. [AI-native](/docs/ai) shows a live stream doing it.
 
-Here's the same chart doing its job in four of those homes:
+The same Sparkline in four contexts:
 
 <FourContexts slug="sparkline" />
 
@@ -151,9 +150,9 @@ training. New props work the same way: bring the use case to an issue and wait f
 
 ## Made by
 
-microcharts is designed and built by [Ganapati V S](https://meetguns.com) — [@ganapativs](https://x.com/ganapativs) on
-X, [ganapativs](https://github.com/ganapativs) on GitHub. It's free and open source under the MIT license; the code
-lives on [GitHub](https://github.com/ganapativs/microcharts), where issues, ideas, and stars are all welcome.
+microcharts is designed and built by [Ganapati V S](https://meetguns.com) ([@ganapativs](https://x.com/ganapativs) on X,
+[ganapativs](https://github.com/ganapativs) on GitHub). It's free and open source under the MIT license; the code lives
+on [GitHub](https://github.com/ganapativs/microcharts), where issues, ideas, and stars are all welcome.
 
 Want to contribute? Bug reports and fixes to existing charts are the most useful thing to send; new charts and new props
 start as an issue, where the use case gets worked out first.

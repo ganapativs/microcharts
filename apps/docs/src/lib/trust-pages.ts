@@ -104,9 +104,9 @@ export const CONTACT_PAGE: TrustPage = {
       blocks: [
         {
           list: [
-            `[${SITE.url}/rss.xml](${SITE.url}/rss.xml) — every release as an Atom feed.`,
-            `[${SITE.npm}](${SITE.npm}) — the published package.`,
-            `[${SITE.repo}/releases](${SITE.repo}/releases) — release notes and changelogs.`,
+            `[${SITE.url}/rss.xml](${SITE.url}/rss.xml): every release as an Atom feed.`,
+            `[${SITE.npm}](${SITE.npm}): the published package.`,
+            `[${SITE.repo}/releases](${SITE.repo}/releases): release notes and changelogs.`,
           ],
         },
       ],
@@ -147,7 +147,7 @@ export const PRIVACY_PAGE: TrustPage = {
           p: `This site loads Google Analytics 4 (property \`${GA_PROPERTY}\`) on every page. It records page views, plus four interactions: clicking a call to action, following a link off this site, copying a code block, and opening search. Those events carry the page path and the link involved, and nothing you type.`,
         },
         {
-          p: "Google Analytics sets its own cookies and processes the request under Google's terms. Block it with any content blocker, or with your browser's Do Not Track setting, and the site works exactly the same — nothing here depends on analytics.",
+          p: "Google Analytics sets its own cookies and processes the request under Google's terms. Block it with any content blocker or with your browser's Do Not Track setting, and the site works the same because nothing here depends on analytics.",
         },
         {
           p: "The npm package itself collects nothing. It ships zero runtime dependencies and makes no network requests, on the server or in the browser.",
@@ -163,9 +163,9 @@ export const PRIVACY_PAGE: TrustPage = {
         },
         {
           list: [
-            "`mc-accent` and `mc-preset` — the accent colour and chart preset you picked, so the page paints them before the first frame on your next visit.",
-            "`theme` — light, dark, or system.",
-            "`mc-gh-stars` — the repository's star count, cached for six hours so the navigation makes one API call per session rather than one per page.",
+            "`mc-accent` and `mc-preset`: the accent color and chart preset you picked, so the page paints them before the first frame on your next visit.",
+            "`theme`: light, dark, or system.",
+            "`mc-gh-stars`: the repository's star count, cached for six hours so the navigation makes one API call per session.",
           ],
         },
       ],
@@ -176,13 +176,13 @@ export const PRIVACY_PAGE: TrustPage = {
       blocks: [
         { p: "Three hosts, in the situations named:" },
         {
-          list: THIRD_PARTIES.map((t) => `\`${t.host}\` — ${t.what}`),
+          list: THIRD_PARTIES.map((t) => `\`${t.host}\`: ${t.what}`),
         },
         {
           p: "Fonts are not one of them. Every typeface is served from this domain: the two Google-hosted families are downloaded at build time and self-hosted, so reading a page sends no request to Google's font servers.",
         },
         {
-          p: "The site is served from Cloudflare's edge network, which processes the request in order to answer it.",
+          p: "The site is served from Cloudflare's edge network, which processes each request to answer it.",
         },
       ],
     },
@@ -191,7 +191,7 @@ export const PRIVACY_PAGE: TrustPage = {
       id: "agents",
       blocks: [
         {
-          p: `Automated clients are welcome, and \`/robots.txt\` says so by name. Nothing on this site is rate-limited, gated, or fingerprinted, and no request is logged in a way that identifies a caller. Reading this site with \`Accept: text/markdown\` or fetching [${SITE.url}/llms.txt](${SITE.url}/llms.txt) is the intended use, not an edge case.`,
+          p: `Automated clients are welcome, and \`/robots.txt\` says so by name. Nothing on this site is rate-limited, gated, or fingerprinted, and no request is logged in a way that identifies a caller. Reading this site with \`Accept: text/markdown\` or fetching [${SITE.url}/llms.txt](${SITE.url}/llms.txt) is the intended use.`,
         },
       ],
     },

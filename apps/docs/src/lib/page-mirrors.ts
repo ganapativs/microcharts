@@ -65,12 +65,12 @@ Pass \`data\` and you get something correct. After that, \`domain\`, \`color\`, 
 
 ## Read next
 
-- [Quickstart](${abs("/docs/quickstart")}) — install, wire the stylesheet, render the first chart.
-- [All charts](${abs("/docs/charts")}) — every type, filed by the question it answers.
-- [Chart index](${abs("/charts")}) — the catalog at a glance.
-- [When to use it](${abs("/docs/when-to-use")}) — and when a full chart library is the right call.
-- [AI-native](${abs("/docs/ai")}) — emitting charts from a model, and the MCP server.
-- [Examples](${abs("/examples")}) — seven deployed apps that install the package from npm.
+- [Quickstart](${abs("/docs/quickstart")}): install, wire the stylesheet, render the first chart.
+- [All charts](${abs("/docs/charts")}): every type, filed by the question it answers.
+- [Chart index](${abs("/charts")}): browse every chart in the catalog visually.
+- [When to use it](${abs("/docs/when-to-use")}): and when a full chart library is the right call.
+- [AI-native](${abs("/docs/ai")}): emitting charts from a model, and the MCP server.
+- [Examples](${abs("/examples")}): seven deployed apps that install the package from npm.
 
 ${machineSurfaces()}
 `;
@@ -80,7 +80,7 @@ ${machineSurfaces()}
 export function chartsMarkdown(): string {
   const shelves = COLLECTIONS.map((collection) => {
     const rows = STABLE_CHARTS.filter((c) => c.collection === collection.key)
-      .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}) — ${c.tagline}`)
+      .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}): ${c.tagline}`)
       .join("\n");
     return `### ${collection.label}\n\n${collection.blurb}\n\n${rows}`;
   }).join("\n\n");
@@ -89,7 +89,7 @@ export function chartsMarkdown(): string {
 
 All ${CATALOG.total} chart types in \`${SITE.pkg}\`, filed by collection. Each link goes to that chart's documentation as Markdown; drop the \`.md\` for the page.
 
-Import a chart from its own subpath — \`${SITE.pkg}/sparkline\` — and add \`/interactive\` only when you need hover, keyboard, touch or selection.
+Import a chart from its own subpath (\`${SITE.pkg}/sparkline\`), and add \`/interactive\` only when you need hover, keyboard, touch, or selection.
 
 ## Collections
 
@@ -124,9 +124,9 @@ Logos, wordmarks and color for writing about microcharts. The full set, includin
 
 ## Assets
 
-- [Mark](${abs("/brand/mark.svg")}) — the glyph on its own. Adaptive, light, dark and monochrome cuts sit beside it.
-- [Wordmark](${abs("/brand/wordmark.svg")}) — the name set as a drawn path, so it needs no font.
-- [Lockup](${abs("/brand/lockup.svg")}) — mark and wordmark together, in the fixed relationship.
+- [Mark](${abs("/brand/mark.svg")}): the glyph on its own. Adaptive, light, dark, and monochrome cuts sit beside it.
+- [Wordmark](${abs("/brand/wordmark.svg")}): the name set as a drawn path, so it needs no font.
+- [Lockup](${abs("/brand/lockup.svg")}): mark and wordmark together, in the fixed relationship.
 
 ## Using them
 

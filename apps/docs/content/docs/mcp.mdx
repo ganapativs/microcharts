@@ -167,7 +167,7 @@ When `width` exceeds the chart's authored `maxWidth` or `height` exceeds `maxHei
 includes a `warnings` array on the result explaining how to scale with CSS instead.
 
 The tool does not write `summary`. It reads the chart's own accessible name back out of the rendered markup, the same
-sentence a screen reader speaks. See [Accessibility](/docs/accessibility) for how it's generated.
+sentence a screen reader announces. See [Accessibility](/docs/accessibility) for how it's generated.
 
 ## Resources and prompts
 
@@ -239,14 +239,14 @@ error. The server never guesses a value to make a call succeed.
 Degenerate input is a documented case. The chart renders and the summary reports what the data was. These are the real
 generated sentences:
 
-| You send                | You get back                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `[]`                    | A chart and `"No data."`                                                            |
-| `[7]`                   | `"Single value 7."`                                                                 |
-| `[5, 5, 5, 5]`          | `"Flat at 5."`                                                                      |
-| `[3, null, 5, null, 9]` | Nulls are **gaps, never zeros** — `"Trending up 200%. Range 3 to 9. Last value 9."` |
-| `[NaN, 3, Infinity]`    | Non-finite values are dropped — `"Single value 3."`                                 |
-| `[-4, -2, -8]`          | `"Trending down 100%. Range -8 to -2. Last value -8."`                              |
+| You send                | You get back                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `[]`                    | A chart and `"No data."`                                                           |
+| `[7]`                   | `"Single value 7."`                                                                |
+| `[5, 5, 5, 5]`          | `"Flat at 5."`                                                                     |
+| `[3, null, 5, null, 9]` | Nulls are **gaps, never zeros**: `"Trending up 200%. Range 3 to 9. Last value 9."` |
+| `[NaN, 3, Infinity]`    | Non-finite values are dropped: `"Single value 3."`                                 |
+| `[-4, -2, -8]`          | `"Trending down 100%. Range -8 to -2. Last value -8."`                             |
 
 A gap is never filled with an invented number, and the sentence never claims more than the data supports. These are the
 same guarantees the components make; [Accessibility](/docs/accessibility) has the full matrix.
@@ -287,8 +287,8 @@ Every render carries `role="img"` and the generated accessible name, so the mark
 Anything JSON can express: `data`, `value`, `domain`, `title`, `summary`, `color`, categorical `colors`, `label`,
 `dots`, `width`, `height`, `className`, `style`, `id`, and `positive`. Two are worth calling out:
 
-- **`locale`** — `"de-DE"` gives `"Range 1.200 to 1.800."`. Number formatting is fully available.
-- **`format`** — the `Intl.NumberFormatOptions` half of the union works: `{ "style": "currency", "currency": "EUR" }`
+- **`locale`:** `"de-DE"` gives `"Range 1.200 to 1.800."`. Number formatting is fully available.
+- **`format`:** the `Intl.NumberFormatOptions` half of the union works: `{ "style": "currency", "currency": "EUR" }`
   yields `"Range €1,200.00 to €1,800.00."`. The callback half does not (see below).
 
 Passing `id` switches the chart from `aria-label` to `<title>`/`<desc>` + `aria-labelledby`, as the component does;
@@ -332,6 +332,6 @@ rendered sample for every stable chart is exercised in that same suite.
 ---
 
 The package lives at [`@microcharts/mcp`](https://www.npmjs.com/package/@microcharts/mcp), and is listed in the
-[Glama MCP registry](https://glama.ai/mcp/servers/ganapativs/microcharts). If your assistant doesn't speak MCP, the
+[Glama MCP registry](https://glama.ai/mcp/servers/ganapativs/microcharts). If your assistant doesn't support MCP, the
 [Quickstart](/docs/quickstart) has a paste-and-run prompt that teaches it the library directly, and
 [AI-native](/docs/ai) covers the grammar it emits.

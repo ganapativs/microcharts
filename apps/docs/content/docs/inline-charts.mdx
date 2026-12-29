@@ -1,7 +1,8 @@
 ---
 title: Inline charts
-description:
-  Where word-sized React charts go — a sentence, a table cell, a KPI card, a tab — with the code for each placement.
+description: >-
+  Where word-sized React charts belong: inside a sentence, a table cell, a KPI card, or a tab header, with working code
+  for each placement.
 ---
 
 `@microcharts/react` renders charts small enough to sit _inside_ the interface you already ship: a trend in a table
@@ -27,8 +28,8 @@ Wrap with `mc-inline`, drop endpoint dots, mark decorative when the sentence alr
   p95 latency this week{" "}
   <span className="mc-inline">
     <Sparkline data={latency} dots="none" summary={false} width={64} height={16} />
-  </span>{" "}
-  — trending down.
+  </span>
+  , trending down.
 </p>`}
 >
   <p className="max-w-md text-[0.95rem] leading-relaxed">
@@ -36,7 +37,7 @@ Wrap with `mc-inline`, drop endpoint dots, mark decorative when the sentence alr
     <span className="mc-inline">
       <Sparkline data={[48, 45, 44, 40, 38, 36, 33, 31]} dots="none" summary={false} width={64} height={16} />
     </span>
-    {" — trending down."}
+    {", trending down."}
   </p>
 </LiveDemo>
 
@@ -91,7 +92,7 @@ Static charts are hook-free and listener-free, so they render to HTML with zero 
 from a separate `/interactive` subpath.
 
 ```tsx
-// Server Component — no "use client", nothing to hydrate for the chart
+// Server Component: no "use client", nothing to hydrate for the chart
 import { Sparkline } from "@microcharts/react/sparkline";
 
 export default function Row() {
@@ -105,5 +106,5 @@ export default function Row() {
 
 - [When to use microcharts](/docs/when-to-use)
 - [React sparklines](/docs/react-sparklines)
-- [Introduction](/docs) — grammar and catalog
+- [Introduction](/docs): grammar and catalog
 - [Quickstart](/docs/quickstart)

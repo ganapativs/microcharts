@@ -63,8 +63,7 @@ export function createServer(): McpServer {
       name: "microcharts",
       title: "microcharts MCP",
       version: MCP_VERSION,
-      description:
-        "Find, wire, and render microcharts — word-sized React charts with generated alt text.",
+      description: "Find, wire, and render word-sized React charts with generated alt text.",
       websiteUrl: "https://microcharts.dev/docs/mcp",
       icons: SERVER_ICONS,
     },

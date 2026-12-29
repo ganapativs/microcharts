@@ -35,7 +35,7 @@ export function chartSeoTitle(name: string): string {
 
 export function chartSeoDescription(name: string, pageDesc: string, tagline?: string): string {
   const base =
-    pageDesc.trim() || tagline?.trim() || `${name} — tiny accessible SVG chart for React.`;
+    pageDesc.trim() || tagline?.trim() || `${name}: tiny accessible SVG chart for React.`;
   const suffix = " Zero-dependency React microchart.";
   if (base.length >= 140) return base;
   return `${base}${suffix}`;

@@ -29,8 +29,8 @@ accessible by default, and server-component safe.
 ---
 
 microcharts ships **106 small React chart components** made to sit inside an interface: a sentence, a table cell, a KPI
-card, a tab header, or a streamed AI reply. Every chart accepts plain `data` and generates a plain-English accessible
-name from the numbers, so a model can emit a chart mid-sentence and a person can read and verify what it drew.
+card, a tab header, or a streamed AI reply. Every chart renders from `data` alone and generates an accessible text
+summary from the numbers, so a model can emit a chart mid-sentence and a person can read and verify what it drew.
 
 > Tested and used in production, though not on every stack yet. If something breaks, open an issue on
 > [GitHub](https://github.com/ganapativs/microcharts/issues).
@@ -47,7 +47,7 @@ name from the numbers, so a model can emit a chart mid-sentence and a person can
 - **Small and budget-gated.** Static charts measure 1.08–4.27 kB gzip and interactive charts stay under a hard 7 kB
   ceiling in CI.
 - **Opt-in motion.** Import `@microcharts/react/motion` once and pass `animate` for entrance draws and continuous data
-  glides. Motion respects `prefers-reduced-motion` and never replays over server-rendered HTML. See
+  glides. Motion turns off under `prefers-reduced-motion` and skips server-rendered HTML on hydration. See
   [Motion](https://microcharts.dev/docs/motion).
 
 ### Measured bundle comparison
@@ -220,9 +220,9 @@ pnpm size      # gzip budgets (needs a build first)
 pnpm build
 ```
 
-Bug fixes and fixes to existing charts are the easiest changes to land. New props and chart types start as an issue
-because the catalog already covers 106 types. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the policy, CI gates, and bug
-report checklist.
+Bug fixes and improvements to existing charts are the easiest changes to merge. New props and chart types start as an
+issue because the catalog already covers 106 types. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the policy, CI gates,
+and bug report checklist.
 
 ## License
 

@@ -68,7 +68,7 @@ value wins.
 Overriding a **rule** works differently, because layer order beats specificity and the last layer declared wins. If your
 app declares its own layers (Tailwind's `@layer theme, base, components, utilities`, or a framework that sets that up
 for you) and `styles.css` is imported after them, the four microcharts layers are declared last and outrank your utility
-classes. A class you add to a chart still lands on the element and still matches a real rule of yours. It loses the
+classes. A class you add to a chart still attaches to the element and still matches a real rule of yours. It loses the
 cascade and paints nothing, with no warning anywhere.
 
 Declare the order yourself to fix it. Put the microcharts layers first, above every import in your entry stylesheet, and
@@ -85,7 +85,7 @@ declare layers as they are parsed.
 
 Either way, the order cuts both ways: once your layers outrank the library's, your **reset** outranks it too. Tailwind's
 Preflight sets `svg { display: block }` in its `base` layer, which now beats the library's `display: inline-block` on
-`.mc-root` — a chart in running text drops onto its own line until you put `inline-block` back at the call site. With
+`.mc-root`, so a chart in running text drops onto its own line until you put `inline-block` back at the call site. With
 the reversed order you keep inline placement for free and lose your utilities instead. Pick per app: order your layers
 and re-assert `inline-block` where a chart sits in prose, or keep the library last and reach for a token or `!important`
 on the rule you need.
@@ -106,8 +106,7 @@ dark values. Every chip is the shipped default; click one to copy the hex.
 <TokenSwatches />
 
 Below is the same set as raw CSS: the colors plus the geometry, motion, and readout-surface tokens, ready to paste and
-override. Want a specific style or accent instead of the bare defaults? The [studio](#copy-tokens) further down builds
-any combination for you.
+override. Want a specific style or accent? The [studio](#copy-tokens) further down builds any combination for you.
 
 ```css
 :root {
@@ -116,25 +115,25 @@ any combination for you.
   /* Default ink: lines, bars, labels. Dark mode is hand-tuned, not inverted. */
   --mc-stroke: #1a1917;
 
-  /* Good direction — color-blind-safe viridian; pair with ▲. */
+  /* Good direction: color-blind-safe viridian; pair with ▲. */
   --mc-positive: #0e7a5f;
 
-  /* Bad direction — color-blind-safe terracotta; pair with ▼. */
+  /* Bad direction: color-blind-safe terracotta; pair with ▼. */
   --mc-negative: #bd4b2d;
 
   /* No-signal marks: baselines, inactive points, empty cells. */
   --mc-neutral: #8a8986;
 
-  /* Emphasis color — rebind to your brand. */
+  /* Emphasis color: rebind to your brand. */
   --mc-accent: #1f6091;
 
   /* Normal-range shading, derived from the ink. */
   --mc-band: color-mix(in oklab, var(--mc-stroke) 8%, transparent);
 
-  /* MoonPhase lit area — warm amber; mono/print/eink retune it with the ink. */
+  /* MoonPhase lit area: warm amber; mono/print/eink retune it with the ink. */
   --mc-moon: #c1922f;
 
-  /* Categorical palette — matte jewel tones; multi-series only, lightness-ordered.
+  /* Categorical palette: matte jewel tones; multi-series only, lightness-ordered.
      Each has a hand-tuned brighter twin on dark surfaces (same hue, lifted). */
   --mc-cat-1: #d2982f;
   --mc-cat-2: #5b9fd4;
@@ -151,7 +150,7 @@ any combination for you.
   /* Spacing between grouped marks; em-based so it scales with the font. */
   --mc-gap: 0.25em;
 
-  /* Uniform density scale — compact (<1) vs comfortable (>1). Tunes stroke
+  /* Uniform density scale: compact (<1) vs comfortable (>1). Tunes stroke
      weight, label size, and small-multiple gap together; the box set by
      width/height is untouched. */
   --mc-density: 1;
@@ -163,19 +162,19 @@ any combination for you.
   --mc-label-weight: 400;
 
   /* `.mc-inline` seats marks on the text baseline (font-independent). This is
-     an optional extra optical shift on top — 0 by default; set it only if a
-     particular face wants marks a hair off the line. */
+     an optional extra optical shift on top (0 by default; set it only if a
+     particular face wants marks a hair off the line). */
   --mc-inline-nudge: 0em;
 
   /* Extra optical shift for centered marks (arrow, dot, moon, dials, strips) on
-     top of the cap-band seat — font-relative, negative lifts. 0em by default:
-     the seat already lands on the true cap midpoint, so there is nothing left
-     to correct unless a display face has an unusual cap ratio. */
+     top of the cap-band seat (font-relative, negative lifts). 0em by default:
+     the seat already sits on the true cap midpoint, so nothing needs adjustment
+     unless a display face has an unusual cap ratio. */
   --mc-glyph-nudge: 0em;
 
   /* Motion & type */
 
-  /* Motion duration — readout transitions, value pulses, entrance animation. */
+  /* Motion duration: readout transitions, value pulses, entrance animation. */
   --mc-duration: 300ms;
 
   /* Ease-out entrance; no bounce or loop. */
@@ -184,7 +183,7 @@ any combination for you.
   /* Inherits the host UI font + tabular numerals by default. */
   --mc-font: inherit;
 
-  /* Face for figures + labels — tracks --mc-font; point at a brand or mono
+  /* Face for figures + labels: tracks --mc-font; point at a brand or mono
      face to give numbers their own typeface without touching the page font. */
   --mc-font-numeric: var(--mc-font);
 
@@ -209,7 +208,7 @@ because true yellow is too low-contrast on a light surface.
 
 To recolor the series on _one_ instance without touching the global palette, the categorical charts (`SegmentedBar`,
 `StackedArea`, `PartitionStrip`, `Hypnogram`, `MicroDonut`) take a `colors` array. It cycles per series and overrides
-`--mc-cat-*` for that instance only. A rolled-up "Other" segment stays neutral instead of taking a series color.
+`--mc-cat-*` for that instance only. A rolled-up "Other" segment stays neutral.
 
 <LiveDemo
   label="Per-instance colors[]"
@@ -232,12 +231,12 @@ To recolor the series on _one_ instance without touching the global palette, the
 ## Presets
 
 A **preset** is a whole look bundled under one name, applied with a `data-mc-theme` attribute. It's pure CSS with zero
-JavaScript, and it changes how charts look, never what the data means. `modern` is what you get with no attribute at
-all: it's the base token set rather than a bundle layered on top, so it needs no attribute.
+JavaScript, and it changes how charts look, never what the data means. `modern` is the base token set you get with no
+attribute at all.
 
 <LiveDemo
   label="Presets"
-  code={`<div><Sparkline data={data} dots="minmax" /></div> {/* modern — the default, no attribute */}
+  code={`<div><Sparkline data={data} dots="minmax" /></div> {/* modern: the default, no attribute */}
 <div data-mc-theme="editorial"><Sparkline data={data} dots="minmax" /></div>
 <div data-mc-theme="vivid"><Sparkline data={data} dots="minmax" /></div>
 <div data-mc-theme="mono"><Sparkline data={data} dots="minmax" /></div>`}
@@ -260,16 +259,16 @@ What each preset retunes; every other token stays at its default:
 
 <PresetDeltas />
 
-The last two, `print` and `eink`, are output-context bundles rather than a look you'd ship on screen. `print` pins a
+The last two, `print` and `eink`, are output-context bundles for paper and monochrome displays. `print` pins a
 near-black ink, deepens the valence colors for CMYK, and thins the stroke to `1.25`. `eink` drops to grayscale and lets
 sign ride lightness (positive black, negative gray) with a `2` stroke for a low-refresh e-paper panel. Apply them the
 same way: `data-mc-theme="print"` on the region you're about to render. Both pin a fixed light-surface ink, so both also
 ship hand-tuned dark twins. On a dark viewer `eink` flips to white ink on black and `print` lifts to a dark-paper ink,
 while the stroke weight and band identity carry over.
 
-The look presets (`editorial`, `mono`, `vivid`, `print`, `eink`) also answer to `data-mc-preset`, the page-global form:
-set it once on `<html>` for an app shell, and a nearer `data-mc-theme` still wins by proximity. `dark` is the exception,
-matching `data-mc-theme="dark"` only, because it's a color-scheme scope rather than a look you'd pin app-wide.
+The look presets (`editorial`, `mono`, `vivid`, `print`, `eink`) also accept `data-mc-preset`, the page-global form: set
+it once on `<html>` for an app shell, and a nearer `data-mc-theme` still wins by proximity. `dark` is the exception,
+matching `data-mc-theme="dark"` only, because it scopes a color scheme.
 
 <Callout type="info">
   Every preset above carries a **Copy tokens** button, and the [studio below](#copy-tokens) pairs any preset with your
@@ -332,7 +331,7 @@ const brand = defineTheme({ accent: "#6d28d9" });
   <SegmentedBar data={mix} />
 </MicroProvider>;
 
-// …or emit a global stylesheet — includes a prefers-color-scheme: dark block
+// …or emit a global stylesheet (includes a prefers-color-scheme: dark block)
 const css = brand.css(":root");
 ```
 
@@ -379,7 +378,7 @@ empty when `dark: false`), `style` (an alias of `vars`, ready to spread onto `Mi
 explicit palette when you don't want derivation:
 
 ```tsx
-// extend a preset — the brand accent flows through
+// extend a preset: the brand accent flows through
 defineTheme({
   extends: "editorial",
   accent: "var(--brand-500)",
@@ -391,7 +390,7 @@ defineTheme({
   cat: ["#2563eb", "#db2777", "#65a30d"],
 });
 
-// derive a specific number of categorical tones instead of the default six
+// derive a specific number of categorical tones (default is six)
 defineTheme({ accent: "#6d28d9", cat: 3 });
 
 // opt out of accent-seeded derivation, or out of dark twins entirely
@@ -404,7 +403,7 @@ defineTheme({ accent: "#6d28d9", dark: { accent: "#a78bfa" } });
 // compose a compact variant off an existing theme
 defineTheme({ density: 0.85 }).extend({ labelWeight: 500 });
 
-// pin geometry directly — strokeWidth, gap, labelSize, labelWeight, density
+// pin geometry directly: strokeWidth, gap, labelSize, labelWeight, density
 defineTheme({ accent: "#6d28d9", strokeWidth: 2 });
 ```
 
@@ -429,8 +428,8 @@ That reservation is fixed at render time and cannot see a CSS variable set later
 the space held for it and paints outside the chart. Below `1` there is no such limit: the label shrinks inside a gutter
 already reserved for something bigger, which is safe.
 
-So `--mc-density: 2` gives you double-weight strokes and double gaps, with labels at 1.25×. For larger text, scale the
-chart with `width`/`height` or `--mc-label-size` instead of leaning on density.
+So `--mc-density: 2` gives you double-weight strokes and double gaps, with labels capped at 1.25×. For larger text,
+scale the chart with `width`/`height` or `--mc-label-size`.
 
 ## The font
 
@@ -442,7 +441,7 @@ Two fixes, either works: give your page a font the normal way, or point `--mc-fo
 
 ```css
 :root {
-  /* charts only — the rest of the page is untouched */
+  /* charts only; the rest of the page is untouched */
   --mc-font: system-ui, sans-serif;
 }
 ```
@@ -468,16 +467,15 @@ configuration. Point them at your popover tokens to match a themed surface. One 
 focused, and pinned states alike.
 
 The fourth token, `--mc-surface-shadow`, stays a black mix in every theme, and that is deliberate. The chip renders in
-the top layer over ground the library cannot know, so its drop shadow reads as occlusion rather than as part of the
-palette, and occlusion is dark on a dark surface too. An earlier version mixed `CanvasText` the way the edge does, which
-inverts with the theme and painted a white halo around the chip on dark. On dark the shadow now goes quiet and the 1px
-`--mc-surface-edge` ring carries the separation. Override it if your surface needs a different depth; don't give it a
-theme twin.
+the top layer over an arbitrary background, so its drop shadow reads as occlusion on both light and dark surfaces.
+Mixing `CanvasText` the way the edge does would invert with the theme and paint a white halo around the chip on dark. On
+dark the shadow stays quiet and the 1px `--mc-surface-edge` ring carries the separation. Override it if your surface
+needs a different depth; don't give it a theme twin.
 
 ## The active state
 
 The chip names the active unit; the chart also paints it. By default that mark is an accent hairline around the unit
-plus a light wash inside it, and four tokens retune it. They are opt-in — the library declares none of them, so each one
+plus a light wash inside it, and four tokens retune it. They are opt-in: the library declares none of them, so each one
 falls back to the default in the comment:
 
 ```css
@@ -490,12 +488,12 @@ falls back to the default in the comment:
 ```
 
 The wash is why the ring reads on a mark the chart already emphasizes. SparkBar inks its endpoint bar with
-`--mc-accent`, and an accent outline on an accent fill cancels out — so the outline alone left the most-looked-at bar in
-the chart as the one that answered the pointer least.
+`--mc-accent`, and an accent outline on an accent fill cancels out. Without the wash, the most prominent bar in the
+chart gave the weakest hover feedback.
 
-Set `--mc-rest-opacity` below 1 and every mark that isn't the active one steps back while the pointer is down. The chart
-is what knows which mark that is, so this is the one treatment you cannot write from the outside. Pair it with a solid
-fill to lift the picked unit out of its own dimmed self:
+Set `--mc-rest-opacity` below 1 and every inactive mark dims while the pointer is down. Only the chart tracks which mark
+is active, so you can't write this selector from the outside. Pair it with a solid fill to lift the picked unit out of
+its own dimmed state:
 
 ```css
 .my-charts {
@@ -553,9 +551,9 @@ TraceFold, TimeInRange, and PartitionStrip drop to around 3.3:1 while every othe
 ### Frosted or translucent surfaces
 
 Default valence inks clear 4.5:1 on opaque white and near-black. On a frosted-glass or tinted panel the composited
-backdrop is quieter, so deepen `--mc-stroke`, `--mc-positive`, `--mc-negative`, and `--mc-neutral` on that surface until
-contrast holds. Rebind the tokens rather than patching chart CSS. (This docs site does that under `:root` and `.dark` so
-marks stay legible on glass.)
+backdrop is lower-contrast, so deepen `--mc-stroke`, `--mc-positive`, `--mc-negative`, and `--mc-neutral` on that
+surface until contrast holds. Rebind the tokens directly without patching chart CSS. (This docs site does that under
+`:root` and `.dark` so marks stay legible on glass.)
 
 Under Windows High Contrast (`forced-colors`), the semantic tokens defer to system colors: ink to `CanvasText`, accent
 to `Highlight`, muted marks to `GrayText`. A chart stays legible even when your palette is overridden entirely.

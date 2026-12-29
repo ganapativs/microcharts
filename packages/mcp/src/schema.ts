@@ -130,13 +130,13 @@ export const TOOL_META = {
     description:
       "Full wiring detail for one chart by slug: import paths, its props plus the " +
       "shared props, data shape, maxWidth/maxHeight, gotchas, best/avoid guidance, " +
-      "a copy-runnable example, and `sample` — JSON props ready for render_microchart.",
+      "a copy-runnable example, and `sample` (JSON props ready for render_microchart).",
   },
   render_microchart: {
     title: "Render a chart to SVG",
     description:
-      "Render a chart to a valid, self-contained SVG (minimal pruned CSS embedded) " +
-      "plus its generated alt text — for surfaces that can't run React. Pass the " +
+      "Render a chart to a valid, standalone SVG (minimal pruned CSS embedded) " +
+      "plus its generated alt text for surfaces that can't run React. Pass the " +
       "series as `data`, other props in `props`, and optional `theme`, `preset`, " +
       "`accent`, `density`, and `annotations`. Call get_microchart for a valid `sample`.",
   },
@@ -176,7 +176,7 @@ export const getOutput = {
     .number()
     .optional()
     .describe(
-      "Authored maximum width prop, viewBox units. Past it the geometry stops scaling and the extra box is whitespace — scale with CSS instead. Absent on charts sized by cell, by content, or by CSS.",
+      "Authored maximum width prop in viewBox units. Past it the geometry stops scaling and the extra box is whitespace, so scale with CSS. Absent on charts sized by cell, by content, or by CSS.",
     ),
   maxHeight: z.number().optional().describe("Authored maximum height prop, viewBox units."),
   gotchas: z
@@ -192,13 +192,13 @@ export const getOutput = {
   example: z.object({ title: z.string(), code: z.string() }),
   sample: openObject()
     .optional()
-    .describe("Ready-to-render props — pass straight to render_microchart."),
+    .describe("Ready-to-render props to pass straight to render_microchart."),
 };
 
 export const renderOutput = {
   svg: z.string(),
   mimeType: z.enum(["image/svg+xml", "text/html"]),
-  summary: z.string().describe("The chart's generated accessible name — its alt text."),
+  summary: z.string().describe("The chart's generated accessible name (its alt text)."),
   width: z.number(),
   height: z.number(),
   library: z.string(),

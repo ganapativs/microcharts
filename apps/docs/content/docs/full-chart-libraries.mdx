@@ -6,11 +6,11 @@ description:
 ---
 
 [Recharts](https://recharts.org) and [Chart.js](https://www.chartjs.org) are full chart libraries. They draw surfaces
-that are mostly chart: scales, legends, tooltips, plugins, dashboard layouts. microcharts draws a word-sized mark
-_inside_ a surface you already have — a sentence, a table cell, a KPI, a streamed reply. Here is each job in code:
+that are mostly chart: scales, legends, tooltips, plugins, and dashboard layouts. microcharts draws a word-sized mark
+_inside_ a surface you already have: a sentence, a table cell, a KPI, or a streamed reply. Here is each job in code:
 
 ```tsx
-// Recharts — full surface
+// Recharts (full surface)
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 <ResponsiveContainer width="100%" height={240}>
   <LineChart data={rows}>
@@ -21,7 +21,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
   </LineChart>
 </ResponsiveContainer>;
 
-// microcharts — word-sized mark
+// microcharts (word-sized mark)
 import { Sparkline } from "@microcharts/react/sparkline";
 <span className="mc-inline">
   <Sparkline data={[3, 5, 4, 8, 6, 9]} dots="none" summary={false} width={64} height={16} />
@@ -46,14 +46,14 @@ the size numbers so they stay accurate.
 
 Recharts is a strong default for React dashboards: composable `<LineChart>`, axes, tooltip, responsive container.
 
-The gzip figures below are orientation, not a scoreboard — a smaller number doesn't win an app that needs ticks and a
-brush:
+The gzip figures below are reference numbers, not a scoreboard. A smaller bundle doesn't help if your page needs ticks
+and a brush:
 
 <VsRechartsTable />
 
-**Reach for Recharts** when the page is mostly chart — ticks, legends, brush, or a familiar Recharts tree.
+**Reach for Recharts** when the page is mostly chart: ticks, legends, brush, or a familiar Recharts tree.
 
-**Reach for microcharts** when the mark must live in a sentence, a cell, or an RSC with nothing to hydrate.
+**Reach for microcharts** when the mark belongs in a sentence, a cell, or an RSC with nothing to hydrate.
 
 ## Chart.js
 
@@ -66,9 +66,9 @@ That stack draws dashboard and report canvases, at a size that doesn't fit a tab
 
 **Reach for microcharts** when you need inline SVG, accessible-by-default summaries, or static RSC output.
 
-Canvas charts need an explicit accessibility path: a hidden table, aria wiring, or a plugin. microcharts makes the
-accessible name the default instead — see [Accessibility](/docs/accessibility). Chart.js can be made accessible; it just
-isn't accessible until you do that work.
+Canvas charts need an explicit accessibility path: a hidden table, aria wiring, or a plugin. microcharts generates the
+accessible name by default (see [Accessibility](/docs/accessibility)). Chart.js can be made accessible; you just have to
+wire that part yourself.
 
 ## Picking one
 
@@ -81,8 +81,8 @@ anything.
 
 - [When to use microcharts](/docs/when-to-use)
 - [microcharts vs Recharts](/docs/vs-recharts) · [vs shadcn/ui Charts](/docs/vs-shadcn-charts) ·
-  [vs Tremor](/docs/vs-tremor) · [microcharts vs Chart.js](/docs/vs-chartjs) — the per-library detail
-- [microcharts vs TanStack Charts](/docs/vs-tanstack-charts) — a typed chart grammar, measured at `0.0.0`
+  [vs Tremor](/docs/vs-tremor) · [microcharts vs Chart.js](/docs/vs-chartjs): per-library detail
+- [microcharts vs TanStack Charts](/docs/vs-tanstack-charts): a typed chart grammar, measured at `0.0.0`
 - [React Server Component charts](/docs/rsc-charts)
 - [React sparklines](/docs/react-sparklines)
 - [Inline charts](/docs/inline-charts)

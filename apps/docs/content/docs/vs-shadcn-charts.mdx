@@ -30,12 +30,12 @@ hook-free static SVG that renders on the server with zero client JavaScript. Opt
 need hover, keyboard roving, or click-to-pin.
 
 **Theming without Tailwind.** shadcn/ui Charts maps CSS variables like `--color-desktop` through Tailwind utilities.
-microcharts themes purely through `--mc-*` CSS custom properties, six built-in presets, or `defineTheme(accent)` in
-OKLCH. It fits inside a Tailwind and shadcn app cleanly and works identically in apps that don't use Tailwind.
+microcharts themes through `--mc-*` CSS custom properties, six built-in presets, or `defineTheme(accent)` in OKLCH. It
+fits inside a Tailwind and shadcn app and works the same in apps without Tailwind.
 
-**Accessibility defaults.** Recharts v3 ships keyboard focus and ARIA roles, while the data summary sentence is up to
-you. Every microchart renders `role="img"` with a plain-language summary generated from the data (`describeSeries`), and
-lets you opt out explicitly with `summary={false}` when a neighboring cell repeats the number.
+**Accessibility defaults.** Recharts v3 ships keyboard focus and ARIA roles, while you write the data summary sentence
+yourself. Every microchart renders `role="img"` with a plain-language summary generated from the data
+(`describeSeries`), and `summary={false}` marks a chart decorative when a neighboring cell already repeats the number.
 
 ## When to pick which
 
@@ -50,7 +50,7 @@ Most Next.js + shadcn apps pair them: shadcn/ui Charts on the analytics overview
 below it.
 
 ```tsx
-// Table cell inside a Next.js Server Component — zero client chart JS
+// Table cell inside a Next.js Server Component (zero client chart JS)
 import { Sparkline } from "@microcharts/react/sparkline";
 import { Bullet } from "@microcharts/react/bullet";
 

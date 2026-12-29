@@ -9,7 +9,7 @@ import { Delta } from "@microcharts/react/delta";
 /**
  * Interactive inline-seat guide for `/docs/inline-charts`.
  * Compares `seat: "floor"` (marks anchored on the text baseline) vs
- * `seat: "center"` (symmetric marks centred on the cap band) vs inline HTML
+ * `seat: "center"` (symmetric marks centered on the cap band) vs inline HTML
  * (`Delta`), with a toggleable baseline / cap-height hairline overlay so
  * engineers can inspect `.mc-inline` seating math directly.
  */
@@ -59,7 +59,7 @@ export function InlineSeatDemo() {
             <div className="font-mono text-xs font-medium text-fd-foreground">
               seat: &quot;floor&quot;
             </div>
-            <div className="mono-label mt-0.5 opacity-65">lands on baseline</div>
+            <div className="mono-label mt-0.5 opacity-65">sits on baseline</div>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <SampleLine guide={guide}>
@@ -90,7 +90,7 @@ export function InlineSeatDemo() {
             <div className="font-mono text-xs font-medium text-fd-foreground">
               seat: &quot;center&quot;
             </div>
-            <div className="mono-label mt-0.5 opacity-65">centres on cap band</div>
+            <div className="mono-label mt-0.5 opacity-65">centers on cap band</div>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <SampleLine guide={guide}>

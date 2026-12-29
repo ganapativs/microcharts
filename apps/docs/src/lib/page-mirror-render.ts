@@ -20,12 +20,12 @@ export function machineSurfacesBlock(total: number): string {
   return [
     "## Machine-readable surfaces",
     "",
-    `- [${abs("/llms.txt")}](${abs("/llms.txt")}) — index of this site, written for agents.`,
-    `- [${abs("/llms-full.txt")}](${abs("/llms-full.txt")}) — every documentation page as one file.`,
-    `- [${abs("/catalog.json")}](${abs("/catalog.json")}) — all ${total} chart types with props and data shapes.`,
-    `- [${abs("/api/charts.json")}](${abs("/api/charts.json")}) — the same catalog as an index, one chart per fetch.`,
-    `- [${abs("/openapi.json")}](${abs("/openapi.json")}) — OpenAPI 3.1 description of every endpoint here.`,
-    `- [${abs("/agent-setup.md")}](${abs("/agent-setup.md")}) — paste-and-run setup prompt for a coding agent.`,
+    `- [${abs("/llms.txt")}](${abs("/llms.txt")}): index of this site, written for agents.`,
+    `- [${abs("/llms-full.txt")}](${abs("/llms-full.txt")}): every documentation page as one file.`,
+    `- [${abs("/catalog.json")}](${abs("/catalog.json")}): all ${total} chart types with props and data shapes.`,
+    `- [${abs("/api/charts.json")}](${abs("/api/charts.json")}): the same catalog as an index, one chart per fetch.`,
+    `- [${abs("/openapi.json")}](${abs("/openapi.json")}): OpenAPI 3.1 description of every endpoint here.`,
+    `- [${abs("/agent-setup.md")}](${abs("/agent-setup.md")}): paste-and-run setup prompt for a coding agent.`,
     "",
     "Any page on this site answers `Accept: text/markdown` with its Markdown twin, and every twin is also fetchable by adding `.md` to the URL.",
   ].join("\n");
@@ -38,7 +38,7 @@ export function renderCollectionMarkdown(
   total: number,
 ): string {
   const rows = charts
-    .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}) — ${c.tagline}`)
+    .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}): ${c.tagline}`)
     .join("\n");
 
   return `# ${hub.title} (${abs(`/charts/${hub.key}`)})
@@ -66,7 +66,7 @@ export function renderExampleMarkdown(
   const rows = app.charts
     .map((slug) => chartsBySlug.get(slug))
     .filter((c): c is ChartSummaryRow => c !== undefined)
-    .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}) — ${c.tagline}`)
+    .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}): ${c.tagline}`)
     .join("\n");
 
   return `# ${app.name} (${abs(`/examples/${app.slug}`)})

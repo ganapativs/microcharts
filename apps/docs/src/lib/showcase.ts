@@ -175,7 +175,7 @@ export const SHOWCASE: ShowcaseApp[] = [
     metaDescription:
       "Dispatch is a print-style magazine built with @microcharts/react's editorial preset, seating sparklines and dumbbells right on the text baseline.",
     story:
-      "The editorial preset and the inline seat let a sparkline or a dumbbell stand on the baseline like a letter rather than sit in a box beside the text. Nothing in the issue is captioned, because nothing in it is a figure.",
+      "The editorial preset and the inline seat let a sparkline or a dumbbell stand on the baseline like a letter. Nothing in the issue is captioned because every mark sits inside the prose.",
     tag: "inline · editorial preset",
     url: "https://microcharts-dispatch.pages.dev",
     host: "microcharts-dispatch.pages.dev",
@@ -211,7 +211,7 @@ export const SHOWCASE: ShowcaseApp[] = [
     metaDescription:
       "Shipyard is a service-health console built with @microcharts/react's mono preset, keeping marks neutral until error budgets or burn charts alert.",
     story:
-      "The mono preset holds every mark neutral until something needs to speak. An error budget going red or a burn-down falling behind is the only color on the screen, which is what makes it readable at three in the morning.",
+      "The mono preset holds every mark neutral until an alert fires. An error budget going red or a burn-down falling behind is the only color on the screen, which keeps it readable at three in the morning.",
     tag: "mono preset",
     url: "https://microcharts-shipyard.pages.dev",
     host: "microcharts-shipyard.pages.dev",
@@ -290,7 +290,7 @@ export const SHOWCASE: ShowcaseApp[] = [
     metaDescription:
       "Atlas is a housing-market dashboard built with @microcharts/react and defineTheme, placing heat cells, dumbbells, and slopes inside every table row.",
     story:
-      "Regional price and supply data on limestone stock, under a custom ink theme. One accent, run through defineTheme, derives the whole color-blind-safe palette and its dark twin, and the tables lean on it hard: heat cells, dumbbells and slopes sit inside the rows rather than beside them.",
+      "Regional price and supply data on limestone stock, under a custom ink theme. One accent, run through defineTheme, derives the whole color-blind-safe palette and its dark twin, and the tables lean on it hard: heat cells, dumbbells and slopes sit directly inside the table rows.",
     tag: "custom ink theme",
     url: "https://microcharts-atlas.pages.dev",
     host: "microcharts-atlas.pages.dev",

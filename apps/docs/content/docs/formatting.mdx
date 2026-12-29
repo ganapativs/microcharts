@@ -46,22 +46,22 @@ const fmt = makeFormatter({ style: "currency", currency: "USD" }, "en-US");
 fmt(42); // "$42.00"
 ```
 
-The arguments are positional, and there are two: `makeFormatter(format, locale)`. If you passed a third argument for
-chart-style defaults, merge them yourself instead — `makeFormatter({ ...defaults, ...format }, locale)`.
+The arguments are positional, and there are two: `makeFormatter(format, locale)`. If you need chart-style defaults,
+merge them yourself: `makeFormatter({ ...defaults, ...format }, locale)`.
 
 ## Your format merges with the chart's own defaults
 
-Fifteen charts format with defaults of their own. Eleven label a share as a percent — Funnel, Progress, ProgressRing,
+Fifteen charts format with defaults of their own. Eleven label a share as a percent: Funnel, Progress, ProgressRing,
 StackedArea, OHLC, LikertStrip, IconArray, ConfusionGrid, EventTimeline, BreathingDot, and Honeycomb. The other four set
 a different default: BiasStrip shows the sign on every non-zero bias, VolumeProfile uses compact notation, and
 DualWindowMeter and HistogramStrip pin their decimal places.
 
-Your `format` merges with those defaults key by key rather than replacing them, so `format={{ notation: "compact" }}` on
-a percent chart still writes a percent.
+Your `format` merges with those defaults key by key, so `format={{ notation: "compact" }}` on a percent chart still
+writes a percent.
 
 Passing an explicit `style` replaces the whole set, digit defaults included. Those digits are calibrated for the unit:
-`maximumFractionDigits: 0` reads as `3%`, and kept under `style: "decimal"` it rounds 0.03 to `0`. Changing the unit
-voids the whole default rather than half of it.
+`maximumFractionDigits: 0` reads as `3%`, and kept under `style: "decimal"` it would round 0.03 to `0`. Changing the
+unit resets the whole default object at once.
 
 ```tsx
 <Progress value={0.03} format={{ notation: "compact" }} /> // 3%
@@ -89,15 +89,15 @@ to a locale-aware percent, so a raw ratio reads as a change with no config:
 ## Charts that print their own sign
 
 Delta, Waterfall, DataDiff, Bullet, TrendArrow, WinProbWorm, and ChangePoint carry the direction in a glyph, a word, or
-a color, and format the absolute magnitude beside it. A sign in your `format` is stripped there rather than doubled, so
-`format={{ signDisplay: "always" }}` on a Delta reads `+0.7 pp`, not `++0.7 pp`. The direction is still in the mark and
-still in the summary.
+a color, and format the absolute magnitude beside it. Any sign in your `format` is stripped so it never doubles:
+`format={{ signDisplay: "always" }}` on a Delta reads `+0.7 pp`, not `++0.7 pp`. The direction stays in the mark and in
+the summary.
 
 ## A custom function
 
 When `Intl` can't express the unit (milliseconds, "×" multipliers, a domain-specific symbol), pass a function. It
-receives the number and returns the string to render. The value is snapped to 12 significant digits first, so a number
-the chart derived internally (`value - target`) arrives as `-3.6` rather than `-3.5999999999999943`.
+receives the number and returns the string to render. The value is snapped to 12 significant digits first, so a derived
+number (`value - target`) arrives as `-3.6` instead of `-3.5999999999999943`.
 
 <LiveDemo
   label="Custom units"
@@ -134,8 +134,8 @@ import { Sparkline } from "@microcharts/react/sparkline/interactive";
 ```
 
 The chip is capped at `max(100%, 14em)` wide and ellipsizes past that, so a long formatted value can't paint across the
-page. If you see an ellipsis, shorten the value with `format` (`notation: "compact"` usually does it) rather than
-widening the chart.
+page. If you see an ellipsis, shorten the value with `format` (`notation: "compact"` usually does it) before widening
+the chart.
 
 Its prose comes from `strings`, like every other word the library renders, so a localized bundle localizes the readout
 too. Its colors come from `--mc-surface`, `--mc-surface-ink` and `--mc-surface-edge`; see
@@ -148,7 +148,7 @@ pattern behind a KPI card whose big number tracks the sparkline you hover.
 ```tsx
 const [reading, setReading] = useState("$1,600");
 
-// readout={false} keeps the crosshair, drops the chip; the value lands in your <output>
+// readout={false} keeps the crosshair and drops the chip; render the value in your <output>
 <output>{reading}</output>;
 <Sparkline
   data={revenue}
@@ -220,12 +220,11 @@ on both sides. If a chart is client-only, the ambient default is fine.
 ## Scale: the `domain` decision
 
 `domain` sets the value range the geometry is drawn against: the vertical frame. Omit it and the chart **auto-fits to
-its own data**. Pass `[min, max]` to pin a fixed frame, so a 40–60% reading looks like 40–60% of a 0–100 scale rather
-than a full-height line.
+its own data**. Pass `[min, max]` to pin a fixed frame, so a 40–60% reading sits in the middle of a 0–100 scale.
 
 <LiveDemo
   label="Auto-fit vs. fixed frame"
-  code={`<Sparkline data={cpu} />                  // auto-fit — fills the height
+  code={`<Sparkline data={cpu} />                  // auto-fit: fills the height
 <Sparkline data={cpu} domain={[0, 100]} /> // fixed 0–100% frame`}
 >
   <div className="flex flex-wrap items-center gap-8">
@@ -245,7 +244,7 @@ than a full-height line.
 Auto-fit works differently per chart. Charts whose marks read as magnitude from a baseline (`Sparkbar`, `MiniBar`,
 `PairedBars`, and `Sparkline` once you turn on `fill`) anchor the auto-fitted domain at **zero**, because a bar cut off
 above zero misstates its own length. Line charts without a fill auto-fit to the data alone. Either way, a completely
-flat series is padded so it still has a band to sit in instead of collapsing to a degenerate scale.
+flat series gets padded so it still has a visible band and doesn't collapse to a degenerate scale.
 
 The choice changes what a reader can conclude: auto-fit maximizes detail for a single series, and a fixed domain is what
 makes two charts comparable. To share one scale across several charts at once, use `SparkGroup`: it reads every child's
@@ -270,7 +269,7 @@ import { CalendarStrip } from "@microcharts/react/calendar-strip/interactive";
 <CalendarStrip data={days} dateFormat={{ month: "short", day: "numeric" }} locale="de-DE" />;
 ```
 
-When you pass options rather than a function, the formatter defaults to `timeZone: "UTC"`, so the same input renders
-identically in any host timezone and a chart never shifts a day because the viewer is in a different region. Your
-options spread after that default, so `{ timeZone: "America/New_York" }` overrides it. A `(date) => string` function
-bypasses the default entirely and handles its own timezone.
+When you pass an options object, the formatter defaults to `timeZone: "UTC"`, so the same input renders identically in
+any host timezone and a chart never shifts a day because the viewer is in a different region. Your options spread after
+that default, so `{ timeZone: "America/New_York" }` overrides it. A `(date) => string` function bypasses the default
+entirely and handles its own timezone.

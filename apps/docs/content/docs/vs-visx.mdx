@@ -1,17 +1,16 @@
 ---
-title: microcharts vs visx — tiny charts comparison
+title: "microcharts vs visx: tiny charts comparison"
 description:
   visx gives you primitives to build a chart and microcharts gives you finished word-sized marks. Compare measured
   sparkline size, deps, and trade-offs.
 ---
 
 [visx](https://airbnb.io/visx/) is Airbnb's collection of low-level visualization primitives: shapes, scales, axes, and
-gradients you compose into your own charts. It is deliberately not a chart library. You are the chart library.
+gradients you compose into your own charts. It gives you the building blocks and leaves chart assembly to you.
 microcharts makes the opposite bet: finished, opinionated word-sized marks with the design decisions already made.
 
-So this is a fork in the road rather than a competition. Both keep bundles lean through per-package (visx) or per-chart
-(microcharts) imports. What you are choosing is who does the chart design, you or the library. The sections below list
-what each choice makes you responsible for.
+Both keep bundles lean through per-package (visx) or per-chart (microcharts) imports. The choice is who owns the chart
+design, you or the library. The sections below list what each choice puts on your plate.
 
 ## The numbers
 
@@ -58,7 +57,7 @@ A bespoke visualization deserves primitives, so reach for visx when:
 ## Next
 
 - [When to use microcharts](/docs/when-to-use)
-- [Design notes](/docs/design-notes) — the decisions microcharts makes for you
+- [Design notes](/docs/design-notes): the decisions microcharts makes for you
 - [microcharts vs Recharts](/docs/vs-recharts)
-- [microcharts vs TanStack Charts](/docs/vs-tanstack-charts) — the same fork, one layer up in the grammar
-- [Composition](/docs/composition) — placing marks in real surfaces
+- [microcharts vs TanStack Charts](/docs/vs-tanstack-charts): the same trade-off, one layer up in the grammar
+- [Composition](/docs/composition): placing marks in real surfaces

@@ -121,16 +121,16 @@ ${chartLines}
 
 ## Machine Interfaces
 
-- [Agent setup prompt](${abs("/agent-setup.md")}): paste-and-run setup for a coding agent — install, wire styles, record conventions.
+- [Agent setup prompt](${abs("/agent-setup.md")}): paste-and-run setup for a coding agent to install, wire styles, and record conventions.
 - MCP server \`@microcharts/mcp\` (\`npx -y @microcharts/mcp\`, stdio): tools \`find_microchart\`, \`get_microchart\`, \`render_microchart\` (with \`theme\`, \`preset\`, \`accent\`, \`density\`, and \`annotations\`); resources \`microcharts://catalog\`, \`microcharts://agent-setup\`, and template \`microcharts://charts/{slug}\`; prompts \`setup-microcharts\` and \`choose-and-render\`. Docs: ${mdUrl(["mcp"])}. Prefer calling it over re-reading the catalog when your client can spawn an MCP server.
 - [Chart catalog JSON](${abs("/catalog.json")}): names, import paths, props, data shapes.
 - [Catalog JSON Schema](${abs("/catalog.schema.json")}): the contract the catalog validates against.
 - [OpenAPI description](${abs("/openapi.json")}): every endpoint on this site, with an operation id, typed parameters and a response schema. Load this first if you call the site programmatically.
-- [Chart index JSON](${abs("/api/charts.json")}): one line per chart, each linking to \`${SITE.url}/api/charts/<slug>.json\` — that chart's full prop surface in ~8 kB instead of the catalog's 290 kB.
+- [Chart index JSON](${abs("/api/charts.json")}): one line per chart, each linking to \`${SITE.url}/api/charts/<slug>.json\` (that chart's full prop surface in ~8 kB, avoiding the 290 kB full catalog).
 - [MCP server card](${abs("/.well-known/mcp/server-card.json")}): the \`server.json\` registry manifest for \`@microcharts/mcp\`, served at the path MCP's draft server-card proposal uses.
 - [Full docs context](${abs("/llms-full.txt")}): complete generated docs text.
 - [Home page as Markdown](${abs("/index.md")}): every page has a twin like this one. Send \`Accept: text/markdown\` to any page URL, or add \`.md\` to it; responses carry \`Vary: Accept, Accept-Encoding\`.
-- [404 recovery note](${abs("/404.md")}): errors are machine-readable — 404, 405 and 406 return RFC 9457 problem details on \`/api/*\` and \`.json\` paths, and a short Markdown note with recovery links everywhere else.
+- [404 recovery note](${abs("/404.md")}): errors are machine-readable. 404, 405, and 406 return RFC 9457 problem details on \`/api/*\` and \`.json\` paths, and a short Markdown note with recovery links everywhere else.
 
 ## Project
 
@@ -144,8 +144,8 @@ ${chartLines}
 - No runtime dependencies. Never add one to render a chart.
 - Static charts ship no client JavaScript. Interactivity is a separate \`/interactive\` import.
 - No per-point event handlers, and no wrapping a chart in your own click target. A chart owns its whole gesture surface; use \`onActive\` / \`onSelect\` on the \`/interactive\` entry.
-- \`onPointFocus\` and \`onRunFocus\` were removed. Use \`onActive\` — same signal, one name across the catalog.
-- Not every interactive chart is a unit picker. [MinimapStrip](${mdUrl(["charts", "minimap-strip"])}) is a range slider with \`onWindowChange([lo, hi])\` rather than a unit picker; [TokenConfidence](${mdUrl(["charts", "token-confidence"])}) moves focus into the text.
+- \`onPointFocus\` and \`onRunFocus\` were removed. Use \`onActive\`, which fires the same signal under one name across the catalog.
+- Not every interactive chart is a unit picker. [MinimapStrip](${mdUrl(["charts", "minimap-strip"])}) is a range slider with \`onWindowChange([lo, hi])\`; [TokenConfidence](${mdUrl(["charts", "token-confidence"])}) moves focus into the text.
 `;
 
   return new Response(body, {

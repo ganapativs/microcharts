@@ -6,7 +6,7 @@ import { A11yPane } from "./a11y-pane";
 type SummaryMode = "auto" | "custom" | "false";
 
 const SERIES = [3, 5, 4, 8, 6, 9];
-const CUSTOM_SUMMARY = "Revenue per week, Q3 — up 200% from 3 to 9.";
+const CUSTOM_SUMMARY = "Revenue per week, Q3: up 200% from 3 to 9.";
 
 /**
  * Live accessibility inspector promoted onto `/docs/accessibility`.

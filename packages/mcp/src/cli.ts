@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { createServer } from "./server";
 import { MCP_VERSION } from "./version";
 
-const HELP_TEXT = `microcharts-mcp ${MCP_VERSION} — MCP stdio server for @microcharts/react
+const HELP_TEXT = `microcharts-mcp ${MCP_VERSION} (MCP stdio server for @microcharts/react)
 
 Usage:
   microcharts-mcp              Start the MCP server on stdio (JSON-RPC)

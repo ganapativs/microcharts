@@ -5,8 +5,8 @@
 An MCP server and Vercel AI SDK toolset for [microcharts](https://microcharts.dev). Models call it to find a word-sized
 chart, read its exact props and sample payload, and render a valid standalone SVG with generated alt text.
 
-- **Local stdio server.** Distributed on npm as `@microcharts/mcp` (registry id `io.github.ganapativs/microcharts`). No
-  hosted service, no API key, and no data leaves your machine.
+- **Local stdio server.** Distributed on npm as `@microcharts/mcp` (registry id `io.github.ganapativs/microcharts`). It
+  runs locally with no hosted service or API key, and your data never leaves the machine.
 - **Valid standalone SVG.** Each render embeds only the CSS rules and theme tokens that chart uses inside
   `<style><![CDATA[...]]></style>`. Output parses cleanly in browsers, `xmllint`, Figma, and chat apps.
 - **Zero setup.** Run `npx @microcharts/mcp`. The package includes `@microcharts/react`.
@@ -103,8 +103,8 @@ render_microchart({
 - `annotations`: array of `{ type: "threshold" | "target-zone" | "marker" | "callout", ... }` on any of the 22
   annotation-hosting charts.
 
-Missing, unknown, or wrong-shaped props return actionable errors before React runs. Exceeding `maxWidth` or `maxHeight`
-adds non-fatal `warnings` to the result.
+Missing, unknown, or wrong-shaped props return specific error messages before React runs. Exceeding `maxWidth` or
+`maxHeight` adds non-fatal `warnings` to the result.
 
 ## Resources and prompts
 

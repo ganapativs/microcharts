@@ -11,18 +11,18 @@ hovers the chart.
 
 Every chart in `@microcharts/react` is split in two:
 
-1. **Static default entry** (`@microcharts/react/<slug>`): pure functions that return inline `<svg>` with zero hooks,
-   zero event listeners, and zero client JavaScript.
+1. **Static default entry** (`@microcharts/react/<slug>`): pure functions that return inline `<svg>` with no hooks or
+   event listeners, shipping zero client JavaScript.
 2. **Interactive entry** (`@microcharts/react/<slug>/interactive`): a `'use client'` sibling that adds hover readouts,
    roving keyboard navigation, touch scrub, click-to-pin selection, and optional entrance motion.
 
 ## Render charts on the server (zero client JS)
 
-Import the default entry directly inside an `async` React Server Component. There is no `'use client'` directive, no
-hydration cost, and no layout shift waiting for `ResizeObserver`.
+Import the default entry directly inside an `async` React Server Component. It needs no `'use client'` directive, skips
+client hydration, and renders at its final size without waiting for `ResizeObserver`.
 
 ```tsx
-// app/dashboard/page.tsx — React Server Component
+// app/dashboard/page.tsx (React Server Component)
 import { Sparkline } from "@microcharts/react/sparkline";
 import { Bullet } from "@microcharts/react/bullet";
 import { Delta } from "@microcharts/react/delta";
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
 ```
 
 Import `@microcharts/react/styles.css` once in your root layout (`app/layout.tsx`). Because the SVG carries a `viewBox`
-and CSS variables (`--mc-*`), it scales cleanly and reads dark mode on the first byte of HTML.
+and CSS variables (`--mc-*`), it scales cleanly and picks up dark mode on the first byte of HTML.
 
 ## Opt into client interactivity selectively
 
