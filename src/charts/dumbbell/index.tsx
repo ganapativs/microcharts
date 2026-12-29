@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { devWarn } from "../../core/dev.js";
 import { makeFormatter, makePercentFormatter, type Format } from "../../core/format.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { labelFitsY, rowLabelFont, ROW_LABEL_FACTOR } from "../../core/labels.js";
 import { EN_PAIRED, type PairedStrings } from "../../core/strings-paired.js";
 import { dumbbellGeometry, dumbbellLabelChars } from "./geometry.js";
@@ -103,7 +103,7 @@ export function Dumbbell(props: DumbbellProps): ReactNode {
     positive,
     label = "none",
     domain,
-    width = 60,
+    width: widthProp = 60,
     color,
     format,
     locale,
@@ -116,7 +116,9 @@ export function Dumbbell(props: DumbbellProps): ReactNode {
     style,
     children,
   } = props;
-  const height = props.height ?? data.length * 12;
+  const width = chartSide(widthProp, 60);
+  const defaultH = Math.max(1, data.length * 12);
+  const height = chartSide(props.height ?? data.length * 12, defaultH);
 
   if (data.length > 5) {
     devWarn(`<Dumbbell> ${data.length} rows — past 5 the comparison blurs (documented cap).`);

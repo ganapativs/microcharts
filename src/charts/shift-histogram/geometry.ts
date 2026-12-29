@@ -119,9 +119,9 @@ export function shiftHistogramGeometry(opts: {
   const bBins = uniformBins(before, { bins: k, domain: dom });
   const aBins = uniformBins(after, { bins: k, domain: dom });
 
-  const plotW = width - 2 * pad;
+  const plotW = Math.max(0, width - 2 * pad);
   const centerY = round2(height / 2);
-  const halfH = height / 2 - pad;
+  const halfH = Math.max(0, height / 2 - pad);
   const colW = plotW / k;
 
   // per-side proportions on one shared scale = max proportion across both sides

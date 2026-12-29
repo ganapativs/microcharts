@@ -12,6 +12,7 @@ import { resolveAnnotations, annotationFontSize } from "../../shared/annotations
 import { scaleLinear } from "../../core/scale.js";
 import type { Value } from "../../core/types.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export function queueSummary(
   geo: QueueDepthGeometry,
@@ -122,8 +123,8 @@ export function QueueDepth(props: QueueDepthProps): ReactNode {
     capacity,
     label = "last",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -136,6 +137,8 @@ export function QueueDepth(props: QueueDepthProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const FONT = labelFont(height, 0.55, labelSize);
   const fmt = makeFormatter(format, locale);

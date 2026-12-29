@@ -17,6 +17,7 @@ import {
   type RetentionGeometry,
 } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export function retentionSummary(
   geo: RetentionGeometry,
@@ -93,8 +94,8 @@ export function RetentionCurve(props: RetentionCurveProps): ReactNode {
     unit = "period",
     label = "last",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format = PCT,
     locale,
@@ -107,6 +108,8 @@ export function RetentionCurve(props: RetentionCurveProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const FONT = labelFont(height, 0.55, labelSize);
   const fmt = makeFormatter(format, locale);

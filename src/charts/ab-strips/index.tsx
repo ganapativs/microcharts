@@ -6,7 +6,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, makePercentFormatter, withPlus, type Format } from "../../core/format.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { EN_AB, type ABStrings } from "../../core/strings-ab.js";
 import { labelFont, labelFitsBand } from "../../core/labels.js";
 import { abStripsGeometry, abTagChars, type ABStripsGeometry } from "./geometry.js";
@@ -86,8 +86,8 @@ export function ABStrips(props: ABStripsProps): ReactNode {
     positive,
     label = "delta",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -100,6 +100,8 @@ export function ABStrips(props: ABStripsProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   // two stacked rows share the height, so the A/B tags of adjacent rows must
   // not collide — the row centers are only height/2 apart, so keep the font

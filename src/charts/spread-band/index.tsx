@@ -19,6 +19,7 @@ import {
   type SpreadBandGeometry,
   type SpreadDatum,
 } from "./geometry.js";
+import { chartSide, round2 } from "../../core/types.js";
 
 /** Signed gap string — direction lives in the sign (and the text), not the color. */
 export function signedGap(gap: number, fmt: (n: number) => string): string {
@@ -91,8 +92,8 @@ export function SpreadBand(props: SpreadBandProps): ReactNode {
     positive = "up",
     label = "gap",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -105,6 +106,8 @@ export function SpreadBand(props: SpreadBandProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const fmt = makeFormatter(format, locale);
   const fontSize = gutterFont(height, labelSize);
@@ -214,7 +217,9 @@ export function SpreadBand(props: SpreadBandProps): ReactNode {
       {showLabel && geo.last ? (
         <text
           x={geo.last.x + 6}
-          y={clamp((geo.last.ya + geo.last.yb) / 2, fontSize * 0.55, height - fontSize * 0.55)}
+          y={round2(
+            clamp((geo.last.ya + geo.last.yb) / 2, fontSize * 0.55, height - fontSize * 0.55),
+          )}
           fontSize={fontSize}
           dominantBaseline="central"
           data-mc-ink={leaderGood ? "positive" : "negative"}

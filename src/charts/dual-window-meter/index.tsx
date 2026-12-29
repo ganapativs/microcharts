@@ -10,7 +10,7 @@ import { makeUnitFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
 import { EN_DUAL_WINDOW, type DualWindowStrings } from "../../core/strings-dual-window.js";
 import { clamp } from "../../core/scale.js";
-import { isFiniteValue, round2, type Value } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2, type Value } from "../../core/types.js";
 import { dualWindowGeometry, rollingMean } from "./geometry.js";
 
 export interface DualWindowMeterProps {
@@ -77,8 +77,8 @@ export function DualWindowMeter(props: DualWindowMeterProps): ReactNode {
     band,
     label = "last",
     domain,
-    width = 100,
-    height = 24,
+    width: widthProp = 100,
+    height: heightProp = 24,
     format,
     locale,
     strings = EN_DUAL_WINDOW,
@@ -90,6 +90,8 @@ export function DualWindowMeter(props: DualWindowMeterProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 100);
+  const height = chartSide(heightProp, 24);
 
   let [wf, ws] = windows;
   if (wf >= ws) {

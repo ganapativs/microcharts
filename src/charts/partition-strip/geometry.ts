@@ -79,14 +79,14 @@ export function partitionStripGeometry(opts: {
   const segments: PartitionSegment[] = [];
   if (total === 0) return { segments, total: 0, groups: 0 };
 
-  const frame = width - inset * 2;
+  const frame = Math.max(0, width - inset * 2);
   // The gap is fixed per pair, so past ~`frame` groups the gaps alone outrun the
   // frame and every segment came out NEGATIVE — `width="-0.2"` is an SVG error,
   // so browsers drop the rect and the strip paints nothing at all. Thinning the
   // gap keeps at least half the frame for the marks, which degrades to a dense
   // strip instead of a blank one. Normal group counts never reach the clamp.
   const g = Math.min(gap, frame / Math.max(1, parents.length - 1) / 2);
-  const usableW = frame - g * Math.max(0, parents.length - 1);
+  const usableW = Math.max(0, frame - g * Math.max(0, parents.length - 1));
   let x = inset;
   let segCount = 0;
   parents.forEach((p, gi) => {

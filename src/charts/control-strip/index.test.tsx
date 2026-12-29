@@ -6,7 +6,7 @@ import { expectNoA11yViolations } from "../../test/a11y.js";
 import { seriesEdgeSuite } from "../../test/edge-cases.js";
 import { expectHostsAnnotations } from "../../test/annotation-host.js";
 
-const hollow = (el: Element) => el.getAttribute("fill") === "none";
+const countMarks = (d: string | null) => (d ? (d.match(/M/g) ?? []).length : 0);
 
 const draw = (ui: React.ReactNode) => render(<StrictMode>{ui}</StrictMode>);
 const SAMPLE = [10, 11, 9, 10, 11, 9, 10, 10, 11, 9, 10, 16];
@@ -35,19 +35,29 @@ describe("<ControlStrip>", () => {
 
   it("only out-of-control points get a ringed marker (in-control look boring)", () => {
     const { container } = draw(<ControlStrip data={SAMPLE} />);
-    // the spike → a ring (2 circles: outer ring + filled core); no other dots
-    expect(container.querySelectorAll("circle").length).toBe(2);
+    // the spike → compound ring + filled core; no in-control dots
+    const ring = container.querySelector('path[data-mc-ink="negative"][fill="none"]');
+    const core = container.querySelector('path[data-mc-ink="negative"]:not([fill="none"])');
+    expect(countMarks(ring?.getAttribute("d") ?? null)).toBe(1);
+    expect(countMarks(core?.getAttribute("d") ?? null)).toBe(1);
+    expect(container.querySelector('path[data-mc-ink="point"]')).toBeNull();
   });
 
   it("dots='all' marks every point", () => {
     const { container } = draw(<ControlStrip data={SAMPLE} dots="all" />);
-    // 11 in-control dots + 2 (ring+core) for the out point
-    expect(container.querySelectorAll("circle").length).toBe(13);
+    // 11 in-control dots + 1 ring + 1 core for the out point (merged into 3 paths)
+    const pts = container.querySelector('path[data-mc-ink="point"]');
+    const ring = container.querySelector('path[data-mc-ink="negative"][fill="none"]');
+    const core = container.querySelector('path[data-mc-ink="negative"]:not([fill="none"])');
+    expect(countMarks(pts?.getAttribute("d") ?? null)).toBe(11);
+    expect(countMarks(ring?.getAttribute("d") ?? null)).toBe(1);
+    expect(countMarks(core?.getAttribute("d") ?? null)).toBe(1);
   });
 
   it("dots='none' draws no point marks at all", () => {
     const { container } = draw(<ControlStrip data={SAMPLE} dots="none" />);
-    expect(container.querySelectorAll("circle").length).toBe(0);
+    expect(container.querySelector('path[data-mc-ink="point"]')).toBeNull();
+    expect(container.querySelector('path[data-mc-ink="negative"]')).toBeNull();
   });
 
   it("band + center hairline render", () => {
@@ -87,13 +97,15 @@ describe("<ControlStrip>", () => {
     }
   });
 
-  it("a long series keys marks by index, not by x (2-dp coords collide)", () => {
+  it("a long series merges marks into compound paths (no duplicate keys, O(1) DOM)", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const many = Array.from({ length: 9000 }, (_, i) => (i % 7) - 3);
     const { container } = draw(<ControlStrip data={many} dots="all" />);
     expect(err).not.toHaveBeenCalled();
     err.mockRestore();
-    expect(container.querySelectorAll("circle").length).toBe(9000);
+    const pts = container.querySelector('path[data-mc-ink="point"]')!;
+    expect(countMarks(pts.getAttribute("d"))).toBe(9000);
+    expect(container.querySelectorAll("circle").length).toBe(0);
   });
 
   it("is axe-clean", async () => {
@@ -117,19 +129,23 @@ describe("<ControlStrip>", () => {
   it("short box: the out-of-control halo drops rather than being struck through", () => {
     const series = [10, 11, 9, 10, 11, 9, 10, 10, 11, 9, 10, 16, 10, 9, 11, 10];
     const big = draw(<ControlStrip data={series} width={240} height={28} />).container;
-    expect([...big.querySelectorAll("circle")].some(hollow)).toBe(true);
+    expect(big.querySelector('path[data-mc-ink="negative"][fill="none"]')).not.toBeNull();
 
     const small = draw(<ControlStrip data={series} width={72} height={8} />).container;
     const centerY = Number(small.querySelector("line")!.getAttribute("y1"));
-    // no hollow ring is left with the centre hairline crossing its interior
-    for (const c of [...small.querySelectorAll("circle")].filter(hollow)) {
-      const cy = Number(c.getAttribute("cy"));
-      expect(Math.abs(cy - centerY)).toBeGreaterThanOrEqual(Number(c.getAttribute("r")));
+    // no hollow ring subpath is left with the centre hairline crossing its interior
+    const ring = small.querySelector('path[data-mc-ink="negative"][fill="none"]');
+    if (ring) {
+      for (const m of ring.getAttribute("d")!.matchAll(/M([-\d.]+) ([-\d.]+)a([-\d.]+) /g)) {
+        const cy = Number(m[2]);
+        const r = Number(m[3]);
+        expect(Math.abs(cy - centerY)).toBeGreaterThanOrEqual(r);
+      }
     }
     // the out-of-control point is still marked, and still by shape+size
-    const filled = [...small.querySelectorAll("circle")].filter((c) => !hollow(c));
-    expect(filled.length).toBeGreaterThanOrEqual(1);
-    expect(filled.some((c) => c.getAttribute("data-mc-ink") === "negative")).toBe(true);
+    const core = small.querySelector('path[data-mc-ink="negative"]:not([fill="none"])');
+    expect(core).not.toBeNull();
+    expect(countMarks(core!.getAttribute("d"))).toBeGreaterThanOrEqual(1);
   });
 });
 

@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { devWarn } from "../../core/dev.js";
 import { makeFormatter, type Format } from "../../core/format.js";
-import { chartSide, isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2 } from "../../core/types.js";
 import { EN_RUBRIC, type RubricStrings } from "../../core/strings-rubric.js";
 import {
   DEFAULT_WIDTH,
@@ -167,7 +167,7 @@ export function RubricStrip(props: RubricStripProps): ReactNode {
             y={row.y}
             width={row.trackWidth}
             height={row.height}
-            rx={Math.min(1, row.height / 2)}
+            rx={round2(Math.min(1, row.height / 2))}
             fillOpacity={0.12}
             data-mc-ink="neutral"
           />,
@@ -177,7 +177,7 @@ export function RubricStrip(props: RubricStripProps): ReactNode {
             y={row.y}
             width={row.barWidth}
             height={row.height}
-            rx={Math.min(1, row.height / 2)}
+            rx={round2(Math.min(1, row.height / 2))}
             data-mc-ink={ink}
           />,
         ];

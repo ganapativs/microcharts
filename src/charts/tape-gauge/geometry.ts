@@ -147,11 +147,23 @@ export function tapeGaugeGeometry(opts: {
     if (vertical) {
       const y0 = posOf(b);
       const y1 = posOf(a);
-      zoneRects.push({ x: scaleEdge, y: y0, width: ZONE, height: round2(y1 - y0), tone: z.tone });
+      zoneRects.push({
+        x: scaleEdge,
+        y: Math.min(y0, y1),
+        width: ZONE,
+        height: Math.max(0, round2(Math.abs(y1 - y0))),
+        tone: z.tone,
+      });
     } else {
       const x0 = posOf(a);
       const x1 = posOf(b);
-      zoneRects.push({ x: x0, y: scaleEdge, width: round2(x1 - x0), height: ZONE, tone: z.tone });
+      zoneRects.push({
+        x: Math.min(x0, x1),
+        y: scaleEdge,
+        width: Math.max(0, round2(Math.abs(x1 - x0))),
+        height: ZONE,
+        tone: z.tone,
+      });
     }
   }
 

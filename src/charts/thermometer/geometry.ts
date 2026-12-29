@@ -66,39 +66,18 @@ export function thermometerGeometry(opts: {
   const edge = round2(scale(clamped));
   const overflow = value < domain[0] || value > domain[1];
 
-  // tube capsule (rounded rect, rx = r) spanning the full scale.
-  const tube = vertical
-    ? {
-        x: round2(acrossMid - r),
-        y: alongHi,
-        width: round2(r * 2),
-        height: round2(alongLo - alongHi),
-        r,
-      }
-    : {
-        x: alongLo,
-        y: round2(acrossMid - r),
-        width: round2(alongHi - alongLo),
-        height: round2(r * 2),
-        r,
-      };
-
-  // fill capsule — from the bulb (low) end to the value edge.
-  const fill = vertical
-    ? {
-        x: round2(acrossMid - r),
-        y: edge,
-        width: round2(r * 2),
-        height: round2(alongLo - edge),
-        r,
-      }
-    : {
-        x: alongLo,
-        y: round2(acrossMid - r),
-        width: round2(edge - alongLo),
-        height: round2(r * 2),
-        r,
-      };
+  // tube + fill capsules (rounded rect, rx = r), clamped non-negative
+  const d = Math.max(0, round2(r * 2));
+  const cr = Math.max(0, r);
+  const cap = (a0: number, a1: number) => {
+    const lo = Math.min(a0, a1);
+    const len = Math.max(0, round2(Math.abs(a1 - a0)));
+    return vertical
+      ? { x: round2(acrossMid - r), y: lo, width: d, height: len, r: cr }
+      : { x: lo, y: round2(acrossMid - r), width: len, height: d, r: cr };
+  };
+  const tube = cap(alongLo, alongHi);
+  const fill = cap(alongLo, edge);
 
   // ticks — short marks on one side of the tube, evenly aligned.
   const tickLen = round2(acrossFull * 0.16);

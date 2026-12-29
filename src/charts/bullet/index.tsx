@@ -7,6 +7,7 @@ import { makeFormatter, type Format } from "../../core/format.js";
 import { EN_BULLET, type BulletStrings } from "../../core/strings-bullet.js";
 import { labelFitsY, labelFont } from "../../core/labels.js";
 import { bulletGeometry } from "./geometry.js";
+import { chartSide } from "../../core/types.js";
 
 /** Value, target, and band landing. */
 export function bulletSummary(
@@ -67,8 +68,8 @@ export function Bullet(props: BulletProps): ReactNode {
     bands,
     domain,
     label = "none",
-    width = 80,
-    height = 16,
+    width: widthProp = 80,
+    height: heightProp = 16,
     color,
     format,
     locale,
@@ -81,6 +82,8 @@ export function Bullet(props: BulletProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 16);
 
   const fmt = makeFormatter(format, locale);
   const fontSize = label === "none" ? 0 : labelFont(height, 0.6, labelSize);

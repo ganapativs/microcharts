@@ -11,6 +11,7 @@ import { labelFont, labelFitsY } from "../../core/labels.js";
 import { EN_BURN, type BurnStrings } from "../../core/strings-burn.js";
 import { BURN_PAD, burnGeometry, type BurnGeometry, type BurnMode } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export function burnSummary(
   geo: BurnGeometry,
@@ -84,8 +85,8 @@ export function BurnChart(props: BurnChartProps): ReactNode {
     unit = "day",
     label = "gap",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -98,6 +99,8 @@ export function BurnChart(props: BurnChartProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   // The work noun defaults from `strings`, not from a literal: it is rendered
   // display text, so an English default here would survive a localized bundle.
@@ -233,10 +236,10 @@ export function BurnChart(props: BurnChartProps): ReactNode {
         <path
           d={geo.projection.d}
           fill="none"
+          data-mc-w="full"
           strokeDasharray="1 2"
           strokeOpacity={0.65}
-          vectorEffect="non-scaling-stroke"
-          style={{ stroke: lineColor, strokeWidth: "var(--mc-sw)" }}
+          style={{ stroke: lineColor }}
         />
       ) : null}
       {geo.actual.d ? (

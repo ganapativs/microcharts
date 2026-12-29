@@ -174,7 +174,7 @@ export function SegmentedBar(props: SegmentedBarProps): ReactNode {
               x={seg.x}
               y={SEGBAR_INSET}
               width={seg.w}
-              height={height - SEGBAR_INSET * 2}
+              height={Math.max(0, height - SEGBAR_INSET * 2)}
               data-mc-ink={isOther ? "neutral" : undefined}
               data-mc-cat={isOther ? undefined : (i % CAT_N) + 1}
               style={colors && !isOther ? { fill: colors[i % colors.length] } : undefined}

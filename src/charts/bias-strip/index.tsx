@@ -12,6 +12,7 @@ import { makePercentFormatter, makeUnitFormatter, type Format } from "../../core
 import { EN_BIAS_STRIP, type BiasStripStrings } from "../../core/strings-bias-strip.js";
 import { biasLayout, biasStripGeometry, type BiasGeometry, type BiasPair } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export type { BiasPair };
 
@@ -65,8 +66,8 @@ export function BiasStrip(props: BiasStripProps): ReactNode {
     data,
     limits = 1.96,
     label = "bias",
-    width = 56,
-    height = 30,
+    width: widthProp = 56,
+    height: heightProp = 30,
     color,
     format,
     locale,
@@ -79,6 +80,8 @@ export function BiasStrip(props: BiasStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 56);
+  const height = chartSide(heightProp, 30);
   const { rad, outlierRad, fontSize, captionPad } = biasLayout(
     width,
     height,

@@ -11,7 +11,7 @@ import { labelFont, labelFitsY } from "../../core/labels.js";
 import { EN_ERROR_BUDGET, type ErrorBudgetStrings } from "../../core/strings-error-budget.js";
 import { errorBudgetGeometry, type ErrorBudgetGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 
 export function errorBudgetSummary(
   geo: ErrorBudgetGeometry,
@@ -73,8 +73,8 @@ export function ErrorBudget(props: ErrorBudgetProps): ReactNode {
     rates,
     unit = "day",
     label = "remaining",
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format = PCT,
     locale,
@@ -87,6 +87,8 @@ export function ErrorBudget(props: ErrorBudgetProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const FONT = labelFont(height, 0.55, labelSize);
   const fmt = makeFormatter(format, locale);

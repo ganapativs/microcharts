@@ -76,6 +76,9 @@ export function hexPath(cx: number, cy: number, r: number): string {
   return `M${x} ${top}L${xr} ${yu}L${xr} ${yd}L${x} ${bot}L${xl} ${yd}L${xl} ${yu}Z`;
 }
 
+let cKey = "";
+let cHex: string[] = [];
+
 export function honeycombGeometry(opts: {
   total: number;
   value: number;
@@ -87,57 +90,44 @@ export function honeycombGeometry(opts: {
   const r = resolveCell(opts.cellR);
   const total = Math.min(resolveTotal(opts.total), HONEYCOMB_MAX_CELLS);
   const filledCount = Math.min(resolveValue(opts.value), total);
-
-  // A non-finite `rows` is not a row count; fall back to `auto` (the default).
   const asked =
     opts.rows === "auto" || !Number.isFinite(opts.rows)
       ? Math.max(1, Math.round(Math.sqrt(total)))
       : Math.max(1, Math.floor(opts.rows));
   const cols = total === 0 ? 0 : Math.ceil(total / asked);
-  // Size from the rows the comb OCCUPIES, not the rows asked for: `rows={5}` on
-  // 12 cells lays out 3 columns, which is 4 rows — reserving the fifth left a
-  // dead band under the comb and pulled the inline seat (y1) off its middle.
-  // `rows={100}` reserved 88 of them.
   const rows = cols === 0 ? 1 : Math.ceil(total / cols);
-
-  const colSpace = SQRT3 * r; // horizontal spacing (pointy-top)
-  const rowSpace = 1.5 * r; // vertical spacing
-  const halfW = (SQRT3 / 2) * r;
-
-  const cells: HoneycombGeometry["cells"] = [];
-  for (let i = 0; i < total; i++) {
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-    const cx = round2(pad + halfW + col * colSpace + (row % 2 === 1 ? colSpace / 2 : 0));
-    const cy = round2(pad + r + row * rowSpace);
-    cells.push({ cx, cy, filled: i < filledCount, index: i });
+  const cs = SQRT3 * r;
+  const rs = 1.5 * r;
+  const key = `${total}|${cols}|${r}|${pad}`;
+  const miss = key !== cKey;
+  if (miss) {
+    cHex = [];
+    cKey = key;
   }
-
-  // Draw each hex a hair smaller than its layout cell so touching neighbours
-  // leave a thin gutter — without it, filled cells merge into one solid blob and
-  // the comb structure (the whole point) disappears.
-  const drawR = round2(r * 0.85);
+  const dr = miss ? round2(r * 0.85) : 0;
+  const cells: HoneycombGeometry["cells"] = [];
   let filledPath = "";
   let emptyPath = "";
-  for (const c of cells) {
-    const d = hexPath(c.cx, c.cy, drawR);
-    if (c.filled) filledPath += d;
+  for (let i = 0; i < total; i++) {
+    const row = (i / cols) | 0;
+    const cx = round2(pad + cs / 2 + (i % cols) * cs + (row & 1 ? cs / 2 : 0));
+    const cy = round2(pad + r + row * rs);
+    const filled = i < filledCount;
+    cells.push({ cx, cy, filled, index: i });
+    const d = miss ? (cHex[i] = hexPath(cx, cy, dr)) : cHex[i]!;
+    if (filled) filledPath += d;
     else emptyPath += d;
   }
-
-  const offset = rows > 1 ? colSpace / 2 : 0;
-  const width = Math.max(1, Math.ceil(pad * 2 + cols * colSpace + offset));
-  const height = Math.max(1, Math.ceil(pad * 2 + r + (rows - 1) * rowSpace + r));
-
+  const bot = pad + 2 * r + (rows - 1) * rs;
   return {
     cells,
     filledPath,
     emptyPath,
     filledCount,
-    width,
-    height,
+    width: Math.max(1, Math.ceil(pad * 2 + cols * cs + (rows > 1 ? cs / 2 : 0))),
+    height: Math.max(1, Math.ceil(bot)),
     y0: round2(pad),
-    y1: round2(pad + 2 * r + (rows - 1) * rowSpace),
+    y1: round2(bot),
     cell: r,
   };
 }

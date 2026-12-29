@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, withPlus, type Format } from "../../core/format.js";
 import { labelFitsY, labelFont } from "../../core/labels.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { EN_SHIFT, type ShiftStrings } from "../../core/strings-shift.js";
 import {
   SHIFT_HISTOGRAM_PAD,
@@ -80,8 +80,8 @@ export function ShiftHistogram(props: ShiftHistogramProps): ReactNode {
     seriesLabels = ["before", "after"] as const,
     label = "shift",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -94,6 +94,8 @@ export function ShiftHistogram(props: ShiftHistogramProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const FONT = labelFont(height, 0.42, labelSize);
   const fmt = makeFormatter(format, locale);

@@ -11,7 +11,7 @@ import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
 import type { FiveNumber } from "../../core/quantile.js";
 import { EN_DIST, type DistStrings } from "../../core/strings-dist.js";
-import { isFiniteValue, type Value } from "../../core/types.js";
+import { chartSide, isFiniteValue, type Value } from "../../core/types.js";
 import { computeFive, microBoxDots, microBoxGeometry } from "./geometry.js";
 
 export function microBoxSummary(
@@ -59,8 +59,8 @@ export function MicroBox(props: MicroBoxProps): ReactNode {
     whiskers = "minmax",
     outliers = true,
     domain,
-    width = 40,
-    height = 14,
+    width: widthProp = 40,
+    height: heightProp = 14,
     color,
     format,
     locale,
@@ -72,6 +72,8 @@ export function MicroBox(props: MicroBoxProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 40);
+  const height = chartSide(heightProp, 14);
 
   if (stats) {
     const { min, q1, median, q3, max } = stats;

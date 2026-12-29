@@ -9,6 +9,7 @@ import { devWarn } from "../../core/dev.js";
 import { EN_SCATTER, type ScatterStrings } from "../../core/strings-scatter.js";
 import { microScatterGeometry, relationshipTier, scatterRadius } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export interface ScatterPoint {
   x: number;
@@ -58,8 +59,8 @@ export function MicroScatter(props: MicroScatterProps): ReactNode {
     focal,
     xDomain,
     domain,
-    width = 40,
-    height = 24,
+    width: widthProp = 40,
+    height: heightProp = 24,
     color,
     strings = EN_SCATTER,
     title,
@@ -69,6 +70,8 @@ export function MicroScatter(props: MicroScatterProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 40);
+  const height = chartSide(heightProp, 24);
   const rad = scatterRadius(props.r);
 
   if (data.length > 60) {

@@ -93,13 +93,13 @@ export function segmentedBarGeometry(opts: {
   if (!norm) return { segments: [] };
 
   const n = norm.shares.filter((s) => s > 0).length;
-  const usable = width - gap * Math.max(0, n - 1);
+  const usable = Math.max(0, width - gap * Math.max(0, n - 1));
   const segments: Segment[] = [];
   let x = 0;
   norm.shares.forEach((share, index) => {
     if (share <= 0) return;
     const xr = round2(x);
-    const w = round2(Math.min(share * usable, round2(width - xr)));
+    const w = Math.max(0, round2(Math.min(share * usable, round2(width - xr))));
     segments.push({
       x: xr,
       w,

@@ -1678,5 +1678,55 @@ add(
     [240, 32],
   ],
 );
+add(
+  "activity-grid",
+  "ActivityGrid",
+  [
+    { data: [0, 1, 2, 3, 4, 0, 2, 4, 1, 3, 2, 4, 0, 1, 3, 2, 4, 1, 0, 2, 3] },
+    { data: [0, 1, 2, 3, 4, 2, 1], layout: "strip" },
+  ],
+  [[999, 999]],
+);
+add(
+  "calendar-strip",
+  "CalendarStrip",
+  [
+    {
+      data: [
+        { date: "2026-06-01", value: 1 },
+        { date: "2026-06-02", value: 3 },
+        { date: "2026-06-04", value: 2 },
+        { date: "2026-06-08", value: 4 },
+        { date: "2026-06-12", value: 1 },
+        { date: "2026-06-18", value: 3 },
+        { date: "2026-06-22", value: 2 },
+      ],
+      end: "2026-06-28",
+    },
+  ],
+  [[999, 999]],
+);
+add("heat-cell", "HeatCell", [{ value: 72, domain: [0, 100] }], [[999, 999]]);
+add(
+  "status-dot",
+  "StatusDot",
+  [{ status: "ok" }, { status: "warn" }, { status: "error" }],
+  [[999, 999]],
+);
+add(
+  "token-confidence",
+  "TokenConfidence",
+  [
+    {
+      data: [
+        { token: "The", confidence: 0.96 },
+        { token: " rate", confidence: 0.82 },
+        { token: " rose", confidence: 0.41 },
+        { token: " sharply", confidence: 0.19 },
+      ],
+    },
+  ],
+  [[999, 999]],
+);
 
 export { CASES, WAVE, CATS, SURVEY, RV, NF };
