@@ -242,6 +242,29 @@ describe("render_microchart", () => {
         annotations: [{ type: "threshold", y: 50 }],
       }),
     ).rejects.toThrow(/does not host annotations.*sparkline/i);
+
+    // Reject CSS comment, newline, and url() injections on accent and annotation color
+    for (const badColor of ["#7c3aed/*x", "red*/", "#7c3aed\nbody{}", "url(https://evil.test)"]) {
+      await expect(
+        renderChart({ type: "sparkline", data: [1, 2, 3], accent: badColor }),
+      ).rejects.toThrow(/invalid `accent`/i);
+      await expect(
+        renderChart({
+          type: "sparkline",
+          data: [1, 2, 3],
+          annotations: [{ type: "threshold", y: 2, color: badColor }],
+        }),
+      ).rejects.toThrow(/invalid `color`/i);
+    }
+
+    // Reject non-string annotation labels
+    await expect(
+      renderChart({
+        type: "sparkline",
+        data: [1, 2, 3],
+        annotations: [{ type: "threshold", y: 2, label: 42 as unknown as string }],
+      }),
+    ).rejects.toThrow(/`label` must be a string/i);
   });
 });
 

@@ -569,7 +569,7 @@ function idf(term: string, idx: CorpusIndex): number {
   }
   const base = n === 0 ? 1 : Math.max(0.2, Math.log(idx.size / n));
   const value = GENERIC_DAMPENED.has(term) ? base * 0.35 : base;
-  idx.idfCache.set(term, value);
+  if (idx.idfCache.size < 2048) idx.idfCache.set(term, value);
   return value;
 }
 

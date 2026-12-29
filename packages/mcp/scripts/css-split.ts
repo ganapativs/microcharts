@@ -317,34 +317,64 @@ function isMotionOnlyBody(body: string): boolean {
 }
 
 /**
- * Expand `:where(A, B, C)` into individual `:where(A)`, `:where(B)`, `:where(C)`
- * rules when a single `:where(...)` wraps a top-level comma list, so per-chart
- * pruning can drop unused selectors individually (e.g. the 10-selector
- * `vector-effect: non-scaling-stroke` rule drops to just the 1-2 used inks!).
+ * Expand comma-separated `:where(A, B, ...)` groups anywhere in a selector into
+ * individual rules (e.g. `:where(.mc-trace,.mc-partition) :where(rect)` →
+ * `:where(.mc-trace) :where(rect)` and `:where(.mc-partition) :where(rect)`),
+ * so per-chart pruning drops unused branches individually and never ANDs across
+ * comma-separated `:where(...)` alternatives.
  */
-function expandSimpleWhere(selector: string): string[] {
+function expandWhereLists(selector: string): string[] {
   const trimmed = selector.trim();
-  if (!trimmed.startsWith(":where(") || !trimmed.endsWith(")")) return [trimmed];
-  // Ensure the opening `(` at index 6 matches the final `)` at length - 1.
-  let depth = 0;
-  for (let i = 6; i < trimmed.length; i++) {
-    const ch = trimmed[i];
-    if (ch === "(") depth++;
-    else if (ch === ")") {
-      depth--;
-      if (depth === 0 && i < trimmed.length - 1) return [trimmed];
+  let i = 0;
+  while (i < trimmed.length) {
+    if (trimmed.startsWith(":where(", i)) {
+      const open = i + 6;
+      let depth = 1;
+      let j = open + 1;
+      while (j < trimmed.length && depth > 0) {
+        const ch = trimmed[j]!;
+        if (ch === '"' || ch === "'") {
+          j = skipString(trimmed, j);
+          continue;
+        }
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        j++;
+      }
+      const inner = trimmed.slice(open + 1, j - 1);
+      const parts = splitComma(inner);
+      if (parts.length > 1) {
+        const before = trimmed.slice(0, i);
+        const after = trimmed.slice(j);
+        return parts.flatMap((p) => expandWhereLists(`${before}:where(${p})${after}`));
+      }
+      i = j;
+      continue;
     }
+    i++;
   }
-  const inner = trimmed.slice(7, -1);
-  const parts = splitComma(inner);
-  if (parts.length <= 1) return [trimmed];
-  return parts.map((p) => `:where(${p})`);
+  return [trimmed];
+}
+
+/**
+ * Rewrite ancestor-preset descendant selectors like
+ * `:where([data-mc-preset=mono]) :where(.mc-root [data-mc-cat])` to also match
+ * standalone SVGs where `data-mc-preset` sits directly on `.mc-root`.
+ */
+function normalizeStandalonePresetSelector(sel: string): string {
+  const m = /^:where\(\[data-mc-preset=(["']?[a-z-]+["']?)\]\)\s+:where\(\.mc-root\s+(.+)\)$/.exec(
+    sel,
+  );
+  if (!m) return sel;
+  const presetVal = m[1]!.replace(/^["']|["']$/g, "");
+  return `:where(.mc-root[data-mc-preset=${presetVal}] ${m[2]!})`;
 }
 
 function collectStyleRules(
   nodes: CssNode[],
   svgRules: PrunableRule[],
   htmlRules: PrunableRule[],
+  seenSvg: Set<string>,
   media?: string,
 ): void {
   for (const node of nodes) {
@@ -368,7 +398,7 @@ function collectStyleRules(
           node.children &&
           node.children.length > 0
         ) {
-          collectStyleRules(node.children, svgRules, htmlRules, cond);
+          collectStyleRules(node.children, svgRules, htmlRules, seenSvg, cond);
         }
         continue;
       }
@@ -377,10 +407,11 @@ function collectStyleRules(
 
     if (!node.body || isMotionOnlyBody(node.body)) continue;
 
-    // Split comma-separated selectors, and unwrap top-level `:where(a, b)` lists.
-    const topSelectors = splitComma(node.header).flatMap(expandSimpleWhere);
+    // Split comma-separated selectors, and unwrap `:where(a, b)` lists.
+    const topSelectors = splitComma(node.header).flatMap(expandWhereLists);
 
-    for (const sel of topSelectors) {
+    for (const rawSel of topSelectors) {
+      const sel = normalizeStandalonePresetSelector(rawSel);
       if (isDroppedSelector(sel)) continue;
       // Strip `--mc-rest-opacity: 1` (only exists for interactive `:has([data-mc-active])`).
       if (node.body.replace(/\s+/g, "") === "--mc-rest-opacity:1") continue;
@@ -391,6 +422,9 @@ function collectStyleRules(
       if (isHtmlChartSelector(sel)) {
         htmlRules.push(rule);
       } else {
+        const dedupKey = `${media ?? ""}\0${sel.replace(/^:where\((.*)\)$/, "$1").replace(/["']/g, "")}\0${node.body}`;
+        if (seenSvg.has(dedupKey)) continue;
+        seenSvg.add(dedupKey);
         svgRules.push(rule);
       }
     }
@@ -418,6 +452,7 @@ export function extractStyles(rawCss: string): ExtractedStyles {
   };
   const svgRules: PrunableRule[] = [];
   const htmlRules: PrunableRule[] = [];
+  const seenSvg = new Set<string>();
 
   for (const node of topNodes) {
     if (node.kind !== "at") continue;
@@ -430,12 +465,18 @@ export function extractStyles(rawCss: string): ExtractedStyles {
       lower === "@layer microcharts.charts" ||
       lower === "@layer microcharts.motion"
     ) {
-      collectStyleRules(node.children ?? [], svgRules, htmlRules);
+      collectStyleRules(node.children ?? [], svgRules, htmlRules, seenSvg);
     } else if (
       lower.startsWith("@media") &&
       /prefers-contrast|forced-colors|\bprint\b/i.test(lower)
     ) {
-      collectStyleRules(node.children ?? [], svgRules, htmlRules, node.header.slice(6).trim());
+      collectStyleRules(
+        node.children ?? [],
+        svgRules,
+        htmlRules,
+        seenSvg,
+        node.header.slice(6).trim(),
+      );
     }
   }
 

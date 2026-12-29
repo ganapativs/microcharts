@@ -20,5 +20,31 @@
       }
     }
   ],
-  "title": "microcharts MCP"
+  "title": "microcharts MCP",
+  "icons": [
+    {
+      "src": "https://microcharts.dev/brand/mark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "light"
+    },
+    {
+      "src": "https://microcharts.dev/brand/mark-dark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "dark"
+    },
+    {
+      "src": "https://microcharts.dev/brand/png/mark-256.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"],
+      "theme": "light"
+    },
+    {
+      "src": "https://microcharts.dev/brand/png/mark-dark-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"],
+      "theme": "dark"
+    }
+  ]
 }

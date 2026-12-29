@@ -80,6 +80,21 @@ const VALID_PRESETS = new Set<RenderPreset>([
   "eink",
 ]);
 const ANNOTATION_HOST_SET = new Set(ANNOTATION_HOSTS);
+const UNSAFE_CSS_VALUE_RE = /[;{}<>"'\\]|\/\*|\*\/|[\r\n]|url\s*\(/i;
+
+function isSafeCssColor(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0 && !UNSAFE_CSS_VALUE_RE.test(value);
+}
+
+/** Short deterministic class name (`mc-a-<base36>`) to scope custom-accent `<style>` blocks. */
+function accentScopeClass(accent: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < accent.length; i++) {
+    hash ^= accent.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `mc-a-${(hash >>> 0).toString(36)}`;
+}
 
 const TOP_LEVEL_PROP_REDIRECTS: Record<string, string> = {
   theme: "theme",
@@ -539,6 +554,14 @@ function validateAnnotations(entry: ChartEntry, annotations: readonly RenderAnno
     if (!a || typeof a !== "object") {
       throw new Error(`render_microchart: annotations[${i}] must be an object.`);
     }
+    if (a.color !== undefined && !isSafeCssColor(a.color)) {
+      throw new Error(
+        `render_microchart: annotations[${i}] has invalid \`color\` (${JSON.stringify(a.color)}) — pass a plain CSS color string.`,
+      );
+    }
+    if (a.label !== undefined && typeof a.label !== "string") {
+      throw new Error(`render_microchart: annotations[${i}] \`label\` must be a string.`);
+    }
     switch (a.type) {
       case "threshold":
         if (typeof a.y !== "number" || !Number.isFinite(a.y)) {
@@ -622,12 +645,10 @@ export async function renderChart(input: RenderInput): Promise<RenderResult> {
       `render_microchart: invalid \`preset\` (${JSON.stringify(preset)}) — expected one of: modern, editorial, mono, vivid, print, eink.`,
     );
   }
-  if (accent !== undefined) {
-    if (typeof accent !== "string" || !accent.trim() || /[;{}<>"'\\]/.test(accent)) {
-      throw new Error(
-        `render_microchart: invalid \`accent\` (${JSON.stringify(accent)}) — pass a CSS color or hex string like "#7c3aed".`,
-      );
-    }
+  if (accent !== undefined && !isSafeCssColor(accent)) {
+    throw new Error(
+      `render_microchart: invalid \`accent\` (${JSON.stringify(accent)}) — pass a CSS color or hex string like "#7c3aed".`,
+    );
   }
   if (
     density !== undefined &&
@@ -842,7 +863,25 @@ export async function renderChart(input: RenderInput): Promise<RenderResult> {
         "check that `width`/`height` and any domain props are positive, finite numbers.",
     );
 
-  // Build root-tag attributes to inject (xmlns, explicit theme, preset).
+  // Build root-tag attributes to inject (xmlns, explicit theme, preset, accent scope class).
+  const accentClass =
+    format === "svg" && accentVars && accent ? accentScopeClass(accent.trim()) : undefined;
+  if (accentClass) {
+    const rootEnd = markup.indexOf(">");
+    const head = markup.slice(0, rootEnd);
+    const classMatch = /\bclass="([^"]*)"/.exec(head);
+    if (classMatch) {
+      const updated = `${head.slice(0, classMatch.index)}class="${classMatch[1]} ${accentClass}"${head.slice(classMatch.index + classMatch[0].length)}`;
+      markup = updated + markup.slice(rootEnd);
+    } else {
+      const firstSpaceOrEnd = /^<[a-zA-Z]+/.exec(markup)?.[0].length ?? 0;
+      markup =
+        markup.slice(0, firstSpaceOrEnd) +
+        ` class="${accentClass}"` +
+        markup.slice(firstSpaceOrEnd);
+    }
+  }
+
   const rootAdditions: string[] = [];
   if (rootIsSvg && !/\bxmlns=/.test(rootTag))
     rootAdditions.push('xmlns="http://www.w3.org/2000/svg"');
@@ -867,6 +906,7 @@ export async function renderChart(input: RenderInput): Promise<RenderResult> {
       theme,
       preset,
       accentVars,
+      accentClass,
     });
     if (rootIsSvg) {
       const tagEnd = markup.indexOf(">") + 1;
