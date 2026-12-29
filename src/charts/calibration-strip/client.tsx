@@ -173,29 +173,18 @@ export function CalibrationStrip(props: InteractiveCalibrationStripProps): React
           />
         ) : null}
         {active !== null && geo.points[active] ? (
-          <>
-            {/* `x1`/`x2` have no CSS geometry property in any engine, so the
-                crosshair travels on `transform` and stays in step with the dot
-                beside it (which glides on its own `cx`/`cy`). */}
-            <line
-              x1={0}
-              x2={0}
-              y1={0.5}
-              y2={height - 0.5}
-              data-mc-ink="muted"
-              data-mc-ui=""
-              data-mc-w="tick"
-              style={{ transform: `translateX(${geo.points[active]!.x}px)` }}
-            />
+          <g data-mc-ui="" style={{ transform: `translateX(${geo.points[active]!.x}px)` }}>
+            <line x1={0} x2={0} y1={0.5} y2={height - 0.5} data-mc-ink="muted" data-mc-w="tick" />
             <circle
-              cx={geo.points[active]!.x}
-              cy={geo.points[active]!.y}
+              cx={0}
+              cy={0}
               r={2.4}
               fill="none"
               data-mc-active=""
               data-mc-w="support"
+              style={{ transform: `translateY(${geo.points[active]!.y}px)` }}
             />
-          </>
+          </g>
         ) : null}
         {rest.children}
       </StaticCalibrationStrip>

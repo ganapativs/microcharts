@@ -6,9 +6,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { makeFormatter, makePercentFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
-import { labelFont, textGutter } from "../../core/labels.js";
+import { labelFitsY, labelFont, textGutter } from "../../core/labels.js";
 import { EN_ETA_BAR, type EtaBarStrings } from "../../core/strings-eta-bar.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { etaBarGeometry, hatchPath } from "./geometry.js";
 
 export interface EtaBarProps {
@@ -68,8 +68,8 @@ export function EtaBar(props: EtaBarProps): ReactNode {
     rate,
     label = "eta",
     etaFormat,
-    width = 80,
-    height = 8,
+    width: widthProp = 80,
+    height: heightProp = 8,
     format,
     locale,
     strings = EN_ETA_BAR,
@@ -82,18 +82,16 @@ export function EtaBar(props: EtaBarProps): ReactNode {
     children,
   } = props;
 
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 8);
   const fmt = makeFormatter(format, locale);
   const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
   const fontSize = labelFont(height, 0.62, labelSize);
 
   // preliminary geometry to know remaining time for the label
   const pre = etaBarGeometry({ progress, elapsed, rate: rate ?? null, width, height });
-  // `height < 9` used to gate this, which put the label one unit out of reach at
-  // EtaBar's own default box (80x8) — the prop was accepted and silently did
-  // nothing. `labelFont(8, 0.62)` returns the 7-unit floor and the band seats it,
-  // so the shared machinery was ready and only this literal said no.
   const etaText =
-    label === "none" || fontSize <= 0
+    label === "none" || fontSize <= 0 || !labelFitsY(height / 2, fontSize, height)
       ? undefined
       : label === "percent"
         ? makePercentFormatter(locale)(p)
@@ -153,7 +151,7 @@ export function EtaBar(props: EtaBarProps): ReactNode {
       {geo.indeterminate && geo.remaining ? (
         <path
           d={hatchPath(geo.remaining)}
-          stroke="var(--mc-neutral)"
+          data-mc-ink="muted"
           strokeOpacity={0.5}
           data-mc-w="hair"
         />
@@ -164,15 +162,14 @@ export function EtaBar(props: EtaBarProps): ReactNode {
           x2={dividerX}
           y1={geo.done.y - 0.5}
           y2={geo.done.y + geo.done.height + 0.5}
-          stroke="var(--mc-stroke)"
+          data-mc-ink="data"
           data-mc-w="tick"
         />
       ) : null}
       {geo.overflow ? (
         <path
           d={`M${round2(barWidth - 3)} ${round2(geo.done.y + 1)}L${round2(barWidth - 1)} ${round2(height / 2)}L${round2(barWidth - 3)} ${round2(geo.done.y + geo.done.height - 1)}`}
-          fill="none"
-          stroke="var(--mc-neutral)"
+          data-mc-ink="muted"
           data-mc-w="tick"
         />
       ) : null}

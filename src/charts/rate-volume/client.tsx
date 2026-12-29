@@ -191,28 +191,47 @@ export function RateVolume(props: InteractiveRateVolumeProps): React.ReactNode {
     if (!bar) return null;
     const cx = bar.x + bar.width / 2;
     const vp = valid(i) ? geo!.points.find((pt) => Math.abs(pt.x - cx) < 0.01) : undefined;
-    const w = pinned ? "tick" : "support";
+    if (pinned) {
+      return (
+        <>
+          <line
+            x1={cx}
+            y1={0.5}
+            x2={cx}
+            y2={height - 0.5}
+            data-mc-active=""
+            data-mc-w="tick"
+            strokeDasharray="1.5 2"
+          />
+          {vp ? (
+            <circle cx={vp.x} cy={vp.y} r={2.6} fill="none" data-mc-active="" data-mc-w="tick" />
+          ) : null}
+        </>
+      );
+    }
     return (
-      <>
-        {/* `data-mc-ui` glides both marks to the period they name instead of
-            repainting them there. The crosshair travels on a transform because
-            `x1`/`x2` have no CSS geometry property behind them in any engine;
-            the ring's `cx`/`cy` do, so it moves on its own coordinates. */}
+      <g data-mc-ui="" style={{ transform: `translateX(${cx}px)` }}>
         <line
           x1={0}
           y1={0.5}
           x2={0}
           y2={height - 0.5}
           data-mc-active=""
-          data-mc-ui=""
-          data-mc-w={w}
+          data-mc-w="support"
           strokeDasharray="1.5 2"
-          style={{ transform: `translateX(${cx}px)` }}
         />
         {vp ? (
-          <circle cx={vp.x} cy={vp.y} r={2.6} fill="none" data-mc-active="" data-mc-w={w} />
+          <circle
+            cx={0}
+            cy={0}
+            r={2.6}
+            fill="none"
+            data-mc-active=""
+            data-mc-w="support"
+            style={{ transform: `translateY(${vp.y}px)` }}
+          />
         ) : null}
-      </>
+      </g>
     );
   };
 

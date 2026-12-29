@@ -29,8 +29,8 @@ export function etaBarGeometry(opts: {
   const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
   const inset = 1;
   const y = inset;
-  const h = round2(height - inset * 2);
-  const track = width - inset * 2;
+  const h = round2(Math.max(0, height - inset * 2));
+  const track = Math.max(0, width - inset * 2);
 
   if (p >= 1) {
     return {
@@ -52,9 +52,15 @@ export function etaBarGeometry(opts: {
 
   // stalled / indeterminate — rate unknown or non-positive
   if (rate == null || rate <= 0) {
+    const doneW = round2(Math.max(0, p * track));
     return {
-      done: { x: inset, y, width: round2(Math.max(0, p * track)), height: h },
-      remaining: { x: round2(inset + p * track), y, width: round2((1 - p) * track), height: h },
+      done: { x: inset, y, width: doneW, height: h },
+      remaining: {
+        x: round2(inset + doneW),
+        y,
+        width: round2(Math.max(0, track - doneW)),
+        height: h,
+      },
       indeterminate: true,
       overflow: false,
       remainingTime: null,
@@ -71,10 +77,15 @@ export function etaBarGeometry(opts: {
     doneFrac = 0.1;
     overflow = true;
   }
-  const doneW = round2(doneFrac * track);
+  const doneW = round2(Math.max(0, doneFrac * track));
   return {
     done: { x: inset, y, width: doneW, height: h },
-    remaining: { x: round2(inset + doneW), y, width: round2(track - doneW), height: h },
+    remaining: {
+      x: round2(inset + doneW),
+      y,
+      width: round2(Math.max(0, track - doneW)),
+      height: h,
+    },
     indeterminate: false,
     overflow,
     remainingTime: round2(remainingTime),

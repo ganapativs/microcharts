@@ -185,32 +185,19 @@ export function DualSparkline(props: InteractiveDualSparklineProps): React.React
             fill="none"
             data-mc-ink="accent"
             data-mc-active=""
-            data-mc-ui=""
             data-mc-w="tick"
           />
         ) : null}
         {crossX !== undefined ? (
-          <>
-            {/* `x1`/`x2` have no CSS geometry property in any engine, so the
-                crosshair travels on `transform` — the two dots beside it glide
-                on their own `cx`/`cy`, and all three stay in step. */}
-            <line
-              x1={0}
-              y1={0}
-              x2={0}
-              y2={height}
-              data-mc-ink="muted"
-              data-mc-ui=""
-              data-mc-w="support"
-              style={{ transform: `translateX(${crossX}px)` }}
-            />
+          <g data-mc-ui="" style={{ transform: `translateX(${crossX}px)` }}>
+            <line x1={0} y1={0} x2={0} y2={height} data-mc-ink="muted" data-mc-w="support" />
             {geo.primaryPoints[shown!] ? (
               <circle
-                cx={geo.primaryPoints[shown!]![0]}
-                cy={geo.primaryPoints[shown!]![1]}
+                cx={0}
+                cy={0}
                 r={2}
                 data-mc-ink="accent"
-                data-mc-ui=""
+                style={{ transform: `translateY(${geo.primaryPoints[shown!]![1]}px)` }}
               />
             ) : null}
             {/* `neutral` rather than an inline neutral fill: an inline paint
@@ -219,14 +206,14 @@ export function DualSparkline(props: InteractiveDualSparklineProps): React.React
                 system-ink. */}
             {geo.comparePoints[shown!] ? (
               <circle
-                cx={geo.comparePoints[shown!]![0]}
-                cy={geo.comparePoints[shown!]![1]}
+                cx={0}
+                cy={0}
                 r={1.5}
                 data-mc-ink="neutral"
-                data-mc-ui=""
+                style={{ transform: `translateY(${geo.comparePoints[shown!]![1]}px)` }}
               />
             ) : null}
-          </>
+          </g>
         ) : null}
         {rest.children}
       </StaticDualSparkline>

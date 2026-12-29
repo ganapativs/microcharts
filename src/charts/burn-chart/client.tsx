@@ -237,23 +237,26 @@ export function BurnChart(props: InteractiveBurnChartProps): React.ReactNode {
           <circle cx={pin.x} cy={pin.y} r={2.4} fill="none" data-mc-active="" data-mc-w="tick" />
         ) : null}
         {p ? (
-          <>
-            {/* The crosshair rides `transform`, not `x1`/`x2`: those attributes
-                have no CSS geometry property behind them in any engine, so a
-                line placed that way would teleport beside the gliding dot. */}
+          <g data-mc-ui="" style={{ transform: `translateX(${p.x}px)` }}>
             <line
               x1={0}
               y1={0.5}
               x2={0}
               y2={height - 0.5}
-              stroke="var(--mc-neutral)"
-              data-mc-ui=""
+              data-mc-ink="muted"
               data-mc-w="support"
               strokeDasharray="1.5 2"
-              style={{ transform: `translateX(${p.x}px)` }}
             />
-            <circle cx={p.x} cy={p.y} r={2.4} fill="none" data-mc-active="" data-mc-w="support" />
-          </>
+            <circle
+              cx={0}
+              cy={0}
+              r={2.4}
+              fill="none"
+              data-mc-active=""
+              data-mc-w="support"
+              style={{ transform: `translateY(${p.y}px)` }}
+            />
+          </g>
         ) : null}
         {rest.children}
       </StaticBurnChart>

@@ -221,35 +221,38 @@ export function RetentionCurve(props: InteractiveRetentionCurveProps): React.Rea
           <circle cx={pin.x} cy={pin.y} r={2.4} fill="none" data-mc-active="" data-mc-w="tick" />
         ) : null}
         {p ? (
-          <>
-            {/* `data-mc-ui` glides the response marks to the period they name.
-                The crosshair travels on a transform — `x1`/`x2` have no CSS
-                geometry property in any engine — while the dots move on their
-                own `cx`/`cy`, which do. */}
+          <g data-mc-ui="" style={{ transform: `translateX(${p.x}px)` }}>
             <line
               x1={0}
               y1={0.5}
               x2={0}
               y2={height - 0.5}
-              stroke="var(--mc-neutral)"
-              data-mc-ui=""
+              data-mc-ink="muted"
               data-mc-w="support"
               strokeDasharray="1.5 2"
-              style={{ transform: `translateX(${p.x}px)` }}
             />
-            <circle cx={p.x} cy={p.y} r={2.4} fill="none" data-mc-active="" data-mc-w="support" />
+            <circle
+              cx={0}
+              cy={0}
+              r={2.4}
+              fill="none"
+              data-mc-active=""
+              data-mc-w="support"
+              style={{ transform: `translateY(${p.y}px)` }}
+            />
             {p.benchY !== null ? (
               // ghost-value tick — a small hollow mark on the benchmark line
               <circle
-                cx={p.x}
-                cy={p.benchY}
+                cx={0}
+                cy={0}
                 r={1.5}
                 fill="none"
-                stroke="var(--mc-neutral)"
+                data-mc-ink="muted"
                 data-mc-w="tick"
+                style={{ transform: `translateY(${p.benchY}px)` }}
               />
             ) : null}
-          </>
+          </g>
         ) : null}
         {rest.children}
       </StaticRetentionCurve>

@@ -11,6 +11,7 @@
 // chip).
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePrefersReducedMotion, useInViewport } from "../../shared/motion.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import {
   CHIP,
   named,
@@ -33,6 +34,13 @@ import {
 
 export interface InteractiveCometTrailProps extends CometTrailProps, PickerProps {
   strings?: CometTrailStrings;
+  /**
+   * Opt-in entrance motion (default `false`): the chart pops in (fade + scale)
+   * when it first mounts client-side — a whole-svg animation, so it never
+   * collides with the per-update head ease. Inert on the server and on hydrated
+   * server HTML; `prefers-reduced-motion` always wins.
+   */
+  animate?: boolean;
 }
 
 /** Focus / pinned-selection ring around a shown point. */
@@ -60,6 +68,7 @@ export function CometTrail(props: InteractiveCometTrailProps): React.ReactNode {
     strings = EN_COMET_TRAIL,
     title,
     summary,
+    animate = false,
     className,
     style,
     readout = true,
@@ -77,6 +86,8 @@ export function CometTrail(props: InteractiveCometTrailProps): React.ReactNode {
 
   const reduced = usePrefersReducedMotion();
   const [wrapRef, inView] = useInViewport<HTMLSpanElement>();
+  useEntrance(wrapRef, "pop", animate);
+  const headAnimRef = useRef<Animation | null>(null);
   const fmt = useMemo(() => makeFormatter(format, locale), [format, locale]);
   // Same three lines as the static entry, off the same shared resolver: the
   // gutter decides the plot width, so computing it differently here would drift
@@ -119,19 +130,44 @@ export function CometTrail(props: InteractiveCometTrailProps): React.ReactNode {
   useEffect(() => {
     const head = wrapRef.current?.querySelector<SVGCircleElement>(".mc-comet-head");
     if (!head || !geo.head) {
+      headAnimRef.current?.cancel();
+      headAnimRef.current = null;
       prevHead.current = geo.head ? { cx: geo.head.cx, cy: geo.head.cy } : null;
       return;
     }
     const prev = prevHead.current;
     prevHead.current = { cx: geo.head.cx, cy: geo.head.cy };
+    // Sample live presentation transform before cancelling so mid-flight updates
+    // stay continuous instead of jumping back to the logical previous point.
+    let curX = 0;
+    let curY = 0;
+    if (headAnimRef.current) {
+      const t = getComputedStyle(head).transform;
+      if (t && t !== "none") {
+        try {
+          const m = new DOMMatrix(t);
+          curX = m.e;
+          curY = m.f;
+        } catch {}
+      }
+      headAnimRef.current.cancel();
+      headAnimRef.current = null;
+    }
     if (!prev || reduced || !inView) return;
-    const dx = prev.cx - geo.head.cx;
-    const dy = prev.cy - geo.head.cy;
+    const dx = prev.cx - geo.head.cx + curX;
+    const dy = prev.cy - geo.head.cy + curY;
     if (dx === 0 && dy === 0) return;
-    head.animate(
+    const anim = head.animate(
       [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0px, 0px)" }],
-      { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      { duration: 200, easing: MC_EASE_ENTER },
     );
+    headAnimRef.current = anim;
+    return () => {
+      if (headAnimRef.current === anim) {
+        anim.cancel();
+        headAnimRef.current = null;
+      }
+    };
   }, [geo, reduced, inView, wrapRef]);
 
   // Unit = one SHOWN point, in visual left→right order: 0 = oldest point in the

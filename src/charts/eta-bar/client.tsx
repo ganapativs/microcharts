@@ -10,6 +10,7 @@ import type { MicroDatum } from "../../shared/interactive.js";
 import { useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import { EN_ETA_BAR } from "../../core/strings-eta-bar.js";
+import { chartSide } from "../../core/types.js";
 import { etaBarGeometry } from "./geometry.js";
 import { EtaBar as StaticEtaBar, etaBarSummary, type EtaBarProps } from "./index.js";
 
@@ -74,13 +75,14 @@ export function EtaBar(props: InteractiveEtaBarProps): React.ReactNode {
   // Chip = whatever the permanent gutter is NOT already printing. Default
   // `label="eta"` → chip is the percent; `label="percent"` → chip is the ETA;
   // `label="none"` (or a too-short bar that drops the gutter) → both.
-  const height = rest.height ?? 8;
+  const width = chartSide(rest.width ?? 80, 80);
+  const height = chartSide(rest.height ?? 8, 8);
   const labelMode = rest.label ?? "eta";
   const etaGeo = etaBarGeometry({
     progress,
     elapsed,
     rate: rate ?? null,
-    width: rest.width ?? 80,
+    width,
     height,
   });
   const etaPct = makePercentFormatter(locale)(Math.max(0, Math.min(1, progress || 0)));

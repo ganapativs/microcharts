@@ -3,8 +3,7 @@
 // region on change; the pip set cross-fades (opacity, reduced-motion → instant).
 // No sub-part navigation — the pips are one value.
 import { memo, useEffect, useRef } from "react";
-import { useSeatHoist } from "../../shared/seat-hoist.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion, useAnnounceOnChange } from "../../shared/live-region.js";
 import { EN_DICE, type DiceStrings } from "../../core/strings-dice.js";
 import {
@@ -57,9 +56,6 @@ export function DicePips(props: InteractiveDicePipsProps): React.ReactNode {
   } = props;
   const text = dicePipsSummary(value, strings);
   const wrap = useRef<HTMLSpanElement>(null);
-  // seat the wrapper, not just the SVG, so the click target stays on the
-  // painted glyph when this sits inline in prose (see seat-hoist).
-  useSeatHoist(wrap);
   useEntrance(wrap, "pop", animate);
   const prev = useRef(value);
   const announced = useAnnounceOnChange(value, text, live);
@@ -71,23 +67,31 @@ export function DicePips(props: InteractiveDicePipsProps): React.ReactNode {
     // A new face is a roll landing — pips pop into place (scale + a tiny
     // per-pip stagger), not a flat dissolve.
     const marks = wrap.current?.querySelectorAll<SVGElement>('[data-mc-ink="point"]');
-    marks?.forEach((m, i) => {
-      m.style.transformBox = "fill-box";
-      m.style.transformOrigin = "center";
-      m.animate(
+    if (!marks?.length) return;
+    const set = (m: SVGElement, b: string, o: string) => {
+      m.style.transformBox = b;
+      m.style.transformOrigin = o;
+    };
+    const anims: Animation[] = [];
+    marks.forEach((m, i) => {
+      set(m, "fill-box", "center");
+      const a = m.animate(
         [
-          { opacity: 0, transform: "scale(0.6)" },
+          { opacity: 0, transform: "scale(0.8)" },
           { opacity: 1, transform: "scale(1)" },
         ],
-        { duration: 150, delay: i * 20, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-      ).finished.then(
-        () => {
-          m.style.transformBox = "";
-          m.style.transformOrigin = "";
-        },
-        () => {},
+        { duration: 150, delay: i * 20, easing: MC_EASE_ENTER },
       );
+      a.onfinish = () => set(m, "", "");
+      anims.push(a);
     });
+    return () => {
+      anims.forEach((a, i) => {
+        a.onfinish = null;
+        a.cancel();
+        set(marks[i]!, "", "");
+      });
+    };
   }, [value, live, text]);
 
   // The caller's `summary` owns the wrapper's name: `false` is the decorative

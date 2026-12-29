@@ -4,8 +4,8 @@
 // 100%). not on every tick. Hover/focus reveals the elapsed percent the sand
 // only approximates.
 import { useEffect, useRef, useState } from "react";
-import { useSeatHoist } from "../../shared/seat-hoist.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { useInViewport } from "../../shared/motion.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import { EN_HOURGLASS, type HourglassStrings } from "../../core/strings-hourglass.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import {
@@ -70,12 +70,10 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
   } = props;
   const generated = hourglassSummary(value, strings, locale);
   const accName = summary === false ? undefined : typeof summary === "string" ? summary : generated;
-  const wrap = useRef<HTMLSpanElement>(null);
-  // seat the wrapper, not just the SVG, so the click target stays on the
-  // painted glyph when this sits inline in prose (see seat-hoist).
-  useSeatHoist(wrap);
+  const [wrap, inView] = useInViewport<HTMLSpanElement>();
   useEntrance(wrap, "pop", animate);
   const prev = useRef(value);
+  const animsRef = useRef<Animation[]>([]);
   const [announced, setAnnounced] = useState("");
   // The elapsed percent the sand encodes — the same number `label="elapsed"`
   // prints, so hovering and labelling never disagree.
@@ -88,22 +86,8 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
     const before = prev.current;
     if (Object.is(before, value)) return;
     prev.current = value;
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      // Sand FALLS: the top level settles down as it drains, the bottom pile
-      // grows up from the floor as it fills — both scale from the floor (origin
-      // set in styles.css) so the motion direction encodes gravity instead of a
-      // flat cross-fade. ≤200ms, canonical strong ease-out. Scoped to the sand
-      // paths (DOM order: top then bottom) so the glass frame never flickers.
-      wrap.current?.querySelectorAll<SVGPathElement>("path.mc-hourglass-sand").forEach((p, i) =>
-        p.animate(
-          [
-            { opacity: 0.4, transform: `scaleY(${i === 0 ? 1.08 : 0.92})` },
-            { opacity: 1, transform: "scaleY(1)" },
-          ],
-          { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-        ),
-      );
-    }
+    for (const a of animsRef.current) a.cancel();
+    animsRef.current = [];
     // announce only when a documented threshold was crossed. Every relational
     // test against NaN is false, so an unguarded XOR reads a dropout as a
     // crossing and speaks the same sentence a real drain to 0% does.
@@ -112,7 +96,29 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
       Number.isFinite(value) &&
       THRESHOLDS.some((t) => before < t !== value < t);
     if (live && crossed) setAnnounced(generated);
-  }, [value, generated, live]);
+    if (!inView || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    // Sand moves with direction: draining lowers the top chamber and fills the
+    // bottom; refilling reverses both. Origin is set in styles.css.
+    const drain = Number.isFinite(before) && Number.isFinite(value) ? value > before : true;
+    const active: Animation[] = [];
+    wrap.current?.querySelectorAll<SVGPathElement>("path.mc-hourglass-sand").forEach((p, i) => {
+      const from = i === 0 ? (drain ? 1.08 : 0.92) : drain ? 0.92 : 1.08;
+      active.push(
+        p.animate(
+          [
+            { opacity: 0.4, transform: `scaleY(${from})` },
+            { opacity: 1, transform: "scaleY(1)" },
+          ],
+          { duration: 200, easing: MC_EASE_ENTER },
+        ),
+      );
+    });
+    animsRef.current = active;
+    return () => {
+      for (const a of active) a.cancel();
+      if (animsRef.current === active) animsRef.current = [];
+    };
+  }, [value, generated, live, inView, wrap]);
 
   const label = [title, accName].filter(Boolean).join(". ") || undefined;
 
