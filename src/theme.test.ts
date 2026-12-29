@@ -192,3 +192,123 @@ describe("categorical label ink travels with a derived palette", () => {
     expect(t.vars["--mc-on-cat"]).toBeUndefined();
   });
 });
+
+describe("defineTheme — WCAG AA 360° hue sweep & preset sync", () => {
+  type RGB = readonly [number, number, number];
+  const parseHex = (h: string): RGB => {
+    const s = h.trim().replace("#", "");
+    const f = s.length === 3 ? [...s].map((c) => c + c).join("") : s;
+    return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16)) as unknown as RGB;
+  };
+  const overRgba = (decl: string, bg: RGB): RGB => {
+    const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)/.exec(decl);
+    if (!m) throw new Error(`not rgba: ${decl}`);
+    const a = m[4] === undefined ? 1 : Number(m[4]);
+    return [0, 1, 2].map((i) => Number(m[i + 1]) * a + bg[i]! * (1 - a)) as unknown as RGB;
+  };
+  const lum = (c: RGB): number => {
+    const ch = c.map((v) => {
+      const s = v / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+  };
+  const cr = (a: RGB, b: RGB): number => {
+    const [x, y] = [lum(a), lum(b)];
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const hslToHex = (h: number, s: number, l: number): string => {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    const [r, g, b] =
+      h < 60
+        ? [c, x, 0]
+        : h < 120
+          ? [x, c, 0]
+          : h < 180
+            ? [0, c, x]
+            : h < 240
+              ? [0, x, c]
+              : h < 300
+                ? [x, 0, c]
+                : [c, 0, x];
+    const ch = (v: number) =>
+      Math.round((v + m) * 255)
+        .toString(16)
+        .padStart(2, "0");
+    return `#${ch(r)}${ch(g)}${ch(b)}`;
+  };
+
+  it("every derived cat clears >= 4.5:1 on its own ink and >= 3:1 vs page across 360°", () => {
+    const white = parseHex("#ffffff");
+    const darkBg = parseHex("#161616");
+    for (let h = 0; h < 360; h += 5) {
+      const accent = hslToHex(h, 0.75, 0.45);
+      const t = defineTheme({ accent });
+      for (let i = 1; i <= 6; i++) {
+        const lc = parseHex(t.vars[`--mc-cat-${i}`]!);
+        const li = t.vars[`--mc-on-cat-${i}`]!;
+        expect(cr(overRgba(li, lc), lc), `light H=${h} cat-${i} ink`).toBeGreaterThanOrEqual(4.5);
+        expect(cr(lc, white), `light H=${h} cat-${i} vs #fff`).toBeGreaterThanOrEqual(3);
+
+        const dc = parseHex(t.darkVars[`--mc-cat-${i}`]!);
+        const di = t.darkVars[`--mc-on-cat-${i}`]!;
+        expect(cr(overRgba(di, dc), dc), `dark H=${h} cat-${i} ink`).toBeGreaterThanOrEqual(4.5);
+        expect(cr(dc, darkBg), `dark H=${h} cat-${i} vs #161616`).toBeGreaterThanOrEqual(3);
+      }
+      const la = parseHex(t.vars["--mc-accent"]!);
+      const bestLight = Math.max(
+        cr(overRgba("rgba(0, 0, 0, 0.9)", la), la),
+        cr(overRgba("rgba(255, 255, 255, 0.96)", la), la),
+      );
+      expect(cr(overRgba(t.vars["--mc-on-fill"]!, la), la), `light H=${h} on-fill`).toBeCloseTo(
+        bestLight,
+        6,
+      );
+      const da = parseHex(t.darkVars["--mc-accent"]!);
+      const bestDark = Math.max(
+        cr(overRgba("rgba(0, 0, 0, 0.9)", da), da),
+        cr(overRgba("rgba(255, 255, 255, 0.96)", da), da),
+      );
+      expect(cr(overRgba(t.darkVars["--mc-on-fill"]!, da), da), `dark H=${h} on-fill`).toBeCloseTo(
+        bestDark,
+        6,
+      );
+      expect(
+        cr(overRgba(t.darkVars["--mc-on-fill"]!, da), da),
+        `dark H=${h} on-fill >= 4.5`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("bright yellow accent (#facc15) picks dark --mc-on-fill with >= 4.5:1", () => {
+    const t = defineTheme({ accent: "#facc15" });
+    const bg = parseHex("#facc15");
+    expect(t.vars["--mc-on-fill"]).toBe("rgba(0, 0, 0, 0.9)");
+    expect(cr(overRgba(t.vars["--mc-on-fill"]!, bg), bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("mono/eink presets include --mc-cat-1..6 and --mc-on-cat-1..6", () => {
+    for (const id of ["mono", "eink"] as const) {
+      const vars = defineTheme({ extends: id, dark: false }).vars;
+      for (let i = 1; i <= 6; i++) {
+        expect(vars[`--mc-cat-${i}`], `${id} cat-${i}`).toContain("var(--mc-stroke)");
+        expect(vars[`--mc-on-cat-${i}`], `${id} on-cat-${i}`).toBe("var(--mc-stroke)");
+      }
+    }
+  });
+
+  it("editorial, print, and eink expose dark twins matching styles.css", () => {
+    expect(defineTheme({ extends: "editorial" }).darkVars["--mc-accent"]).toBe("#e06072");
+    expect(defineTheme({ extends: "print" }).darkVars["--mc-band"]).toContain("#e8e6e1");
+    expect(defineTheme({ extends: "eink" }).darkVars["--mc-band"]).toContain("#ffffff");
+  });
+
+  it("explicit onCat overrides per-cat ink tokens for derived palettes", () => {
+    const t = defineTheme({ accent: "#1f6091", onCat: "#123456" });
+    for (let i = 1; i <= 6; i++) {
+      expect(t.vars[`--mc-on-cat-${i}`]).toBe("#123456");
+    }
+  });
+});

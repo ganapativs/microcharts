@@ -101,6 +101,13 @@ export interface Theme {
 }
 
 // Preset bundles (mirror styles.css; theme.test.ts keeps them honest).
+const MONO_CATS: Vars = Object.fromEntries([
+  ["--mc-on-cat", "var(--mc-stroke)"],
+  ...[28, 22, 16, 11, 7, 3].flatMap((p, i) => [
+    [`--mc-cat-${i + 1}`, `color-mix(in oklab, var(--mc-stroke) ${p}%, transparent)`],
+    [`--mc-on-cat-${i + 1}`, "var(--mc-stroke)"],
+  ]),
+]);
 const PRESETS: Record<ThemePreset, Vars> = {
   modern: {},
   editorial: { "--mc-accent": "#a32236", "--mc-stroke-width": "1" },
@@ -110,8 +117,9 @@ const PRESETS: Record<ThemePreset, Vars> = {
     "--mc-accent": "var(--mc-stroke)",
     "--mc-neutral": "var(--mc-stroke)",
     "--mc-moon": "var(--mc-stroke)",
+    ...MONO_CATS,
   },
-  vivid: { "--mc-positive": "#0f9e78", "--mc-negative": "#e24d2e", "--mc-stroke-width": "2" },
+  vivid: { "--mc-positive": "#057e5c", "--mc-negative": "#c8381b", "--mc-stroke-width": "2" },
   print: {
     "--mc-stroke": "#1a1a1a",
     "--mc-neutral": "#666666",
@@ -126,11 +134,33 @@ const PRESETS: Record<ThemePreset, Vars> = {
     "--mc-stroke": "#000000",
     "--mc-positive": "#000000",
     "--mc-negative": "#595959",
-    "--mc-neutral": "#8c8c8c",
+    "--mc-neutral": "#666666",
     "--mc-accent": "#000000",
     "--mc-moon": "#000000",
     "--mc-band": "color-mix(in oklab, #000000 14%, transparent)",
     "--mc-stroke-width": "2",
+    ...MONO_CATS,
+  },
+};
+const PRESET_DARK: Partial<Record<ThemePreset, Vars>> = {
+  editorial: { "--mc-accent": "#e06072" },
+  print: {
+    "--mc-stroke": "#e8e6e1",
+    "--mc-neutral": "#9a958c",
+    "--mc-positive": "#4aa588",
+    "--mc-negative": "#e08a63",
+    "--mc-accent": "#6aa9d3",
+    "--mc-moon": "#e0be6f",
+    "--mc-band": "color-mix(in oklab, #e8e6e1 9%, transparent)",
+  },
+  eink: {
+    "--mc-stroke": "#ffffff",
+    "--mc-positive": "#ffffff",
+    "--mc-negative": "#b0b0b0",
+    "--mc-neutral": "#808080",
+    "--mc-accent": "#ffffff",
+    "--mc-moon": "#ffffff",
+    "--mc-band": "color-mix(in oklab, #ffffff 14%, transparent)",
   },
 };
 
@@ -223,79 +253,88 @@ function darkTwin(hex: string): string {
   const c = hexToOklch(hex);
   if (!c) return hex;
   if (c.L < 0.35) return oklchToHex({ L: 0.94 - c.L * 0.12, C: Math.min(c.C, 0.015), H: c.H });
-  return oklchToHex({ L: Math.min(0.82, c.L + 0.18), C: c.C * 0.94, H: c.H });
+  return oklchToHex({ L: Math.min(0.82, Math.max(0.62, c.L + 0.18)), C: c.C * 0.94, H: c.H });
 }
 
 /**
  * Harmonized categorical palette seeded from `accent`: `n` hues rotated around
  * the wheel at a matte lightness/chroma, so series stay distinct but share the
- * house finish. Lightness alternates a touch for grayscale/CVD separation.
+ * house finish. Light mode alternates L 0.50 / 0.64 so every hue clears both
+ * >= 4.5:1 on its own knockout ink and >= 3:1 against white across 360°.
  */
 function deriveCats(accent: string, n: number, dark: boolean): string[] {
   const seed = hexToOklch(accent) ?? { L: 0.5, C: 0.11, H: 250 };
-  const L = dark ? 0.72 : 0.58;
-  const C = 0.108;
-  const out: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const H = (((seed.H + i * (360 / Math.max(n, 1))) % 360) + 360) % 360;
-    out.push(oklchToHex({ L: L + (i % 2 ? -0.05 : 0.05), C, H }));
-  }
-  return out;
+  const L = dark ? 0.72 : 0.57;
+  const d = dark ? 0.05 : 0.07;
+  return Array.from({ length: n }, (_, i) =>
+    oklchToHex({ L: L + (i % 2 ? -d : d), C: 0.108, H: (seed.H + (i * 360) / (n || 1)) % 360 }),
+  );
 }
 
 /** The two default categorical inks, mirroring `--mc-on-cat` / `--mc-on-fill`. */
 const INK_DARK = "rgba(0, 0, 0, 0.9)";
 const INK_LIGHT = "rgba(255, 255, 255, 0.96)";
 
-/**
- * Which of the two inks reads better on `cats`, judged on the DARKEST one (the
- * worst case for a light ink is the lightest fill and vice versa, so the darkest
- * decides whether the dark ink is viable at all).
- *
- * OKLCH `L` is perceptual lightness, so it is the right axis and needs no second
- * luminance model: the crossover where a light and a dark ink contrast equally
- * sits at L ≈ 0.62. `deriveCats` places its family at L 0.53–0.63 (light) and
- * 0.67–0.77 (dark), which straddles that line — hence the choice, rather than a
- * constant.
- */
-function onCatInk(cats: readonly string[]): string {
-  let darkest = 1;
-  for (const c of cats) {
-    const oklch = hexToOklch(c);
-    if (oklch && oklch.L < darkest) darkest = oklch.L;
-  }
-  return darkest >= 0.62 ? INK_DARK : INK_LIGHT;
+const lum = (r: number, g: number, b: number) =>
+  0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+
+/** Pick whichever of INK_DARK / INK_LIGHT has higher exact WCAG contrast on `hex`. */
+function pickInk(hex: string): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return INK_DARK;
+  const bg = lum(rgb[0], rgb[1], rgb[2]);
+  const cr = (v: number, a: number) => {
+    const fg = lum(v * a + rgb[0] * (1 - a), v * a + rgb[1] * (1 - a), v * a + rgb[2] * (1 - a));
+    return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+  };
+  return cr(0, 0.9) >= cr(1, 0.96) ? INK_DARK : INK_LIGHT;
+}
+
+function setCats(out: Vars, cats: readonly string[], onCat?: string): void {
+  cats.forEach((c, i) => {
+    out[`--mc-cat-${i + 1}`] = c;
+    out[`--mc-on-cat-${i + 1}`] = onCat ?? pickInk(c);
+  });
+  out["--mc-on-cat"] =
+    onCat ??
+    pickInk(cats.reduce((a, b) => ((hexToOklch(a)?.L ?? 1) < (hexToOklch(b)?.L ?? 1) ? a : b)));
 }
 
 const num = (v: number | string): string => (typeof v === "number" ? String(v) : v);
 
+const FKEYS: (keyof ThemeSpec)[] = [
+  "stroke",
+  "positive",
+  "negative",
+  "neutral",
+  "accent",
+  "band",
+  "moon",
+  "font",
+  "fontNumeric",
+  "labelSize",
+  "labelWeight",
+  "strokeWidth",
+  "density",
+  "gap",
+  "duration",
+  "easing",
+  "surface",
+  "surfaceInk",
+  "surfaceEdge",
+  "onFill",
+  "onCat",
+];
+
 /** Map a spec's colour/typography fields onto their `--mc-*` names (no derivation). */
 function directVars(spec: ThemeSpec): Vars {
   const v: Vars = {};
-  const set = (name: string, value: string | number | undefined) => {
-    if (value !== undefined) v[name] = num(value);
-  };
-  set("--mc-stroke", spec.stroke);
-  set("--mc-positive", spec.positive);
-  set("--mc-negative", spec.negative);
-  set("--mc-neutral", spec.neutral);
-  set("--mc-accent", spec.accent);
-  set("--mc-band", spec.band);
-  set("--mc-moon", spec.moon);
-  set("--mc-font", spec.font);
-  set("--mc-font-numeric", spec.fontNumeric);
-  set("--mc-label-size", spec.labelSize);
-  set("--mc-label-weight", spec.labelWeight);
-  set("--mc-stroke-width", spec.strokeWidth);
-  set("--mc-density", spec.density);
-  set("--mc-gap", spec.gap);
-  set("--mc-duration", spec.duration);
-  set("--mc-easing", spec.easing);
-  set("--mc-surface", spec.surface);
-  set("--mc-surface-ink", spec.surfaceInk);
-  set("--mc-surface-edge", spec.surfaceEdge);
-  set("--mc-on-fill", spec.onFill);
-  set("--mc-on-cat", spec.onCat);
+  for (const k of FKEYS) {
+    const val = spec[k];
+    if (val !== undefined) {
+      v["--mc-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())] = num(val as string | number);
+    }
+  }
   return v;
 }
 
@@ -315,33 +354,42 @@ function build(spec: ThemeSpec): Theme {
     (typeof spec.cat === "number" || (spec.accent !== undefined && derive));
 
   // Light vars: preset base < derived cats < explicit fields (later wins).
-  const vars: Vars = { ...PRESETS[spec.extends ?? "modern"] };
+  const preset = spec.extends ?? "modern";
+  const vars: Vars = { ...PRESETS[preset] };
 
   if (Array.isArray(spec.cat)) {
     spec.cat.forEach((c, i) => (vars[`--mc-cat-${i + 1}`] = c));
   } else if (deriveCatsWanted) {
-    const cats = deriveCats(seedAccent, catCount, false);
-    cats.forEach((c, i) => (vars[`--mc-cat-${i + 1}`] = c));
-    vars["--mc-on-cat"] = onCatInk(cats);
+    setCats(vars, deriveCats(seedAccent, catCount, false), spec.onCat);
   }
   Object.assign(vars, directVars(spec));
+  if (spec.onFill === undefined && vars["--mc-accent"] && isHex(vars["--mc-accent"])) {
+    vars["--mc-on-fill"] = pickInk(vars["--mc-accent"]);
+  }
 
-  // Dark vars: auto-twin every hex colour, then apply explicit dark overrides.
+  // Dark vars: preset dark twin + auto-twinned hex colours, then explicit overrides.
   const darkVars: Vars = {};
   if (spec.dark !== false) {
     for (const [k, val] of Object.entries(vars)) {
       if (isHex(val)) darkVars[k] = darkTwin(val);
     }
+    if (PRESET_DARK[preset]) Object.assign(darkVars, PRESET_DARK[preset]);
+    const darkOver = spec.dark && spec.dark !== "auto" ? directVars(spec.dark) : undefined;
     if (deriveCatsWanted) {
-      const cats = deriveCats(seedAccent, catCount, true);
-      cats.forEach((c, i) => (darkVars[`--mc-cat-${i + 1}`] = c));
-      darkVars["--mc-on-cat"] = onCatInk(cats);
+      setCats(darkVars, deriveCats(seedAccent, catCount, true), darkOver?.["--mc-on-cat"]);
     }
-    if (spec.dark && spec.dark !== "auto") Object.assign(darkVars, directVars(spec.dark));
+    if (darkOver) Object.assign(darkVars, darkOver);
+    if (
+      darkOver?.["--mc-on-fill"] === undefined &&
+      darkVars["--mc-accent"] &&
+      isHex(darkVars["--mc-accent"])
+    ) {
+      darkVars["--mc-on-fill"] = pickInk(darkVars["--mc-accent"]);
+    }
   }
 
-  const frozen = Object.freeze({ ...vars });
-  const frozenDark = Object.freeze({ ...darkVars });
+  const frozen = Object.freeze(vars);
+  const frozenDark = Object.freeze(darkVars);
 
   const css = (selector = ":root"): string => {
     let out = serialize(selector, frozen);

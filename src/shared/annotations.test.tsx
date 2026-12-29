@@ -55,6 +55,22 @@ describe("resolveAnnotations", () => {
     const a = run();
     expect(a).toBe(run()); // SSR/visual determinism
     expect((a.match(/mc-celebrate/g) ?? []).length).toBe(6);
+    expect(a).not.toContain("scale(0)");
+    expect(a).toContain("scale(0.45)");
+  });
+
+  it('annotation reference lines carry data-mc-ink="muted" for forced-colors', () => {
+    const { over } = resolveAnnotations(
+      <>
+        <Threshold y={10} />
+        <Marker x={2} />
+        <Callout x={3} label="dip" />
+      </>,
+      FRAME,
+    );
+    const lines = [...draw(<svg>{over}</svg>).container.querySelectorAll("line")];
+    expect(lines.length).toBe(3);
+    for (const line of lines) expect(line.getAttribute("data-mc-ink")).toBe("muted");
   });
 
   it("marker label flips anchor at the edges (pure arithmetic)", () => {

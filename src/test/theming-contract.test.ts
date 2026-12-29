@@ -188,7 +188,7 @@ describe("achromatic presets remap the categorical ramp", () => {
   // so nine categorical charts kept full jewel-tone colour inside a preset that
   // had just declared colour unavailable.
   for (const preset of ["mono", "eink"] as const) {
-    it(`${preset} derives all six cats from --mc-stroke`, () => {
+    it(`${preset} derives all six cats and resets all six on-cat inks to --mc-stroke`, () => {
       const at = css.indexOf(`[data-mc-theme="${preset}"]`);
       expect(at).toBeGreaterThan(-1);
       // The shared achromatic block comes after each preset's own block.
@@ -197,9 +197,71 @@ describe("achromatic presets remap the categorical ramp", () => {
         const m = new RegExp(`--mc-cat-${n}:\\s*([^;]+);`).exec(shared);
         expect(m, `${preset} does not remap --mc-cat-${n}`).not.toBeNull();
         expect(m![1], `${preset} cat-${n} is not derived from the ink`).toContain("--mc-stroke");
+        const ink = new RegExp(`--mc-on-cat-${n}:\\s*([^;]+);`).exec(shared);
+        expect(ink, `${preset} does not reset --mc-on-cat-${n}`).not.toBeNull();
+        expect(ink![1]?.trim(), `${preset} on-cat-${n} must use --mc-stroke`).toBe(
+          "var(--mc-stroke)",
+        );
       }
     });
   }
+
+  it("WCAG AA contrast holds across modern, editorial dark, vivid, and eink", () => {
+    // modern light: neutral >= 4.5, moon >= 3.0, cat-1..6 >= 3.0 vs #fff (cat-3/4/5/6 already >= 4.1)
+    expect(contrast(hex(tokenIn(LIGHT, "--mc-neutral")), PAGE.light)).toBeGreaterThanOrEqual(AA);
+    expect(contrast(hex(tokenIn(LIGHT, "--mc-moon")), PAGE.light)).toBeGreaterThanOrEqual(3);
+    for (const n of CATS) {
+      expect(contrast(hex(tokenIn(LIGHT, `--mc-cat-${n}`)), PAGE.light)).toBeGreaterThanOrEqual(3);
+    }
+
+    // editorial dark twin
+    const edDark = block(
+      ':where([data-mc-theme="dark"]) :where([data-mc-theme="editorial"], [data-mc-preset="editorial"])',
+    );
+    const edAccent = hex(tokenIn(edDark, "--mc-accent"));
+    expect(contrast(edAccent, PAGE.dark)).toBeGreaterThanOrEqual(AA);
+    expect(
+      contrast(rgbaOver(tokenIn(DARK, "--mc-on-fill"), edAccent), edAccent),
+    ).toBeGreaterThanOrEqual(AA);
+
+    // vivid light valence tokens + white on-fill
+    const vivid = block(':where([data-mc-theme="vivid"], [data-mc-preset="vivid"])');
+    const lightOnFill = tokenIn(LIGHT, "--mc-on-fill");
+    for (const role of ["--mc-positive", "--mc-negative"] as const) {
+      const c = hex(tokenIn(vivid, role));
+      expect(contrast(c, PAGE.light), `vivid ${role} vs #fff`).toBeGreaterThanOrEqual(AA);
+      expect(contrast(rgbaOver(lightOnFill, c), c), `vivid ${role} on-fill`).toBeGreaterThanOrEqual(
+        AA,
+      );
+    }
+
+    // eink light neutral >= 4.5
+    const eink = block(':where([data-mc-theme="eink"], [data-mc-preset="eink"])');
+    expect(contrast(hex(tokenIn(eink, "--mc-neutral")), PAGE.light)).toBeGreaterThanOrEqual(AA);
+  });
+
+  it("mono/eink reset on-cat tokens clear AA over light and dark pages", () => {
+    const shared = block(
+      ':where(\n    [data-mc-theme="mono"],\n    [data-mc-preset="mono"],\n    [data-mc-theme="eink"],\n    [data-mc-preset="eink"]\n  )',
+    );
+    for (const n of CATS) {
+      const m = new RegExp(
+        `--mc-cat-${n}:\\s*color-mix\\(in oklab, var\\(--mc-stroke\\) ([\\d.]+)%, transparent\\)`,
+      ).exec(shared);
+      expect(m, `cat-${n} tint`).not.toBeNull();
+      const alpha = Number(m![1]) / 100;
+      for (const [label, strokeHex, page] of [
+        ["mono light", "#1a1917", PAGE.light],
+        ["mono dark", "#eae9e6", PAGE.dark],
+        ["eink light", "#000000", PAGE.light],
+        ["eink dark", "#ffffff", hex("#111111")],
+      ] as const) {
+        const s = hex(strokeHex);
+        const bg = over(s, alpha, page);
+        expect(contrast(s, bg), `${label} cat-${n}`).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
 
   it("print keeps its chroma on purpose (it is a colour-output context)", () => {
     // Guards the DECISION, so a future sweep does not "fix" print by accident.
@@ -240,6 +302,45 @@ describe("forced-colors mappings", () => {
   it("labels on those fills knock out to Canvas", () => {
     const partition = fc.slice(fc.indexOf(".mc-trace, .mc-partition"));
     expect(partition).toMatch(/fill:\s*Canvas;/);
+  });
+
+  it("maps stroked valence marks, [data-mc-moon], and semantic tokens", () => {
+    expect(fc).toContain("--mc-stroke: CanvasText;");
+    expect(fc).toContain("--mc-neutral: GrayText;");
+    expect(fc).toContain("--mc-positive: CanvasText;");
+    expect(fc).toContain("--mc-negative: GrayText;");
+    expect(fc).toContain("--mc-moon: Highlight;");
+    expect(fc).toMatch(/:is\(line, polyline, path\[fill="none"\]\)\[data-mc-ink="positive"\]/);
+    expect(fc).toMatch(/:is\(line, polyline, path\[fill="none"\]\)\[data-mc-ink="negative"\]/);
+    expect(fc).toMatch(/\[data-mc-moon\]\)\s*\{\s*fill:\s*Highlight;/);
+  });
+});
+
+describe("print, prefers-contrast, and motion CSS hardening", () => {
+  it("@media print forces paper-ink tokens, exact print colors, and hides UI chrome", () => {
+    const tokenPrint = css.slice(0, css.indexOf("@layer microcharts.base"));
+    expect(tokenPrint).toContain("@media print");
+    expect(tokenPrint).toContain('[data-mc-theme="dark"]');
+    expect(tokenPrint).toContain("--mc-stroke: #1a1a1a;");
+
+    const motionPrint = css.slice(css.indexOf("@layer microcharts.motion"));
+    expect(motionPrint).toContain("print-color-adjust: exact;");
+    expect(motionPrint).toContain("-webkit-print-color-adjust: exact;");
+    expect(motionPrint).toMatch(/\.mc-spark-readout\)\s*\{\s*display:\s*none !important;/);
+    expect(motionPrint).toContain("outline: none !important;");
+    expect(motionPrint).toContain("paint-order: stroke;");
+  });
+
+  it("@media (prefers-contrast: more) raises neutral ink and sharpens readout edge", () => {
+    const pc = css.slice(css.indexOf("@media (prefers-contrast: more)"));
+    expect(pc).toContain("--mc-neutral: var(--mc-stroke);");
+    expect(pc).toContain("--mc-surface-edge: CanvasText;");
+  });
+
+  it("defends against opacity=0 active markers and snaps keyboard roving", () => {
+    expect(css).toContain(':has([data-mc-active]:not([opacity="0"]))');
+    expect(css).toContain("[data-mc-key] [data-mc-ui]");
+    expect(css).toContain("transition-duration: 0s;");
   });
 });
 

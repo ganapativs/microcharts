@@ -154,6 +154,7 @@ export function Threshold(_props: ThresholdProps): ReactNode {
           y1={y}
           x2={width}
           y2={y}
+          data-mc-ink="muted"
           stroke={p.color ?? "var(--mc-neutral)"}
           strokeOpacity={0.7}
           strokeDasharray="2 2"
@@ -242,6 +243,7 @@ export function Marker(_props: MarkerProps): ReactNode {
           y1={p.label ? fontSize + 1 : 0}
           x2={x}
           y2={height}
+          data-mc-ink="muted"
           stroke={p.color ?? "var(--mc-neutral)"}
           strokeOpacity={0.7}
           vectorEffect="non-scaling-stroke"
@@ -303,7 +305,7 @@ export function Marker(_props: MarkerProps): ReactNode {
                     data-mc-ink="accent"
                     style={
                       {
-                        "--mc-burst-from": `translate(${-dx}px, ${-dy}px) scale(0)`,
+                        "--mc-burst-from": `translate(${-dx}px, ${-dy}px) scale(0.45)`,
                         animationDelay: `${i * 40}ms`,
                       } as CSSProperties
                     }
@@ -349,6 +351,7 @@ export function Callout(_props: CalloutProps): ReactNode {
           y1={y}
           x2={ex}
           y2={ey}
+          data-mc-ink="muted"
           stroke={p.color ?? "var(--mc-neutral)"}
           strokeOpacity={0.7}
           vectorEffect="non-scaling-stroke"
