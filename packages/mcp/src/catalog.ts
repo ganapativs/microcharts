@@ -11,9 +11,29 @@ export const catalog: Catalog = { library: LIBRARY_VERSION, ...(rawCatalog as Ca
 export const CHARTS: ChartEntry[] = catalog.charts;
 
 const bySlug = new Map(CHARTS.map((c) => [c.slug, c] as const));
+const byFlat = new Map(CHARTS.map((c) => [c.slug.replace(/-/g, ""), c] as const));
 
+function toKebab(raw: string): string {
+  return raw
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[\s_/]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Look up a chart by slug — accepts exact kebab-case (`"dot-plot"`) as well as
+ * common LLM normalizations (`"DotPlot"`, `"dot_plot"`, `" sparkline "`, `"SparkBar"`).
+ */
 export function getEntry(slug: string): ChartEntry | undefined {
-  return bySlug.get(slug);
+  const direct = bySlug.get(slug);
+  if (direct) return direct;
+  const kebab = toKebab(slug);
+  if (!kebab) return undefined;
+  return bySlug.get(kebab) ?? byFlat.get(kebab.replace(/-/g, ""));
 }
 
 export const STABLE_CHARTS = CHARTS.filter((c) => c.status === "stable");

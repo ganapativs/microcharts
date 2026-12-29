@@ -1,75 +1,28 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { AGENT_SETUP } from "./agent-setup.generated";
+import { catalog, CHARTS, LIBRARY_VERSION } from "./catalog";
+import { renderChart } from "./render-core";
+import {
+  findInputShape,
+  findOutput,
+  getInputShape,
+  getOutput,
+  renderInputShape,
+  renderOutput,
+  TOOL_META,
+} from "./schema";
+import { unknownChartMessage } from "./slug";
 import { findChart } from "./tools/find";
 import { getChart } from "./tools/get";
-import { renderChart } from "./render-core";
-import { catalog, LIBRARY_VERSION } from "./catalog";
-import { dataParam } from "./schema";
-import { AGENT_SETUP } from "./assets.generated";
 import { MCP_VERSION } from "./version";
 
-/** Output schemas — SDK validates `structuredContent` against these. */
-const chartProp = z.object({
-  name: z.string(),
-  type: z.string(),
-  required: z.boolean(),
-  description: z.string(),
-  interactive: z.boolean().optional(),
-});
-
-const findOutput = {
-  results: z.array(
-    z.object({
-      slug: z.string(),
-      name: z.string(),
-      tagline: z.string(),
-      dataShape: z.string(),
-      why: z.string().describe("The bestFor phrase or tagline that matched."),
-    }),
-  ),
-};
-
-const getOutput = {
-  slug: z.string(),
-  name: z.string(),
-  tagline: z.string(),
-  status: z.enum(["stable", "planned"]),
-  dataShape: z.string(),
-  encoding: z.object({ channel: z.string(), precision: z.string() }),
-  staticImport: z.string(),
-  interactiveImport: z.string().optional(),
-  maxWidth: z
-    .number()
-    .optional()
-    .describe(
-      "Authored maximum width prop, viewBox units. Past it the geometry stops scaling and the extra box is whitespace — scale with CSS instead. Absent on charts sized by cell, by content, or by CSS.",
-    ),
-  maxHeight: z.number().optional().describe("Authored maximum height prop, viewBox units."),
-  gotchas: z
-    .array(z.string())
-    .optional()
-    .describe(
-      "Behavior no prop description carries: documented caps, inputs the component derives, how format meets the chart's own sign or unit, and sizing knobs that are not width/height. Read before writing props.",
-    ),
-  bestFor: z.array(z.string()),
-  avoidFor: z.array(z.string()),
-  props: z.array(chartProp),
-  sharedProps: z.array(chartProp),
-  example: z.object({ title: z.string(), code: z.string() }),
-  sample: z
-    .record(z.string(), z.unknown())
-    .optional()
-    .describe("Ready-to-render props — pass straight to render_microchart."),
-};
-
-const renderOutput = {
-  svg: z.string(),
-  mimeType: z.enum(["image/svg+xml", "text/html"]),
-  summary: z.string().describe("The chart's generated accessible name — its alt text."),
-  width: z.number(),
-  height: z.number(),
-  library: z.string(),
-};
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
 
 export function createServer(): McpServer {
   const server = new McpServer(
@@ -86,17 +39,10 @@ export function createServer(): McpServer {
   server.registerTool(
     "find_microchart",
     {
-      title: "Find a chart by question",
-      description:
-        "Rank microcharts chart types against a plain-language question about data " +
-        '("is it trending?", "error budget", "part to whole"). Returns candidates ' +
-        "with the reason each matched. Start here when you know the question, not the chart.",
-      inputSchema: {
-        question: z.string().describe("What the data needs to show, in plain language."),
-        dataShape: z.string().optional().describe('Optional filter, e.g. "number[]".'),
-        limit: z.number().int().min(1).max(20).optional().describe("Max results (default 6)."),
-      },
+      ...TOOL_META.find_microchart,
+      inputSchema: findInputShape,
       outputSchema: findOutput,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     ({ question, dataShape, limit }) => {
       const results = findChart(question, {
@@ -113,18 +59,15 @@ export function createServer(): McpServer {
   server.registerTool(
     "get_microchart",
     {
-      title: "Get a chart's props + example",
-      description:
-        "Full wiring detail for one chart by slug: import paths, its props plus the " +
-        "shared props, data shape, best/avoid guidance, a copy-runnable example, and " +
-        "`sample` — the example as JSON props you can pass straight to render_microchart.",
-      inputSchema: { slug: z.string().describe('Chart slug, e.g. "sparkline".') },
+      ...TOOL_META.get_microchart,
+      inputSchema: getInputShape,
       outputSchema: getOutput,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     ({ slug }) => {
       const result = getChart(slug);
       if (!result)
-        return { content: [{ type: "text", text: `Unknown chart "${slug}".` }], isError: true };
+        return { content: [{ type: "text", text: unknownChartMessage(slug) }], isError: true };
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         structuredContent: result as unknown as Record<string, unknown>,
@@ -135,32 +78,23 @@ export function createServer(): McpServer {
   server.registerTool(
     "render_microchart",
     {
-      title: "Render a chart to SVG",
-      description:
-        "Render a chart to a finished, self-contained SVG (styles embedded) plus its " +
-        "generated alt text — for surfaces that can't run React. Pass the series as " +
-        "`data`; put other props (value, target, curve, color, width) in `props`. Each " +
-        "chart takes its own data shape — get_microchart returns a valid `sample` to adapt.",
-      inputSchema: {
-        type: z.string().describe('Chart slug, e.g. "sparkline".'),
-        data: dataParam,
-        props: z
-          .record(z.string(), z.any())
-          .optional()
-          .describe("Other props (value, target, color, …)."),
-        format: z.enum(["svg", "bare"]).optional().describe("`svg` (default) or `bare`."),
-      },
+      ...TOOL_META.render_microchart,
+      inputSchema: renderInputShape,
       outputSchema: renderOutput,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (input) => {
       try {
         const result = await renderChart(input);
+        const meta = `${result.summary} (${result.mimeType}, ${result.width}×${result.height})`;
         return {
           content: [
             { type: "text", text: result.svg },
             {
               type: "text",
-              text: `${result.summary} (${result.mimeType}, ${result.width}×${result.height})`,
+              text: result.warnings?.length
+                ? `${meta}\nWarnings: ${result.warnings.join(" ")}`
+                : meta,
             },
           ],
           structuredContent: result as unknown as Record<string, unknown>,
@@ -194,6 +128,100 @@ export function createServer(): McpServer {
     },
     (uri) => ({
       contents: [{ uri: uri.href, mimeType: "text/markdown", text: AGENT_SETUP }],
+    }),
+  );
+
+  server.registerResource(
+    "chart",
+    new ResourceTemplate("microcharts://charts/{slug}", {
+      list: () => ({
+        resources: CHARTS.map((c) => ({
+          uri: `microcharts://charts/${c.slug}`,
+          name: c.slug,
+          title: c.name,
+          description: c.tagline,
+          mimeType: "application/json",
+        })),
+      }),
+      complete: {
+        slug: (value) => {
+          const needle = value.toLowerCase();
+          return CHARTS.map((c) => c.slug).filter((s) => s.includes(needle));
+        },
+      },
+    }),
+    {
+      title: "Single microchart specification",
+      description:
+        "Wiring detail, props, gotchas, example, and render sample for one chart by slug.",
+      mimeType: "application/json",
+    },
+    (uri, variables) => {
+      const slug = Array.isArray(variables.slug)
+        ? (variables.slug[0] ?? "")
+        : (variables.slug ?? "");
+      const detail = getChart(slug);
+      if (!detail) throw new Error(unknownChartMessage(slug));
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "application/json",
+            text: JSON.stringify(detail, null, 2),
+          },
+        ],
+      };
+    },
+  );
+
+  server.registerPrompt(
+    "setup-microcharts",
+    {
+      title: "Set up microcharts in this repo",
+      description:
+        "Canonical step-by-step guide to install, style, and record conventions for @microcharts/react.",
+    },
+    () => ({
+      messages: [
+        {
+          role: "user",
+          content: { type: "text", text: AGENT_SETUP },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "choose-and-render",
+    {
+      title: "Choose and render a microchart",
+      description:
+        "Guided workflow: find the best microchart for a data question, inspect its props, and render it to SVG.",
+      argsSchema: {
+        question: z.string().describe("What the data needs to show, in plain language."),
+        dataShape: z
+          .string()
+          .optional()
+          .describe('Optional data shape filter, e.g. "number[]" or "{label,value}[]".'),
+      },
+    },
+    ({ question, dataShape }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              `Pick and render the right microchart for: "${question}"${dataShape ? ` (dataShape: ${dataShape})` : ""}.`,
+              "1. Call `find_microchart` with this question" +
+                (dataShape ? ` and dataShape="${dataShape}"` : "") +
+                ".",
+              "2. Call `get_microchart` on the best candidate to inspect its `dataShape`, `gotchas`, `maxWidth`/`maxHeight`, and `sample`.",
+              "3. Call `render_microchart` with valid data/props (and optional `theme`, `preset`, `accent`, `density`, or `annotations`) and present the SVG along with its generated `summary` alt text.",
+            ].join("\n"),
+          },
+        },
+      ],
     }),
   );
 
