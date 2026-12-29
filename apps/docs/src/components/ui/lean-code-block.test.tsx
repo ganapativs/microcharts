@@ -14,6 +14,7 @@ describe("LeanCodeBlock", () => {
     const lineMatches = html.match(/<span class="line">/g) ?? [];
     expect(lineMatches).toHaveLength(1);
     expect(html).toContain('class="tok-str"');
+    expect(html).toContain("not-fumadocs-codeblock");
   });
 
   it("emits one .line span per source line and preserves newlines for copy textContent", () => {

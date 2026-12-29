@@ -834,6 +834,8 @@ body {
   --color-fd-muted: #eceae4;
   --color-fd-muted-foreground: #5c5953;
   --color-fd-primary: #14507a;
+  --faint: #5c5953;
+  --ink: #1a1a1a;
   --hairline: color-mix(in oklab, #1a1815 14%, transparent);
 }
 /* Paper-stock playground preview: keep print/eink inks dark on warm paper even

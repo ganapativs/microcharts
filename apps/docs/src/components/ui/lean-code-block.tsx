@@ -66,27 +66,29 @@ export function LeanCodeBlock({
   const lines = useMemo(() => splitTokenLines(tokenize(code, lang)), [code, lang]);
 
   return (
-    <CodeBlock {...codeblock}>
-      <Pre>
-        <code className="font-mono text-[0.8125rem] leading-[1.65]">
-          {lines.map((line, i) => (
-            <Fragment key={i}>
-              <span className="line">
-                {line.map((t) =>
-                  t.cls ? (
-                    <span key={t.at} className={t.cls}>
-                      {t.text}
-                    </span>
-                  ) : (
-                    t.text
-                  ),
-                )}
-              </span>
-              {i < lines.length - 1 ? "\n" : null}
-            </Fragment>
-          ))}
-        </code>
-      </Pre>
-    </CodeBlock>
+    <div className="not-fumadocs-codeblock contents">
+      <CodeBlock {...codeblock}>
+        <Pre>
+          <code className="font-mono text-[0.8125rem] leading-[1.65]">
+            {lines.map((line, i) => (
+              <Fragment key={i}>
+                <span className="line">
+                  {line.map((t) =>
+                    t.cls ? (
+                      <span key={t.at} className={t.cls}>
+                        {t.text}
+                      </span>
+                    ) : (
+                      t.text
+                    ),
+                  )}
+                </span>
+                {i < lines.length - 1 ? "\n" : null}
+              </Fragment>
+            ))}
+          </code>
+        </Pre>
+      </CodeBlock>
+    </div>
   );
 }
