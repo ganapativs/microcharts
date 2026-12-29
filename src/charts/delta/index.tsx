@@ -29,43 +29,34 @@ export interface DeltaModel {
 export function deltaModel(props: DeltaProps): DeltaModel {
   const { value, from, positive = "up", format, locale, strings = EN_SCALAR } = props;
   const delta = from === undefined ? value : value - from;
-  const shown = from === undefined ? value : from !== 0 ? delta / Math.abs(from) : delta;
+  const shown = from ? delta / Math.abs(from) : delta;
   // Finiteness is judged on the number actually SHOWN, not on the raw delta: a
   // finite delta over a tiny base overflows the ratio (`value={1} from={1e-320}`,
   // `value={1e308} from={0.5}`) and it was the ratio that got painted and
   // announced — "+∞%" / "Up ∞%.". Same em-dash path as a NaN input.
   const finite = Number.isFinite(shown);
-  // Direction still comes from the delta, so a magnitude that rounds to 0%
-  // (or underflows) keeps the arrow it earned.
-  const sign: -1 | 0 | 1 = !finite ? 0 : delta > 0 ? 1 : delta < 0 ? -1 : 0;
+  const sign = finite ? Math.sign(delta) : 0;
 
-  // A zero base has no percent change: the absolute delta is shown, so the
-  // default formatter is decimal there (percent would print "+1,200%").
   const fmt = makeUnitFormatter(
     format,
     locale,
     from === 0 ? { maximumFractionDigits: 1 } : { style: "percent", maximumFractionDigits: 1 },
   );
 
-  // Non-finite input (NaN/±Infinity) renders the flat/em-dash form rather than
-  // "NaN%" — documented degenerate behavior.
-  // `unsigned` because the sign is THIS component's job: it formats a magnitude
-  // and prepends the direction below, so a formatter that signs its own output
-  // (`signDisplay: "always"`, or a custom function) printed `++0.7 pp`.
   const magnitude = finite ? unsigned(fmt(Math.abs(shown))) : "—";
-  const display = finite ? `${sign > 0 ? "+" : sign < 0 ? "−" : ""}${magnitude}` : "—";
-  // Only the literal "down" flips valence. Testing for "up" instead handed every
-  // other value (an untyped `positive` off a JSON config) the INVERSE of the
-  // documented default — same fallback as TrendArrow.
-  const goodDir = positive === "down" ? -1 : 1;
+  const display = `${["−", "", "+"][sign + 1]}${magnitude}`;
+  const glyphKey = (["down", "flat", "up"] as const)[sign + 1]!;
 
   return {
     display,
     shown: finite ? shown : null,
-    valence: sign === 0 ? "flat" : sign === goodDir ? "pos" : "neg",
-    glyphKey: sign > 0 ? "up" : sign < 0 ? "down" : "flat",
-    summary:
-      sign === 0 ? strings.flatChange : strings.scalarDir(sign > 0 ? "up" : "down", magnitude),
+    valence: !sign ? "flat" : sign === (positive === "down" ? -1 : 1) ? "pos" : "neg",
+    glyphKey,
+    summary: !finite
+      ? strings.noData
+      : glyphKey === "flat"
+        ? strings.flatChange
+        : strings.scalarDir(glyphKey, magnitude),
   };
 }
 
@@ -95,13 +86,10 @@ export function Delta(props: DeltaProps): ReactNode {
   const { summary, title, className, style } = props;
   const { display, valence, glyphKey, summary: auto } = deltaModel(props);
 
-  // `summary={false}` is the decorative opt-out only when it leaves nothing to
-  // announce; an explicit `title` is still a name (shared/a11y.ts).
-  const decorative = summary === false && !title;
-  // `false` suppresses the generated sentence either way — a titled Delta is
-  // named by its title alone, never by the sentence the caller opted out of.
-  const accName = summary === false ? undefined : (summary ?? auto);
-  const label = [title, accName].filter(Boolean).join(". ") || undefined;
+  const muted = summary === false;
+  const decorative = muted && !title;
+  const accName = muted ? undefined : (summary ?? auto);
+  const label = title && accName ? `${title}. ${accName}` : title || accName;
 
   return (
     <span
@@ -115,7 +103,7 @@ export function Delta(props: DeltaProps): ReactNode {
         viewBox="0 0 10 10"
         width="0.82em"
         height="0.82em"
-        aria-hidden="true"
+        aria-hidden={true}
       >
         <path d={GLYPH[glyphKey]} />
       </svg>

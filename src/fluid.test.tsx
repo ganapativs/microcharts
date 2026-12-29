@@ -25,6 +25,11 @@ describe("useFluidWidth without a ResizeObserver", () => {
     expect(result.current.width).toBe(80);
   });
 
+  it("clamps initial <= 0 to 1 for SSR/initial-paint safety", () => {
+    expect(renderHook(() => useFluidWidth(0)).result.current.width).toBe(1);
+    expect(renderHook(() => useFluidWidth(-40)).result.current.width).toBe(1);
+  });
+
   it("survives StrictMode's double mount and unmounts clean", () => {
     const { result, unmount } = renderHook(() => useFluidWidth(120), { wrapper: StrictMode });
     expect(result.current.width).toBe(120);
@@ -57,8 +62,17 @@ function Card(): React.ReactNode {
   return <div ref={ref} data-width={width} />;
 }
 
+function ZeroCard(): React.ReactNode {
+  const { ref, width } = useFluidWidth(0);
+  return <div ref={ref} data-width={width} />;
+}
+
 describe("useFluidWidth on the server", () => {
   it("renders the fallback width, touching no browser API", () => {
     expect(renderToStaticMarkup(<Card />)).toBe('<div data-width="200"></div>');
+  });
+
+  it("clamps non-positive initial width on the server", () => {
+    expect(renderToStaticMarkup(<ZeroCard />)).toBe('<div data-width="1"></div>');
   });
 });

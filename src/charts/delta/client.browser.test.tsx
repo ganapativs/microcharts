@@ -8,18 +8,19 @@ const key = (el: HTMLElement, k: string) =>
   el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
 
 describe("interactive <Delta>", () => {
-  it("renders the static delta plus a polite live region", async () => {
+  it("renders the static delta plus a mount-silent polite live region", async () => {
     const screen = await render(<Delta value={0.12} />);
     const wrap =
       screen.container.querySelector(".mc-delta-live") ?? document.querySelector(".mc-delta-live")!;
     expect(wrap.querySelector('[role="img"]')).not.toBeNull();
-    expect(wrap.querySelector('[aria-live="polite"]')!.textContent).toBe("Up 12%.");
+    // Mount stays silent so screen readers do not speak on page load.
+    expect(wrap.querySelector('[aria-live="polite"]')!.textContent).toBe("");
   });
 
-  it("live region tracks the current value; pulses on change", async () => {
+  it("live region announces on value change; pulses on change", async () => {
     const screen = await render(<Delta value={0.1} />);
     const live = document.querySelector('[aria-live="polite"]')!;
-    expect(live.textContent).toBe("Up 10%.");
+    expect(live.textContent).toBe("");
     await screen.rerender(<Delta value={-0.05} />);
     expect(live.textContent).toBe("Down 5%.");
     expect(document.querySelector('.mc-delta-live[data-pulse="1"]')).not.toBeNull();

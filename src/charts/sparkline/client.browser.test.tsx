@@ -32,16 +32,16 @@ describe("interactive <Sparkline>", () => {
 
   it("focusing shows an active crosshair + readout; blur clears them", async () => {
     const fig = await mount();
-    // The crosshair is built once and MOVED, so it is hidden rather than
-    // removed on blur — a node recreated per scrub step could not transition.
-    // What must hold is that it stops being SHOWN, and that the readout goes.
+    // On idle/blur the imperative UI group is cleared so no residual
+    // `[data-mc-active]` dims the chart or flies across on fresh re-entry.
     const cross = (): Element | null => fig.querySelector("g[data-mc-ui] > g");
     fig.focus();
     await userEvent.keyboard("{Home}");
-    expect(cross()!.getAttribute("opacity")).toBe("1");
+    expect(cross()).not.toBeNull();
     expect(fig.querySelector(".mc-spark-readout")!.textContent).toBe("4");
     fig.blur();
-    await expect.poll(() => cross()!.getAttribute("opacity")).toBe("0");
+    await expect.poll(() => cross()).toBeNull();
+    expect(fig.querySelector("[data-mc-active]")).toBeNull();
     expect(fig.querySelector(".mc-spark-readout")).toBe(null);
   });
 

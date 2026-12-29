@@ -82,11 +82,11 @@ describe("<Delta>", () => {
     expect(container.querySelector(".mc-delta-num")!.textContent).toBe("+$1,500");
   });
 
-  it("non-finite value → em-dash + 'No change.', not 'NaN%'", () => {
+  it("non-finite value → em-dash + 'No data.', not 'NaN%'", () => {
     const { container } = draw(<Delta value={Number.NaN} />);
     const el = container.querySelector(".mc-delta")!;
     expect(el.getAttribute("data-mc-valence")).toBe("flat");
-    expect(el.getAttribute("aria-label")).toBe("No change.");
+    expect(el.getAttribute("aria-label")).toBe("No data.");
     expect(container.querySelector(".mc-delta-num")!.textContent).toBe("—");
   });
 
@@ -96,7 +96,7 @@ describe("<Delta>", () => {
     const { container } = draw(<Delta value={1} from={Number.MIN_VALUE} />);
     const el = container.querySelector(".mc-delta")!;
     expect(el.getAttribute("data-mc-valence")).toBe("flat");
-    expect(el.getAttribute("aria-label")).toBe("No change.");
+    expect(el.getAttribute("aria-label")).toBe("No data.");
     expect(container.querySelector(".mc-delta-num")!.textContent).toBe("—");
   });
 
