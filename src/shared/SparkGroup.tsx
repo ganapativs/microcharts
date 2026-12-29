@@ -35,7 +35,7 @@ export function SparkGroup(props: SparkGroupProps): ReactNode {
     const all: number[] = [];
     for (const child of items) {
       const data = (child.props as ChildProps).data;
-      if (data) for (const v of data) if (isFiniteValue(v)) all.push(v);
+      if (Array.isArray(data)) for (const v of data) if (isFiniteValue(v)) all.push(v);
     }
     resolved = all.length ? niceDomain(all, zero) : undefined;
   } else {

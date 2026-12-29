@@ -7,6 +7,8 @@ import { DualSparkline } from "../charts/dual-sparkline/client.js";
 import { Dumbbell } from "../charts/dumbbell/client.js";
 import { ProgressRing } from "../charts/progress-ring/client.js";
 import { Thermometer } from "../charts/thermometer/client.js";
+import { Progress } from "../charts/progress/client.js";
+import { useInViewport } from "./motion.js";
 import "./motion-engine.js"; // consumer opt-in: import "@microcharts/react/motion"
 
 const D = [4, 6, 5, 9, 7, 8, 11, 9, 13, 12];
@@ -14,11 +16,29 @@ const D2 = [3, 4, 4, 6, 6, 7, 8, 9, 10, 11];
 
 const svgOf = (host: HTMLElement): SVGSVGElement => host.querySelector("svg")!;
 
-const settled = async (svg: SVGSVGElement): Promise<void> => {
-  await vi.waitFor(() => {
-    expect(svg.getAnimations({ subtree: true }).length).toBe(0);
-  });
+const settled = async (svg: SVGSVGElement, timeout = 2500): Promise<void> => {
+  await vi.waitFor(
+    () => {
+      expect(svg.getAnimations({ subtree: true }).length).toBe(0);
+    },
+    { timeout },
+  );
 };
+
+const durOf = (svg: SVGSVGElement, sel: string): number => {
+  const el = svg.querySelector(sel);
+  expect(el, `missing ${sel}`).not.toBeNull();
+  const a = svg
+    .getAnimations({ subtree: true })
+    .find((x) => (x.effect as KeyframeEffect | null)?.target === el);
+  expect(a, `no animation for ${sel}`).toBeDefined();
+  return Number(a!.effect!.getTiming().duration);
+};
+
+function ViewportProbe(): React.ReactNode {
+  const [ref, inView] = useInViewport<HTMLDivElement>();
+  return <div ref={ref} data-in-view={String(inView)} style={{ width: 20, height: 20 }} />;
+}
 
 describe("entrance motion (opt-in `animate`)", () => {
   afterEach(() => {
@@ -307,6 +327,169 @@ describe("entrance motion (opt-in `animate`)", () => {
     });
     await settled(svg);
     expect(svg.outerHTML).toBe(plainHTML);
+  });
+
+  it("--mc-duration: 600ms scales stage, story, dots, links, and voice proportionally (2×)", async () => {
+    const screen = await render(
+      <>
+        <div data-test="base" style={{ "--mc-duration": "300ms" } as React.CSSProperties}>
+          <Sparkline data={D} band={[5, 10]} dots="minmax" label="last" title="Base" animate />
+          <Dumbbell
+            data={[
+              { label: "A", from: 10, to: 30 },
+              { label: "B", from: 20, to: 40 },
+            ]}
+            title="BaseD"
+            animate
+          />
+        </div>
+        <div data-test="slow" style={{ "--mc-duration": "600ms" } as React.CSSProperties}>
+          <Sparkline data={D} band={[5, 10]} dots="minmax" label="last" title="Slow" animate />
+          <Dumbbell
+            data={[
+              { label: "A", from: 10, to: 30 },
+              { label: "B", from: 20, to: 40 },
+            ]}
+            title="SlowD"
+            animate
+          />
+        </div>
+      </>,
+    );
+
+    const baseSvgs = [
+      ...screen.container.querySelectorAll<SVGSVGElement>('[data-test="base"] svg'),
+    ];
+    const slowSvgs = [
+      ...screen.container.querySelectorAll<SVGSVGElement>('[data-test="slow"] svg'),
+    ];
+    await vi.waitFor(() => {
+      for (const s of [...baseSvgs, ...slowSvgs]) {
+        expect(s.getAnimations({ subtree: true }).length).toBeGreaterThan(0);
+      }
+    });
+
+    // Sparkline: stage (band rect), story (data path), riding dot (circle), voice (text)
+    for (const sel of [
+      'rect[data-mc-ink="band"]',
+      'path[data-mc-ink="data"]',
+      'circle[data-mc-ink="accent"]',
+      "text",
+    ]) {
+      expect(durOf(slowSvgs[0]!, sel)).toBeCloseTo(durOf(baseSvgs[0]!, sel) * 2, 1);
+    }
+    // Dumbbell: story ring, connector link (line), voice dot
+    for (const sel of ['circle[data-mc-w="support"]', "line", 'circle[data-mc-ink="point"]']) {
+      expect(durOf(slowSvgs[1]!, sel)).toBeCloseTo(durOf(baseSvgs[1]!, sel) * 2, 1);
+    }
+
+    await Promise.all([...baseSvgs, ...slowSvgs].map((s) => settled(s)));
+  });
+
+  it("30 simultaneous animate charts settle cleanly with 0 lingering animations or inline styles", async () => {
+    const screen = await render(
+      <div>
+        {Array.from({ length: 30 }, (_, i) => (
+          <Sparkline key={i} data={D} title={`Row ${i}`} animate />
+        ))}
+      </div>,
+    );
+    const svgs = [...screen.container.querySelectorAll<SVGSVGElement>("svg")];
+    expect(svgs).toHaveLength(30);
+    // Wait until the batched IntersectionObserver callback starts the entrances.
+    await vi.waitFor(
+      () => {
+        expect(svgs.every((s) => s.getAnimations({ subtree: true }).length > 0)).toBe(true);
+      },
+      { timeout: 2000 },
+    );
+    await vi.waitFor(
+      () => {
+        expect(svgs.every((s) => s.getAnimations({ subtree: true }).length === 0)).toBe(true);
+      },
+      { timeout: 4000 },
+    );
+    for (const s of svgs) {
+      expect(s.style.opacity).toBe("");
+      expect(s.style.transformOrigin).toBe("");
+      expect(s.querySelector("[style]")).toBeNull();
+    }
+  });
+
+  it("Sparkline idle cleanup removes [data-mc-active] and prevents stale re-entry fly-across", async () => {
+    const screen = await render(<Sparkline data={D} title="Rev" />);
+    const host = screen.getByRole("img").element() as HTMLElement;
+    const svg = svgOf(host);
+
+    // Move to rightmost point (index 9)
+    host.focus();
+    host.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    await vi.waitFor(() => {
+      expect(svg.querySelector("g[data-mc-ui] > g")).not.toBeNull();
+    });
+    const rightX = svg.querySelector<SVGGElement>("g[data-mc-ui] > g")!.style.transform;
+    expect(rightX).toContain("translateX(");
+
+    // Leave to idle — [data-mc-active] must be completely gone (zero permanent dim)
+    host.blur();
+    await vi.waitFor(() => {
+      expect(svg.querySelector("[data-mc-active]")).toBeNull();
+      expect(svg.querySelector("g[data-mc-ui] > g")).toBeNull();
+    });
+
+    // Fresh re-entry at leftmost point (index 0) builds at exact entry x (not old rightX)
+    host.focus();
+    host.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    await vi.waitFor(() => {
+      expect(svg.querySelector("g[data-mc-ui] > g")).not.toBeNull();
+    });
+    const leftLive = svg.querySelector<SVGGElement>("g[data-mc-ui] > g")!;
+    expect(leftLive.style.transform).not.toBe(rightX);
+    expect(leftLive.getAnimations().length).toBe(0);
+  });
+
+  it("useActivePicker stamps data-mc-key on ArrowRight and clears it on pointermove", async () => {
+    const screen = await render(<Sparkline data={D} title="Rev" />);
+    const host = screen.getByRole("img").element() as HTMLElement;
+    host.focus();
+    host.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(host.hasAttribute("data-mc-key")).toBe(true);
+
+    const r = host.getBoundingClientRect();
+    host.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        pointerType: "mouse",
+        clientX: r.x + r.width / 2,
+        clientY: r.y + r.height / 2,
+      }),
+    );
+    expect(host.hasAttribute("data-mc-key")).toBe(false);
+  });
+
+  it("useInViewport pauses on document.hidden visibilitychange and resumes when visible", async () => {
+    const screen = await render(<ViewportProbe />);
+    const el = screen.container.querySelector<HTMLElement>("[data-in-view]")!;
+    await vi.waitFor(() => expect(el.dataset.inView).toBe("true"));
+
+    const hiddenSpy = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(el.dataset.inView).toBe("false"));
+
+    hiddenSpy.mockReturnValue(false);
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(el.dataset.inView).toBe("true"));
+  });
+
+  it("useScalarActive ignores synthesized touch pointerenter (no sticky hover chip)", async () => {
+    const seen: unknown[] = [];
+    const screen = await render(
+      <Progress value={0.5} label="none" onActive={(d) => seen.push(d)} />,
+    );
+    const host = screen.container.querySelector<HTMLElement>("[data-mc-host]")!;
+    host.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true, pointerType: "touch" }));
+    expect(seen).toEqual([]);
+    expect(document.querySelector(".mc-spark-readout")).toBeNull();
   });
 });
 

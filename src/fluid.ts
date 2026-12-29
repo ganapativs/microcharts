@@ -44,7 +44,7 @@ export interface FluidWidth<T extends Element> {
  */
 export function useFluidWidth<T extends Element = HTMLDivElement>(initial = 80): FluidWidth<T> {
   const ref = useRef<T>(null);
-  const [width, setWidth] = useState(initial);
+  const [width, setWidth] = useState(Math.max(1, initial));
 
   useEffect(() => {
     const el = ref.current;

@@ -7,10 +7,8 @@ import { Chart } from "../../shared/Chart.js";
 import { linePath, smoothPath, stepPath, areaPath, type Curve } from "../../core/path.js";
 import { describeSeries, type SeriesStrings, resolveSummary } from "../../core/summary.js";
 import { chartSide, type Value } from "../../core/types.js";
-import { lastLabelMetrics, minmaxFont, sparkGeometry } from "./geometry.js";
-import { lastFinite } from "../../core/stats.js";
+import { clamp, sparkLayout } from "./geometry.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
-import { scaleLinear } from "../../core/scale.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 
 const CURVE: Record<Curve, (p: readonly (readonly [number, number] | null)[]) => string> = {
@@ -88,52 +86,27 @@ export function Sparkline(props: SparklineProps): ReactNode {
     children,
   } = props;
 
-  // `Chart` clamps the FRAME, but every coordinate below is laid out against
-  // these, so the raw props have to be clamped too or the marks land outside a
-  // perfectly valid viewBox — `width={NaN}` drew `M2 18 L-2.5 10 L-7 2` inside
-  // `viewBox="0 0 1 20"`. One helper, so the frame and the marks agree.
-  const width = chartSide(props.width ?? 80, 80);
-  const height = chartSide(props.height ?? 20, 20);
+  const width = chartSide(props.width as number, 80);
+  const height = chartSide(props.height as number, 20);
 
   const fmt = makeFormatter(format, locale);
-
-  // The endpoint label reserves a deterministic right gutter BEFORE geometry,
-  // so the text always lands inside the viewBox — nothing may paint outside
-  // the chart's box (containment rule). No DOM measurement.
-  const last = lastFinite(data);
-  const labelText = label === "last" && last !== undefined ? fmt(last) : undefined;
-  const metrics = lastLabelMetrics(labelText, width, height, labelSize);
-
-  // "minmax" labels reserve top/bottom gutters BEFORE geometry and
-  // sit above the max / below the min — the only spots the data can't occupy.
-  // Documented affordance: below ~28px tall the gutters would crush the plot,
-  // so the labels are omitted (the summary still reads the range).
-  const mmFont = minmaxFont(height, label, labelSize);
-
-  const geo = sparkGeometry(data, {
+  const { geo, labelText, metrics, mmFont } = sparkLayout(
+    data,
     width,
     height,
+    fmt,
     domain,
-    zero: fill,
+    fill,
     band,
-    gutterRight: metrics?.gutter ?? 0,
-    gutterTop: mmFont && mmFont + 1,
-    gutterBottom: mmFont && mmFont + 1,
+    label,
+    labelSize,
     maxPoints,
-  });
+  );
   const d = CURVE[curve](geo.linePoints);
 
-  // annotations host contract: Marker x = data INDEX, Threshold/
-  // TargetZone y = data values. Non-annotation children pass through untouched
-  // — zero render-tree change when no annotation children are present.
-  const yScale = scaleLinear(geo.domain, [geo.plot.y1, geo.plot.y0]);
-  const n = data.length;
   const ann = resolveAnnotations(children, {
-    x: (i) =>
-      n > 1
-        ? geo.plot.x0 + (i * (geo.plot.x1 - geo.plot.x0)) / (n - 1)
-        : (geo.plot.x0 + geo.plot.x1) / 2,
-    y: yScale,
+    x: geo.xFor,
+    y: geo.yScale,
     width,
     height,
     fontSize: annotationFontSize(height),
@@ -176,15 +149,7 @@ export function Sparkline(props: SparklineProps): ReactNode {
       className={className ? `mc-spark ${className}` : "mc-spark"}
       style={rootStyle}
     >
-      {geo.band ? (
-        <rect
-          x={geo.band.x}
-          y={geo.band.y}
-          width={geo.band.width}
-          height={geo.band.height}
-          data-mc-ink="band"
-        />
-      ) : null}
+      {geo.band ? <rect {...geo.band} data-mc-ink="band" /> : null}
       {ann.under}
       {fill && d ? (
         <path
@@ -194,19 +159,13 @@ export function Sparkline(props: SparklineProps): ReactNode {
         />
       ) : null}
       {d ? <path d={d} data-mc-ink="data" style={strokeStyle} /> : null}
-      {showMinMax && geo.min && geo.max && geo.min.index !== geo.max.index ? (
-        <>
-          {/* Skip an extremum dot that coincides with the endpoint: the accent
-              endpoint dot already marks it, and stacking a second circle (plus a
-              same-colour label) collapses into an unreadable blob at cell size. */}
-          {!(showEndpoint && geo.last && geo.min.index === geo.last.index) ? (
-            <circle cx={geo.min.x} cy={geo.min.y} r={1.5} data-mc-ink="point" />
-          ) : null}
-          {!(showEndpoint && geo.last && geo.max.index === geo.last.index) ? (
-            <circle cx={geo.max.x} cy={geo.max.y} r={1.5} data-mc-ink="point" />
-          ) : null}
-        </>
-      ) : null}
+      {showMinMax && geo.min && geo.max && geo.min.index !== geo.max.index
+        ? [geo.min, geo.max].map((m) =>
+            showEndpoint && geo.last && m.index === geo.last.index ? null : (
+              <circle key={m.index} cx={m.x} cy={m.y} r={1.5} data-mc-ink="point" />
+            ),
+          )
+        : null}
       {showEndpoint && geo.last ? (
         <circle cx={geo.last.x} cy={geo.last.y} r={2} data-mc-ink="accent" />
       ) : null}
@@ -218,15 +177,12 @@ export function Sparkline(props: SparklineProps): ReactNode {
             // central + clamp = containment; if clamp lands on the mark, sit beside
             const hl = mmFont / 2 + 0.5,
               c = hl + 2;
-            let y = Math.min(Math.max(m.y + (i ? c : -c), hl), height - hl);
-            let x = Math.min(Math.max(m.x, half + 1), width - half - 1);
+            let y = clamp(m.y + (i ? c : -c), hl, height - hl);
+            let x = clamp(m.x, half + 1, width - half - 1);
             if (Math.abs(y - m.y) < c) {
               const side = half + c;
-              x = Math.min(
-                Math.max(m.x + (m.x + side <= width - 1 ? side : -side), half + 1),
-                width - half - 1,
-              );
-              y = Math.min(Math.max(m.y, hl), height - hl);
+              x = clamp(m.x + (m.x + side <= width - 1 ? side : -side), half + 1, width - half - 1);
+              y = clamp(m.y, hl, height - hl);
             }
             return (
               <text
@@ -250,10 +206,7 @@ export function Sparkline(props: SparklineProps): ReactNode {
              the clamp is symmetric — 0.55 reserved more than the box had and,
              with `min` applied last, pushed the figure off the TOP of a short
              viewBox. `metrics` above guarantees a valid range here. */
-          y={Math.min(
-            Math.max(geo.last.y, metrics.fontSize * 0.5),
-            height - metrics.fontSize * 0.5,
-          )}
+          y={clamp(geo.last.y, metrics.fontSize * 0.5, height - metrics.fontSize * 0.5)}
           fontSize={metrics.fontSize}
           dominantBaseline="central"
           textAnchor="start"

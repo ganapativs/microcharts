@@ -15,6 +15,10 @@ function firstYs(container: HTMLElement): number[] {
   });
 }
 
+function ObjectChart(_props: { data: { left: number; right: number } }): React.ReactNode {
+  return <span data-testid="obj" />;
+}
+
 describe("<SparkGroup> shared scale", () => {
   it("shared domain: equal values land at equal y across children", () => {
     const { container } = draw(
@@ -81,6 +85,20 @@ describe("<SparkGroup> shared scale", () => {
     expect(heading.hasAttribute("width")).toBe(false);
     // the real chart still receives the enforced size
     expect(container.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 80 20");
+  });
+
+  it("ignores non-array object `data` children without throwing", () => {
+    const { container } = draw(
+      <SparkGroup width={80} height={20}>
+        <ObjectChart data={{ left: 10, right: 20 }} />
+        <Sparkline data={[0, 100]} summary={false} />
+        <Sparkline data={[0, 10]} summary={false} />
+      </SparkGroup>,
+    );
+    expect(container.querySelector('[data-testid="obj"]')).not.toBeNull();
+    const ys = firstYs(container);
+    expect(ys).toHaveLength(2);
+    expect(ys[0]).toBeCloseTo(ys[1]!, 5);
   });
 
   it("is axe-clean", async () => {

@@ -17,10 +17,12 @@ describe("interactive <TrendArrow>", () => {
     expect(wrap.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("announces + pulses on direction change only", async () => {
+  it("announces + pulses on direction change only (silent on mount)", async () => {
     const screen = await render(<TrendArrow value={0.1} />);
     const live = document.querySelector('[aria-live="polite"]')!;
-    await screen.rerender(<TrendArrow value={0.2} />); // same direction — no pulse
+    expect(live.textContent).toBe("");
+    await screen.rerender(<TrendArrow value={0.2} />); // same direction — no pulse or utterance
+    expect(live.textContent).toBe("");
     expect(document.querySelector('.mc-trend-live[data-pulse="1"]')).toBeNull();
     await screen.rerender(<TrendArrow value={-0.05} />); // direction flip
     expect(live.textContent).toContain("Down");

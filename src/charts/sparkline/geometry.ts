@@ -3,11 +3,13 @@
 // node project without a browser. Coords are 2-dp via the kernel.
 import { labelFitsY } from "../../core/labels.js";
 import { niceDomain, scaleLinear } from "../../core/scale.js";
-import { seriesStats } from "../../core/stats.js";
+import { lastFinite, seriesStats } from "../../core/stats.js";
 import { isFiniteValue, round2, type Value, type XY } from "../../core/types.js";
 
 /** Series longer than this auto-decimate for line drawing (documented guard). */
 const DEFAULT_MAX_POINTS = 200;
+
+export const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), hi);
 
 /** A placed mark: its position (viewBox px) + the underlying data value/index. */
 interface Mark {
@@ -38,6 +40,9 @@ export interface SparkGeometry {
   /** Resolved y-domain (explicit or auto-fit) — the annotations frame maps
    *  data-space coordinates through it. */
   domain: readonly [number, number];
+  /** Index → viewBox x and data value → viewBox y scales for annotations. */
+  xFor: (i: number) => number;
+  yScale: (v: number) => number;
 }
 
 export interface SparkGeometryOptions {
@@ -84,44 +89,69 @@ export interface SparkGeometryOptions {
  * a short chart the two computed DIFFERENT plot boxes and the crosshair drifted
  * off the painted line.
  */
-export function lastLabelMetrics(
+function lastLabelMetrics(
   text: string | undefined,
   width: number,
   height: number,
   min = 5,
 ): { fontSize: number; gutter: number } | undefined {
-  // An empty string has nothing to seat either (no 6-unit gutter for nothing).
   if (!text) return undefined;
-  const ideal = Math.max(min, 6, Math.min(Math.round(height * 0.5), 11));
+  const ideal = clamp(Math.round(height * 0.5), Math.max(min, 6), 11);
   const budget = Math.floor(width * 0.45);
   const needs = (size: number): number => Math.ceil(text.length * size * 0.62) + 6;
-
-  let fontSize = ideal;
-  if (needs(fontSize) > budget) {
-    // Largest size whose gutter fits the budget, floored at `min` so the figure
-    // never sets under the size an app asked for, and capped at `ideal` so a
-    // roomy chart never grows its label.
-    fontSize = Math.max(min, Math.min(ideal, Math.floor((budget - 6) / (text.length * 0.62))));
-  }
-  // Dropped, not shrunk past `min`: a gutter over half the box would push the
-  // plot (and the line in it) past the left edge.
+  const fontSize =
+    needs(ideal) > budget
+      ? clamp(Math.floor((budget - 6) / (text.length * 0.62)), min, ideal)
+      : ideal;
   return labelFitsY(height / 2, fontSize, height) && needs(fontSize) <= width / 2
     ? { fontSize, gutter: needs(fontSize) }
     : undefined;
 }
 
-/**
- * Font size for `label="minmax"` extremum labels, or 0 when they are omitted.
- * Below ~28px tall the two gutters would crush the plot, so the labels drop
- * (the summary still reads the range). The reserved gutter is `font && font + 1`.
- *
- * Lives here, in the chunk BOTH entries already import, because the static and
- * the interactive entry must reserve byte-identical space — they each used to
- * inline this arithmetic, which is two copies of one contract.
- */
-export function minmaxFont(height: number, label: string | undefined, min = 5): number {
-  const size = Math.max(min, Math.min(Math.round(height * 0.22), 9));
+function minmaxFont(height: number, label: string | undefined, min = 5): number {
+  const size = clamp(Math.round(height * 0.22), min, 9);
   return label === "minmax" && height >= (size + 1) * 2 + 12 ? size : 0;
+}
+
+/**
+ * Shared layout resolver for static + interactive Sparkline: computes label
+ * gutters and feeds identical inputs into `sparkGeometry` once so both entries
+ * stay aligned and never duplicate the gutter plumbing.
+ */
+export function sparkLayout(
+  data: readonly Value[],
+  width: number,
+  height: number,
+  fmt: (n: number) => string,
+  domain?: readonly [number, number],
+  fill?: boolean,
+  band?: readonly [number, number],
+  label?: "none" | "last" | "minmax",
+  labelSize?: number,
+  maxPoints?: number,
+): {
+  geo: SparkGeometry;
+  labelText: string | undefined;
+  metrics: { fontSize: number; gutter: number } | undefined;
+  mmFont: number;
+} {
+  const last = lastFinite(data);
+  const labelText = label === "last" && last !== undefined ? fmt(last) : undefined;
+  const metrics = lastLabelMetrics(labelText, width, height, labelSize);
+  const mmFont = minmaxFont(height, label, labelSize);
+  const gutterY = mmFont && mmFont + 1;
+  const geo = sparkGeometry(data, {
+    width,
+    height,
+    domain,
+    zero: fill,
+    band,
+    gutterRight: metrics?.gutter ?? 0,
+    gutterTop: gutterY,
+    gutterBottom: gutterY,
+    maxPoints,
+  });
+  return { geo, labelText, metrics, mmFont };
 }
 
 /**
@@ -186,7 +216,7 @@ export function sparkGeometry(data: readonly Value[], opts: SparkGeometryOptions
 
   // Area baseline: y(0) when zero-anchored (clamped into the domain), else the
   // plot floor. Guarantees areas anchor honestly.
-  const baselineVal = opts.zero ? Math.min(Math.max(0, domain[0]), domain[1]) : domain[0];
+  const baselineVal = opts.zero ? clamp(0, domain[0], domain[1]) : domain[0];
   const baselineY = round2(yScale(baselineVal));
 
   let band: SparkGeometry["band"] = null;
@@ -202,5 +232,5 @@ export function sparkGeometry(data: readonly Value[], opts: SparkGeometryOptions
     }
   }
 
-  return { points, linePoints, baselineY, last, min, max, band, plot, domain };
+  return { points, linePoints, baselineY, last, min, max, band, plot, domain, xFor, yScale };
 }
