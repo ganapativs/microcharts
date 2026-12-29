@@ -53,7 +53,10 @@ const env = {
               : clean.endsWith(".svg")
                 ? "image/svg+xml"
                 : "text/html";
-        return new Response(hit, { status: 200, headers: { "Content-Type": type } });
+        return new Response(request.method === "HEAD" ? null : hit, {
+          status: 200,
+          headers: { "Content-Type": type },
+        });
       }
       return new Response(FILES["/404.html"], {
         status: 404,
@@ -161,11 +164,79 @@ describe("markdown negotiation", () => {
   it("emits x-markdown-tokens on both negotiated and direct .md responses", async () => {
     const neg = await get("/", "text/markdown");
     expect(Number(neg.headers.get("x-markdown-tokens"))).toBeGreaterThan(0);
+    expect(neg.headers.get("Link") ?? "").toContain(
+      '<https://microcharts.dev/llms.txt>; rel="describedby"; type="text/plain"',
+    );
 
     const direct = await get("/index.md", "*/*");
     expect(Number(direct.headers.get("x-markdown-tokens"))).toBe(
       Number(neg.headers.get("x-markdown-tokens")),
     );
+  });
+
+  it("ignores compressed Content-Length when computing x-markdown-tokens", async () => {
+    const markdown = "# microcharts\n\n" + "word-sized charts ".repeat(40);
+    const customEnv = {
+      ASSETS: {
+        async fetch(): Promise<Response> {
+          return new Response(markdown, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/markdown",
+              "Content-Encoding": "gzip",
+              // Deliberately tiny compressed byte length vs decompressed text
+              "Content-Length": "40",
+            },
+          });
+        },
+      },
+    };
+    const res = await worker.fetch(
+      new Request("https://microcharts.dev/index.md", { method: "GET" }),
+      customEnv,
+    );
+    const expected = Math.ceil(new TextEncoder().encode(markdown).byteLength / 4);
+    expect(Number(res.headers.get("x-markdown-tokens"))).toBe(expected);
+  });
+
+  it("omits x-markdown-tokens on HEAD *.md when uncompressed Content-Length is absent", async () => {
+    const res = await get("/index.md", "*/*", "HEAD");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-markdown-tokens")).toBeNull();
+    expect(await res.text()).toBe("");
+  });
+
+  it("cancels upstream body on HEAD negotiated markdown when Content-Length is present", async () => {
+    let canceled = false;
+    const customEnv = {
+      ASSETS: {
+        async fetch(): Promise<Response> {
+          const stream = new ReadableStream({
+            cancel() {
+              canceled = true;
+            },
+          });
+          return new Response(stream, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/markdown",
+              "Content-Length": "400",
+            },
+          });
+        },
+      },
+    };
+    const res = await worker.fetch(
+      new Request("https://microcharts.dev/", {
+        method: "HEAD",
+        headers: { Accept: "text/markdown" },
+      }),
+      customEnv,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-markdown-tokens")).toBe("100");
+    expect(canceled).toBe(true);
+    expect(await res.text()).toBe("");
   });
 });
 

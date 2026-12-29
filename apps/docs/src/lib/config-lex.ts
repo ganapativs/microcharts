@@ -15,7 +15,19 @@ import type { Tok } from "./jsx-lex.ts";
 export type ConfigLang = "bash" | "css" | "json" | "toml" | "yaml" | "text";
 
 const TOK_RE =
-  /(\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\[[^\]\n]+\]|--?[A-Za-z][\w-]*|@[a-z-]+|#[0-9a-fA-F]{3,8}\b|[\w@./-]+|\s+|.)/g;
+  /(\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\[[^\]\n]+\]|--?[A-Za-z][\w-]*|@[a-z-]+|[\w@./-]+|\s+|.)/g;
+
+/** Dedicated CSS tokenizer without `#` line comments so hex colors and ID selectors lex intact. */
+const CSS_TOK_RE =
+  /(\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|--?[A-Za-z][\w-]*|@[a-z-]+|#[0-9a-fA-F]{3,8}(?![\w-])|#[A-Za-z_][\w-]*|[\w@./-]+|\s+|.)/g;
+
+const NEXT_NON_SPACE = /\s*(\S)/y;
+
+/** O(1) sticky lookahead for the next non-whitespace char after `from`. */
+function nextNonSpace(code: string, from: number): string | undefined {
+  NEXT_NON_SPACE.lastIndex = from;
+  return NEXT_NON_SPACE.exec(code)?.[1];
+}
 
 /** Is `s` a bare token that reads as data rather than structure? */
 const isNumber = (s: string) =>
@@ -23,11 +35,10 @@ const isNumber = (s: string) =>
 
 function lexCss(code: string): Tok[] {
   const out: Tok[] = [];
-  for (const m of code.matchAll(TOK_RE)) {
+  for (const m of code.matchAll(CSS_TOK_RE)) {
     const t = m[0];
     const at = m.index ?? 0;
-    const rest = code.slice(at + t.length);
-    const next = /^\s*(\S)/.exec(rest)?.[1];
+    const next = nextNonSpace(code, at + t.length);
 
     let cls: string | undefined;
     if (t.startsWith("/*")) cls = "tok-attr";
@@ -55,12 +66,11 @@ export function lexConfig(code: string, lang: ConfigLang): Tok[] {
   for (const m of code.matchAll(TOK_RE)) {
     const t = m[0];
     const at = m.index ?? 0;
-    const rest = code.slice(at + t.length);
     /** The next non-space character — what decides key vs value. */
-    const next = /^\s*(\S)/.exec(rest)?.[1];
+    const next = nextNonSpace(code, at + t.length);
     /** Everything before this token on its line, for "is this the command?" */
-    const before = code.slice(0, at);
-    const lineHead = before.slice(before.lastIndexOf("\n") + 1);
+    const lineStart = at > 0 ? code.lastIndexOf("\n", at - 1) + 1 : 0;
+    const isLineStart = code.slice(lineStart, at).trim() === "";
 
     let cls: string | undefined;
     if (t.startsWith("#")) cls = "tok-attr";
@@ -70,7 +80,7 @@ export function lexConfig(code: string, lang: ConfigLang): Tok[] {
     else if (t.startsWith("-") && lang === "bash") cls = "tok-attr";
     else if (isNumber(t)) cls = "tok-num";
     else if (/^[\w@./-]/.test(t)) {
-      if (lang === "bash") cls = lineHead.trim() === "" ? "tok-tag" : undefined;
+      if (lang === "bash") cls = isLineStart ? "tok-tag" : undefined;
       else if (next === ":" || next === "=") cls = "tok-attr";
       else if (lang === "yaml" || lang === "toml") cls = "tok-str";
     }

@@ -76,4 +76,23 @@ describe("playground-url", () => {
     const decoded = decodePlaygroundSearch("?k.strokeWidth=NaN", KNOBS);
     expect(decoded.knobs).toEqual({});
   });
+
+  it("ignores empty or whitespace range values instead of clamping to min", () => {
+    expect(decodePlaygroundSearch("?k.strokeWidth=", KNOBS).knobs).toEqual({});
+    expect(decodePlaygroundSearch("?k.strokeWidth=%20%20", KNOBS).knobs).toEqual({});
+  });
+
+  it("snaps range values cleanly to knob.step (defaulting to 1 for integer knobs)", () => {
+    const knobs: readonly Knob[] = [
+      ...KNOBS,
+      { key: "pips", kind: "range", min: 1, max: 6, init: 4 },
+      { key: "alpha", kind: "range", min: 0, max: 1, step: 0.1, init: 0.5 },
+    ];
+    const decoded = decodePlaygroundSearch("?k.strokeWidth=2.3&k.pips=3.7&k.alpha=0.31", knobs);
+    expect(decoded.knobs).toEqual({
+      strokeWidth: 2.5,
+      pips: 4,
+      alpha: 0.3,
+    });
+  });
 });

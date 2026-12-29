@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
@@ -89,6 +89,9 @@ const WAITING: Record<AnnounceMode, string> = {
   none: "No per-unit reading to announce — the name above is the whole reading.",
 };
 
+const subscribeNoop = () => () => {};
+const getSpeechServerSnapshot = () => false;
+
 export function A11yPane({
   chartRef,
   probeKey,
@@ -105,6 +108,7 @@ export function A11yPane({
   controls?: ReactNode;
 }) {
   const { snapshot, log } = useA11yProbe(chartRef, probeKey);
+  const speechReady = useSyncExternalStore(subscribeNoop, canSpeak, getSpeechServerSnapshot);
   const [voice, setVoice] = useState(false);
   const [status, setStatus] = useState<SpeechStatus>({ kind: "off" });
   const spokenRef = useRef<number>(-1);
@@ -202,7 +206,7 @@ export function A11yPane({
               {speechNote}
             </span>
           )}
-          {canSpeak() && (
+          {speechReady && (
             <button
               type="button"
               onClick={toggleVoice}
