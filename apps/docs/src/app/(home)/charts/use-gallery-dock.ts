@@ -257,6 +257,18 @@ export function useGalleryDock(
   }, []);
 
   useEffect(() => {
+    const clearBtn = document.querySelector<HTMLButtonElement>("[data-gallery-clear]");
+    if (!clearBtn) return;
+    const onClear = () => {
+      setQ("");
+      if (col !== "all") router.push("/charts");
+      else inputRef.current?.focus({ preventScroll: true });
+    };
+    clearBtn.addEventListener("click", onClear);
+    return () => clearBtn.removeEventListener("click", onClear);
+  }, [col, router]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = inputRef.current;
       if (!el) return;

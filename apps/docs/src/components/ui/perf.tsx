@@ -94,7 +94,9 @@ export function ThroughputSummary() {
         { k: "runtime deps", v: 0 },
       ].map((s) => (
         <div key={s.k} className="panel px-4 py-3">
-          <div className="display text-2xl tabular-nums text-fd-foreground">{s.v}</div>
+          <div className="font-mono text-2xl font-medium tracking-[-0.04em] tabular-nums text-fd-foreground">
+            {s.v}
+          </div>
           <div className="mono-label mt-0.5 opacity-70">{s.k}</div>
         </div>
       ))}
@@ -113,7 +115,9 @@ export function CatalogFacts() {
         { k: "expressive · frontier", v: `${c.expressive} · ${c.frontier}` },
       ].map((s) => (
         <div key={s.k} className="panel px-4 py-3">
-          <div className="display text-2xl tabular-nums text-fd-foreground">{s.v}</div>
+          <div className="font-mono text-2xl font-medium tracking-[-0.04em] tabular-nums text-fd-foreground">
+            {s.v}
+          </div>
           <div className="mono-label mt-0.5 opacity-70">{s.k}</div>
         </div>
       ))}

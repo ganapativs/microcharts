@@ -172,7 +172,14 @@ export function GalleryDockBar({
           type="button"
           className="g2-icon-btn g2-top"
           data-show={atTop ? undefined : "true"}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth",
+            })
+          }
           aria-label="Back to top"
           title="Back to top"
         >

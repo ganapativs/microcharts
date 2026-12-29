@@ -30,7 +30,7 @@ from the baseline with a short stagger, cell grids reveal, radial charts unwind 
 Twelve archetypes cover the catalog, and a chart's entrance is chosen in the library, not configured — `animate` is a
 boolean.
 
-The entrance follows four rules:
+The entrance follows five rules:
 
 - **Once per mount.** The entrance runs when the chart first mounts. Remount with a changed `key` to replay it.
 - **On screen only.** A chart below the fold holds its entrance until it scrolls into view, through one
@@ -48,12 +48,11 @@ Easing and stagger are fixed per archetype and never derive from the data, so a 
 entrance. Duration is fixed relative to the other archetypes and scales with `--mc-duration`: set the token to `600ms`
 and every entrance takes twice as long, keeping the tuning between them.
 
-To see an entrance before wiring one, open any chart's docs page: the playground has an animate toggle on the charts
-that support it.
+<MotionShowcase />
 
 ## What it costs
 
-`@microcharts/react/motion` measures **3.28 kB gzip**, paid once per bundle rather than per chart. The flag-handling
+`@microcharts/react/motion` measures **<MotionSize />**, paid once per bundle rather than per chart. The flag-handling
 code inside each chart is a single hook that returns early when the engine is absent.
 
 ## When the data changes

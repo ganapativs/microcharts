@@ -52,14 +52,10 @@ export function StackBlitzSandbox() {
           interactive charts, inline and block, four themes. No local setup.
         </p>
         <div className="sandbox-actions">
-          <button
-            type="button"
-            className="cta-accent group inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium hover:-translate-y-0.5"
-            onClick={openFull}
-          >
+          <button type="button" data-primary className="docs-door group" onClick={openFull}>
             Open in StackBlitz
             <ArrowUpRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
+              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
               aria-hidden
             />
           </button>

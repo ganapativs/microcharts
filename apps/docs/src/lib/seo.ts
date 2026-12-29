@@ -42,5 +42,5 @@ export function chartSeoDescription(name: string, pageDesc: string, tagline?: st
 }
 
 export function chartsIndexDescription(): string {
-  return `Browse all ${CATALOG.total} micro charts for React — tiny sparklines, bars, bullets, heat strips, and more. Small accessible SVG charts from ${SITE.pkg}, searchable by collection.`;
+  return `Browse all ${CATALOG.total} micro charts for React: sparklines, bars, bullets, and heat strips. Accessible SVG charts from ${SITE.pkg}, filterable by collection.`;
 }

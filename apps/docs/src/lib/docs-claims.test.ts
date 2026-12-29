@@ -87,11 +87,12 @@ describe("docs guide claims stay true", () => {
     expect(occurrences.length, `expected 2 occurrences of "${msPer} ms"`).toBe(2);
   });
 
-  // motion.mdx hand-types the measured engine size (frontmatter/prose can't
-  // import docs-facts) and the MC_DUR beats; this pins both to their sources.
+  // motion.mdx renders `<MotionSize />` (data-driven from `size-snapshot.json`)
+  // and quotes the published MC_DUR beats; this pins both to their sources.
   it("motion.mdx quotes the measured engine size and the published MC_DUR beats", async () => {
     const src = bySrc("motion.mdx");
-    expect(src).toContain(`**${MOTION_ENGINE_KB} kB gzip**`);
+    expect(MOTION_ENGINE_KB).toBeGreaterThan(0);
+    expect(src).toContain("<MotionSize />");
     const { MC_DUR } = await import("@microcharts/react/motion");
     expect(src).toContain(`\`interact\` (${MC_DUR.interact} ms)`);
     expect(src).toContain(`\`update\` (${MC_DUR.update} ms)`);

@@ -7,7 +7,7 @@ export const SITE = {
   name: "microcharts",
   tagline: "Word-sized charts for React.",
   description:
-    "Word-sized React charts — tiny sparklines, micro charts & inline SVG trend lines. Zero runtime deps, ~2–7 kB interactive · ~1–4 kB static, accessible by default, RSC-safe. Sit in a sentence, table cell, KPI card, or AI reply.",
+    "Word-sized React charts and tiny SVG sparklines. 106 types, zero runtime dependencies, ~1–4 kB static, accessible by default, and RSC-safe.",
   pkg: "@microcharts/react",
   repo: "https://github.com/ganapativs/microcharts",
   npm: "https://www.npmjs.com/package/@microcharts/react",

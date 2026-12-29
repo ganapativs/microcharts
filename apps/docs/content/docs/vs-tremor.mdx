@@ -1,0 +1,51 @@
+---
+title: microcharts vs Tremor
+description: >-
+  Compare Tremor (@tremor/react and Tremor Raw spark charts) with microcharts on measured gzip size, Tailwind coupling,
+  Server Components, and chart range.
+---
+
+[Tremor](https://tremor.so) builds React dashboard components on top of Tailwind CSS and Recharts, including three
+compact spark components (`SparkAreaChart`, `SparkLineChart`, and `SparkBarChart`). Teams use it either through the npm
+package `@tremor/react` or through Tremor Raw, its copy-paste Tailwind component library.
+
+## The numbers
+
+<VsTremorTable />
+
+`@tremor/react` ships from a single barrel entry without `sideEffects: false`, so importing `SparkLineChart` pulls
+Recharts v2 along with sibling UI dependencies into the bundle (~243.9 kB gzip). Tremor Raw drops the barrel overhead by
+copying individual chart files into your repository, leaving the Recharts core (`AreaChart`, `Area`,
+`ResponsiveContainer`, ~110.0 kB gzip) plus Tailwind styling.
+
+## What differs
+
+**Bundle weight for small marks.** Paying 110 kB+ gzip makes sense when a route already renders full Tremor `AreaChart`
+and `BarChart` panels. When a page only needs sparklines in a table, KPI cards, or sidebar status strips, a subpath
+import from microcharts costs <ChartSize slug="sparkline" />.
+
+**Tailwind coupling.** Both `@tremor/react` and Tremor Raw expect Tailwind utility classes and specific color tokens.
+microcharts relies on standard CSS custom properties (`--mc-*`), works in any styling setup, and still respects your
+Tailwind theme tokens when you map `--mc-accent` or `--mc-stroke` to them.
+
+**Server Components.** Because Tremor's spark charts render through Recharts, they require `'use client'` and hydrate on
+the browser. microcharts' static default exports contain no hooks or listeners, so Next.js App Router renders them as
+pure SVG HTML on the server with zero client chart JavaScript.
+
+**Scope of word-sized charts.** Tremor ships three spark shapes (line, area, bar) alongside full dashboard cards.
+microcharts focuses strictly on word-sized marks and ships <CatalogTotal /> types, including bullets, dumbbells, heat
+strips, horizon charts, error budgets, quantile dots, and inline text marks like `Delta`.
+
+## When to pick which
+
+- **Use Tremor** when you want an opinionated Tailwind dashboard kit with matching KPI cards, tables, full-size charts,
+  and spark charts styled out of the box.
+- **Use microcharts** when you want lightweight inline SVG charts, zero runtime dependencies, React Server Component
+  rendering, generated accessible summaries, or specialized word-sized marks beyond basic line/bar/area sparklines.
+
+## Next
+
+- [microcharts vs shadcn/ui Charts](/docs/vs-shadcn-charts) for another Tailwind + Recharts stack
+- [microcharts vs Recharts](/docs/vs-recharts) for the Recharts runtime comparison
+- [React Server Component charts](/docs/rsc-charts) for zero-client-JS patterns
+- [All charts](/docs/charts) to browse all <CatalogTotal /> word-sized types

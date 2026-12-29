@@ -8,6 +8,8 @@ export const metadata: Metadata = docsMeta({
   description: chartsIndexDescription(),
   path: "/charts",
   markdown: "/charts.md",
+  image: "/og/charts/image.png",
+  imageAlt: "microcharts catalog — 106 word-sized React SVG charts across four collections",
   keywords: [
     "micro charts",
     "micro charts react",

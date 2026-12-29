@@ -68,10 +68,10 @@ function Badge({ children, tone = "muted" }: { children: React.ReactNode; tone?:
   return (
     <span
       className={cn(
-        "rounded border px-1 py-px font-mono text-[0.5rem] uppercase leading-[1.4] tracking-wide",
+        "rounded border px-1.5 py-px font-mono text-[0.52rem] uppercase leading-[1.4] tracking-wide",
         tone === "on"
-          ? "border-fd-primary/30 bg-fd-primary/10 text-fd-primary"
-          : "border-hairline text-fd-muted-foreground/70",
+          ? "border-fd-primary/50 text-fd-primary"
+          : "border-hairline text-fd-muted-foreground/75",
       )}
     >
       {children}

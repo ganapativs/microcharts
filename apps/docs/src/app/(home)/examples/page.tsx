@@ -8,7 +8,7 @@ import { ExamplesGallery } from "./examples-gallery";
 export const metadata: Metadata = docsMeta({
   title: "Examples — microcharts in real apps",
   description:
-    "Seven production-grade apps built with @microcharts/react from npm — a trading terminal, a print magazine, an eval console — exercising every chart type in the catalog.",
+    "Seven production-grade apps built with @microcharts/react from npm, from a trading terminal to an eval console, exercising all 106 chart types.",
   path: "/examples",
   markdown: "/examples.md",
   keywords: [
@@ -35,6 +35,8 @@ function itemListJsonLd() {
         "@type": "SoftwareApplication",
         name: `${app.name} — microcharts example`,
         applicationCategory: "DeveloperApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
         description: app.blurb,
         url: abs(`/examples/${app.slug}`),
         isBasedOn: SITE.pkg,

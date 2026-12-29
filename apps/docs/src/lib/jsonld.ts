@@ -1,23 +1,40 @@
+import rootPkg from "../../../../package.json";
 import { SITE, abs } from "./site";
 import { CATALOG } from "./docs-facts";
 
 type Breadcrumb = { name: string; url: string };
+
+const LIB_VERSION: string = rootPkg.version;
+
+export const IDS = {
+  org: `${SITE.url}/#org`,
+  website: `${SITE.url}/#website`,
+  author: `${SITE.url}/#author`,
+  software: `${SITE.url}/#software`,
+  source: `${SITE.url}/#source`,
+} as const;
 
 /** The author, as a reusable schema.org Person node. `sameAs` ties the identity
  *  to its other homes (X, GitHub) — the signal Google uses for author authority
  *  and knowledge-graph entity resolution. */
 const author = {
   "@type": "Person",
+  "@id": IDS.author,
   name: SITE.author,
   url: SITE.authorUrl,
   sameAs: [SITE.authorX, SITE.authorGithub],
 } as const;
 
 export function breadcrumbJsonLd(items: Breadcrumb[]) {
+  const homeUrl = abs("/");
+  const full =
+    items.length > 0 && items[0]?.url === homeUrl
+      ? items
+      : [{ name: "Home", url: homeUrl }, ...items];
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
+    itemListElement: full.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: { "@id": item.url, name: item.name },
@@ -43,15 +60,18 @@ export function techArticleJsonLd(input: {
     dateModified: input.dateModified,
     image: input.image,
     inLanguage: "en",
-    about: ["React", "SVG charts", "sparklines", "accessibility", "data visualization"],
+    dependencies: "React 18 or 19",
+    about: [
+      { "@id": IDS.software },
+      "React",
+      "SVG charts",
+      "sparklines",
+      "accessibility",
+      "data visualization",
+    ],
     proficiencyLevel: "Intermediate",
-    author,
-    publisher: {
-      "@type": "Organization",
-      name: SITE.name,
-      url: SITE.url,
-      logo: abs("/apple-icon"),
-    },
+    author: { "@id": IDS.author },
+    publisher: { "@id": IDS.org },
   };
 }
 
@@ -59,13 +79,14 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": IDS.website,
     name: SITE.name,
     alternateName: SITE.pkg,
     url: SITE.url,
     description: SITE.description,
     inLanguage: "en",
-    author,
-    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    author: { "@id": IDS.author },
+    publisher: { "@id": IDS.org },
     sameAs: [SITE.repo, SITE.npm, SITE.authorX],
   };
 }
@@ -74,6 +95,7 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": IDS.org,
     name: SITE.name,
     legalName: SITE.name,
     url: SITE.url,
@@ -104,18 +126,30 @@ export function organizationJsonLd() {
   };
 }
 
+/** Site-wide @graph emitted in root layout (Organization + WebSite + Person). */
+export function siteGraphJsonLd() {
+  const { "@context": _orgCtx, ...org } = organizationJsonLd();
+  const { "@context": _webCtx, ...web } = websiteJsonLd();
+  return {
+    "@context": "https://schema.org",
+    "@graph": [org, web],
+  };
+}
+
 export function softwareSourceCodeJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
+    "@id": IDS.source,
     name: SITE.pkg,
+    version: LIB_VERSION,
     description: SITE.description,
     programmingLanguage: "TypeScript",
     runtimePlatform: "React",
     license: "https://opensource.org/licenses/MIT",
     codeRepository: SITE.repo,
     url: SITE.url,
-    author,
+    author: { "@id": IDS.author },
   };
 }
 
@@ -126,8 +160,10 @@ export function softwareApplicationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": IDS.software,
     name: SITE.pkg,
     alternateName: SITE.name,
+    softwareVersion: LIB_VERSION,
     description: SITE.description,
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "Data visualization",
@@ -142,9 +178,10 @@ export function softwareApplicationJsonLd() {
       "Zero runtime dependencies",
       "Accessible by default (role=img + generated summary)",
       "React Server Component safe static entries",
-      "Interactive /animate client entries",
+      "Opt-in /interactive client entries and @microcharts/react/motion",
     ],
-    author,
+    author: { "@id": IDS.author },
+    publisher: { "@id": IDS.org },
     offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
     sameAs: [SITE.repo, SITE.npm],
   };
@@ -205,7 +242,7 @@ export const DOCS_INTRO_FAQS = [
   },
   {
     q: "How is microcharts different from Recharts or Chart.js?",
-    a: "Those are full chart libraries for surfaces that are mostly chart. microcharts sits inside an interface — word-sized SVG marks where a full chart library would be too heavy and too loud. One chart per subpath, ~2–7 kB interactive · ~1–4 kB static gzip, no axes or legends, static RSC entries with zero client JavaScript. Not a replacement. See /docs/when-to-use and /docs/full-chart-libraries, or the measured per-library pages: /docs/vs-recharts, /docs/vs-chartjs, /docs/vs-react-sparklines, /docs/vs-mui-x-sparkline, /docs/vs-visx, and /docs/vs-tanstack-charts.",
+    a: "Those are full chart libraries for surfaces that are mostly chart. microcharts sits inside an interface: word-sized SVG marks where a full chart library would be too heavy. One chart per subpath, ~2–7 kB interactive · ~1–4 kB static gzip, no axes or legends, static RSC entries with zero client JavaScript. See /docs/when-to-use, /docs/rsc-charts, and /docs/full-chart-libraries, or the measured per-library pages: /docs/vs-recharts, /docs/vs-shadcn-charts, /docs/vs-tremor, /docs/vs-chartjs, /docs/vs-react-sparklines, /docs/vs-mui-x-sparkline, /docs/vs-visx, and /docs/vs-tanstack-charts.",
   },
   {
     q: "Are microcharts accessible?",

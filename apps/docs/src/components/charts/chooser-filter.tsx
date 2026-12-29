@@ -1,6 +1,5 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
 
 /** Client island for the chart chooser: the decision-question chips and which
  *  server-rendered sections are shown. The section bodies (with their per-chart
@@ -18,7 +17,7 @@ export function ChooserFilter({ sections }: { sections: ChooserSection[] }) {
 
   return (
     <div className="not-prose my-8">
-      <div className="mb-8 flex flex-wrap gap-2">
+      <div className="mb-8 flex flex-wrap gap-1.5">
         <Chip label="All charts" activeState={active === null} onClick={() => setActive(null)} />
         {sections.map((s) => (
           <Chip
@@ -52,13 +51,9 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={activeState}
       data-active={activeState}
-      className={cn(
-        "rounded-full border px-3 py-1.5 text-sm transition-colors",
-        activeState
-          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
-          : "border-hairline text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
-      )}
+      className="docs-tab text-sm"
     >
       {label}
     </button>

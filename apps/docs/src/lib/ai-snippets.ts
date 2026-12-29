@@ -186,12 +186,19 @@ const svg = renderToStaticMarkup(<Sparkline data={data} title="Revenue" />);
 
   mcpAiSdk: {
     lang: "ts",
-    code: `import { microchartsTools } from "@microcharts/mcp/ai-sdk";
+    code: `import { createMicrochartsTools, microchartsTools } from "@microcharts/mcp/ai-sdk";
 import { streamText } from "ai";
+
+// Default tools, or bind shared render defaults once for your app:
+const tools = createMicrochartsTools({
+  format: "bare",
+  preset: "editorial",
+  accent: "#2f52d4",
+});
 
 const result = streamText({
   model,
-  tools: microchartsTools, // find_microchart · get_microchart · render_microchart
+  tools: tools ?? microchartsTools, // find_microchart · get_microchart · render_microchart
   prompt: "Summarise this quarter and show the revenue trend as a chart.",
 });`,
   },

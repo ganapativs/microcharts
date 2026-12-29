@@ -1,8 +1,8 @@
 ---
 title: Quickstart
 description:
-  Install @microcharts/react — the React sparkline and microchart library. Import styles once, render an accessible SVG
-  chart in a Server Component or add /interactive for hover and keyboard.
+  Install @microcharts/react, import the stylesheet once, and render an accessible SVG chart in a Server Component or
+  add /interactive for hover and keys.
 ---
 
 ## Set up
@@ -90,8 +90,8 @@ the page rendering the test chart.
 
 </div>
 
-The prompt fetches small, targeted files — the [`/llms.txt`](/llms.txt) index first, then one chart's `.md` page at a
-time — so it stays inside the context window of smaller models and reads today's real API. The rules are inlined too, so
+The prompt fetches small, targeted files (the [`/llms.txt`](/llms.txt) index first, then one chart's `.md` page at a
+time), so it stays inside the context window of smaller models and reads today's real API. The rules are inlined too, so
 it still works when the agent can't reach the network.
 
 <Callout type="info">
@@ -135,8 +135,8 @@ import "@microcharts/react/styles.css";
 
 <Callout type="warn">
   Charts **inherit your page's font**. If the surrounding page never sets a `font-family` (some
-  minimal starters and sandboxes don't), SVG text falls back to a serif and labels look wrong —
-  give your page a font, or set one just for charts:
+  minimal starters and sandboxes don't), SVG text falls back to a serif and labels look wrong.
+  Give your page a font, or set one just for charts:
 
 ```css
 :root {
@@ -144,7 +144,7 @@ import "@microcharts/react/styles.css";
 }
 ```
 
-Full detail — why it inherits, and per-scope fonting — in [Theming](/docs/theming#the-font).
+Full detail on why it inherits and per-scope fonting lives in [Theming](/docs/theming#the-font).
 
 </Callout>
 
@@ -173,15 +173,15 @@ return <Sparkline data={[3, 5, 4, 8, 6, 9]} title="Weekly revenue" />;
 
 ### Try it live
 
-No install needed. Open a full Vite + React app with the package installed in StackBlitz — static and interactive
-charts, inline and block, four themes, running in your browser.
+No install needed. Open a full Vite + React app with the package installed in StackBlitz: static and interactive charts,
+inline and block, four themes, running in your browser.
 
 <StackBlitzSandbox />
 
 ## The shared grammar
 
 One idea runs through the whole catalog: **the same prop name means the same thing on every chart.** Learn these once
-and they transfer everywhere — a new chart type is a new data shape, never a new vocabulary. The data prop alone always
+and they transfer everywhere. A new chart type is a new data shape, never a new vocabulary. The data prop alone always
 renders something correct; everything else is opt-in.
 
 | Prop       | Type                                        | What it does                                                                                                                                                              |
@@ -205,9 +205,9 @@ Alongside the grammar sit the layout props: `className` and `style` on every cha
 charts whose geometry is sized that way (the fixed-glyph ones size from `style` or their own `size` / `cell` knob) and
 `id`, which opts into `<title>`/`<desc>` + `aria-labelledby` naming; see [Sizing](/docs/sizing). The i18n props are
 `locale` (BCP-47, for number and date formatting) and `strings` (the summary/label templates), plus `seriesStrings` on
-the multi-series charts — see [Accessibility](/docs/accessibility#internationalization-and-rtl). Everything else is
-specific to a chart's own shape and listed in the prop table on its page. To place charts in real UI — or render several
-on one shared scale with `SparkGroup` — see [Composition](/docs/composition). Annotations are children:
+the multi-series charts; see [Accessibility](/docs/accessibility#internationalization-and-rtl). Everything else is
+specific to a chart's own shape and listed in the prop table on its page. To place charts in real UI, or render several
+on one shared scale with `SparkGroup`, see [Composition](/docs/composition). Annotations are children:
 [`Threshold`, `TargetZone`, `Marker`, `Callout`](/docs/annotations).
 
 ## Add interactivity
@@ -231,7 +231,7 @@ import { Sparkline } from "@microcharts/react/sparkline/interactive";
 Every interactive chart behaves the same way, so you learn it once. Hover or arrow keys make a unit **active**; a click,
 tap, **Enter**, or **Space** **selects** it and pins the readout so it survives blur. **Home**/**End** jump to the ends,
 and arrows rove in both axes (←/↑ previous, →/↓ next). On touch, a tap pins and a drag scrubs. What a "unit" is depends
-on the chart — a point, a bar, a day cell, a segment — and each chart's page names its own.
+on the chart (a point, a bar, a day cell, a segment), and each chart's page names its own.
 
 A pin comes off three ways: select the same unit again, press **Escape** (from the chart or from anywhere on the page),
 or press anywhere outside the chart. Each of them fires `onSelect(null)`.
@@ -252,22 +252,23 @@ for rendering. For a plain chart that's just the value (`"$0.53"`); for a two-pa
 one exists (`"Berlin"`, `"Checkout"`). Same shape on every chart and both callbacks.
 
 Pair the two to lift the value out of the chart. Set `readout={false}` to keep the hover crosshair but suppress the
-in-chart chip, and read `datum.formatted` in `onActive` to render that value wherever you like — a KPI number, a
-sentence, a table cell — without re-deriving `format`/`locale` yourself:
+in-chart chip, and read `datum.formatted` in `onActive` to render that value wherever you like (a KPI number, a
+sentence, a table cell) without re-deriving `format`/`locale` yourself:
 
 ```tsx
 const [spend, setSpend] = useState("$0.53");
 <Sparkline data={cost} format="$,.2f" readout={false} onActive={(d) => d && setSpend(d.formatted!)} />;
 ```
 
-Scalar charts with a single unit — Delta, Progress, StatusDot, Bullet and the rest — take `onActive` and `onSelect` too:
+Scalar charts with a single unit (Delta, Progress, StatusDot, Bullet, and the rest) take `onActive` and `onSelect` too:
 the one unit is still hovered, focused and activated, so the `readout={false}` pattern above works there as well. What
-they don't take is `selectedIndex`/`defaultSelectedIndex` — there's no cursor to move and no index to point it at.
-Fifteen of them also take `live` (default `true`): as the value updates, the new reading is announced through a polite
-live region, throttled so a streaming number never spams a screen reader. Not all of them do (Bullet's only interaction
-prop is `onSelect`), so check the chart's own page. Two charts opt out of the picker on purpose: `MinimapStrip` is a
-range slider with its own `onWindowChange([lo, hi])`, and `TokenConfidence` moves real focus through inline text spans.
-Full detail, including the live-region behavior, is on [Accessibility](/docs/accessibility#one-interaction-contract).
+they don't take is `selectedIndex`/`defaultSelectedIndex`, because there's no cursor to move and no index to point it
+at. Fifteen of them also take `live` (default `true`): as the value updates, the new reading is announced through a
+polite live region, throttled so a streaming number never spams a screen reader. Not all of them do (Bullet's only
+interaction prop is `onSelect`), so check the chart's own page. Two charts opt out of the picker on purpose:
+`MinimapStrip` is a range slider with its own `onWindowChange([lo, hi])`, and `TokenConfidence` moves real focus through
+inline text spans. Full detail, including the live-region behavior, is on
+[Accessibility](/docs/accessibility#one-interaction-contract).
 
 ## Animate on mount (optional)
 
@@ -289,7 +290,7 @@ entrance animation.
 
 ## Import paths
 
-Import each chart from its own subpath so you only ship what you use. Every chart follows the same two-entry pattern — a
+Import each chart from its own subpath so you only ship what you use. Every chart follows the same two-entry pattern: a
 static default and an `/interactive` twin:
 
 | Chart        | Static                             | Interactive                                    |
@@ -300,14 +301,14 @@ static default and an `/interactive` twin:
 | Bullet       | `@microcharts/react/bullet`        | `@microcharts/react/bullet/interactive`        |
 | ActivityGrid | `@microcharts/react/activity-grid` | `@microcharts/react/activity-grid/interactive` |
 
-Every other chart uses the same shape — see [All charts](/docs/charts) for the full catalog, each page listing its own
+Every other chart uses the same shape. See [All charts](/docs/charts) for the full catalog, each page listing its own
 import path and props.
 
 ## Compatibility
 
-- **React 18 or 19** as a peer dependency — no other runtime dependencies, ever (`dependencies: {}`, CI-enforced).
+- **React 18 or 19** as a peer dependency, with no other runtime dependencies ever (`dependencies: {}`, CI-enforced).
 - **ESM-only.** The package ships `"type": "module"`; there's no CommonJS build.
 - **Server-component and SSR-safe.** Static entries are hook-free and listener-free, so they render to plain SVG on the
-  server with zero client JavaScript — no `"use client"` needed unless you import from `/interactive`.
-- **Browser floor: evergreen, ES2022.** That includes Safari from version 16.4 — a couple of ES2022 array methods used
+  server with zero client JavaScript. No `"use client"` is needed unless you import from `/interactive`.
+- **Browser floor: evergreen, ES2022.** That includes Safari from version 16.4; a couple of ES2022 array methods used
   internally crash on older Safari, so 16.4 is the practical minimum regardless of your `tsconfig`.

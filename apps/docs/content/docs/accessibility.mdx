@@ -1,8 +1,8 @@
 ---
 title: Accessibility
 description: >-
-  How microcharts names, announces, and navigates a chart: generated summaries, the decorative opt-out, the keyboard and
-  live-region contract, color and locale, and system preferences.
+  How microcharts names, announces, and navigates charts: generated summaries, decorative opt-out, keyboard and
+  live-region contract, and color preferences.
 ---
 
 Every chart carries its accessibility with it. The accessible name is generated from your data, so there is no `alt`
@@ -25,6 +25,13 @@ sentence, a crawler indexes it, and a model can quote it.
 The name is `title` plus the generated summary, joined into one sentence. The summary is deterministic: the same data
 always produces the same words, so you can assert on it in a test. Every summary string in these docs is real generator
 output.
+
+### Inspect it live
+
+Hover or focus the Sparkline below, rove with the arrow keys, and switch `summary` modes to watch the accessible name,
+ARIA wiring, and polite live-region announcements update in real time:
+
+<A11yInspector />
 
 ### Empty, single, and flat data
 

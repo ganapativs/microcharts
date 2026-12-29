@@ -1,7 +1,7 @@
 "use client";
 import { Component, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown, Play, RotateCw } from "lucide-react";
+import { Check, ChevronDown, Code2, Link2, Play, RotateCw } from "lucide-react";
 import "@microcharts/react/motion"; // enables `animate` (same import consumers use)
 import { cn } from "@/lib/cn";
 import { A11yPane } from "./a11y-pane";
@@ -29,6 +29,7 @@ import {
   wrapTheme,
   type Theme,
 } from "./playground-options";
+import { decodePlaygroundSearch, encodePlaygroundSearch } from "./playground-url";
 // Lazy, one chunk per chart — a static `registry` import here would put all 106
 // chart modules (each with its interactive twin) in this route's client bundle.
 import { useChartModule } from "@/lib/charts/use-chart-module";
@@ -104,8 +105,8 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!value)}
         className={cn(
-          "relative h-6 w-10 shrink-0 rounded-full border transition-colors",
-          value ? "border-fd-primary bg-fd-primary/25" : "border-fd-border bg-fd-muted",
+          "relative h-6 w-10 shrink-0 rounded-full border transition-colors active:scale-95",
+          value ? "border-fd-primary bg-fd-muted" : "border-fd-border bg-fd-muted",
         )}
       >
         <span
@@ -185,7 +186,7 @@ function ReadoutTile({
     k === "window" ? "win" : k === "select" ? "sel" : "act";
 
   return (
-    <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex w-[11.5rem] flex-col overflow-hidden rounded-lg border border-hairline bg-fd-card/85 text-left shadow-lg backdrop-blur-md sm:w-[13rem]">
+    <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex w-[11.5rem] flex-col overflow-hidden rounded-lg border border-hairline bg-fd-card/88 text-left backdrop-blur-md sm:w-[13rem]">
       <div className="flex h-7 shrink-0 items-center justify-between gap-1.5 pl-2.5 pr-1.5">
         <span className="mono-label min-w-0 flex-1 truncate leading-none text-[0.5rem]">
           {label}
@@ -203,7 +204,7 @@ function ReadoutTile({
               )}
             >
               {state === "live" && (
-                <span className="size-1 shrink-0 animate-pulse rounded-full bg-fd-primary" />
+                <span className="size-1.5 shrink-0 rounded-full bg-fd-primary" />
               )}
               {open
                 ? state === "empty"
@@ -249,8 +250,8 @@ function ReadoutTile({
             <div className="flex flex-col gap-0.5 px-2.5 pb-1.5 pt-0.5">
               <span
                 className={cn(
-                  "font-display font-medium leading-tight tracking-tight tabular-nums break-all",
-                  value && value.length > 12 ? "text-[0.85rem]" : "text-lg leading-none",
+                  "font-mono font-medium leading-tight tracking-[-0.04em] tabular-nums break-all",
+                  value && value.length > 12 ? "text-[0.82rem]" : "text-lg leading-none",
                   value === null
                     ? "text-fd-muted-foreground/40"
                     : state === "idle"
@@ -382,7 +383,7 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
   const shown = drawers.find((d) => d.key === open);
   const dirty = drawers.some((d) => d.badge);
   return (
-    <div className="border-t border-hairline">
+    <div data-print-hide className="border-t border-hairline">
       <div className="flex flex-wrap items-center gap-1.5 px-4 py-2">
         {drawers.map((d) => (
           <button
@@ -392,11 +393,11 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
             aria-controls={open === d.key ? paneId : undefined}
             data-active={open === d.key}
             onClick={() => setOpen((o) => (o === d.key ? null : d.key))}
-            className="group flex items-center gap-1.5 rounded-md border border-hairline px-2 py-1 text-[0.7rem] text-fd-muted-foreground transition-colors hover:bg-fd-muted/60 hover:text-fd-foreground data-[active=true]:border-fd-primary/30 data-[active=true]:bg-fd-primary/[0.06] data-[active=true]:text-fd-foreground"
+            className="docs-tab group text-[0.72rem]"
           >
             {d.label}
             {d.badge && (
-              <span className="rounded bg-fd-primary/10 px-1 font-mono text-[0.55rem] leading-[1.5] text-fd-primary">
+              <span className="rounded border border-hairline px-1 font-mono text-[0.55rem] leading-[1.5] text-fd-primary">
                 {d.badge}
               </span>
             )}
@@ -412,11 +413,7 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
         {/* One way back to the chart as documented — otherwise a reader who has
             wandered through four axes has to remember each default. */}
         {dirty && onReset && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="ml-auto rounded-md px-2 py-1 text-[0.68rem] text-fd-muted-foreground transition-colors hover:bg-fd-muted/60 hover:text-fd-foreground"
-          >
+          <button type="button" onClick={onReset} className="docs-tab ml-auto text-[0.68rem]">
             Reset
           </button>
         )}
@@ -433,6 +430,10 @@ function Drawers({ drawers, onReset }: { drawers: Drawer[]; onReset?: () => void
 function Shell({
   onShuffle,
   onReplay,
+  onCopyLink,
+  copiedLink,
+  onCopySvg,
+  copiedSvg,
   mode,
   onMode,
   preview,
@@ -451,6 +452,10 @@ function Shell({
 }: {
   onShuffle?: () => void;
   onReplay?: () => void;
+  onCopyLink?: () => void;
+  copiedLink?: boolean;
+  onCopySvg?: () => void;
+  copiedSvg?: boolean;
   mode?: "static" | "interactive";
   onMode?: (m: "static" | "interactive") => void;
   preview: ReactNode;
@@ -473,11 +478,44 @@ function Shell({
   themeScope?: string | undefined;
   onReset?: () => void;
 }) {
+  const paperStock = themeScope === "print" || themeScope === "eink";
   return (
     <div className="panel not-prose my-6 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
         <span className="mono-label">Live playground</span>
-        <div className="flex items-center gap-2">
+        <div data-print-hide className="flex items-center gap-1.5">
+          {onCopySvg && (
+            <button
+              type="button"
+              onClick={onCopySvg}
+              aria-label={copiedSvg ? "SVG copied" : "Copy rendered SVG"}
+              title={copiedSvg ? "SVG copied" : "Copy rendered SVG"}
+              className="ghost-ctrl h-8 gap-1.5 px-2 font-mono text-[0.65rem]"
+            >
+              {copiedSvg ? (
+                <Check className="size-3.5 text-fd-primary" />
+              ) : (
+                <Code2 className="size-3.5" />
+              )}
+              <span className="hidden sm:inline">{copiedSvg ? "Copied" : "SVG"}</span>
+            </button>
+          )}
+          {onCopyLink && (
+            <button
+              type="button"
+              onClick={onCopyLink}
+              aria-label={copiedLink ? "Share link copied" : "Copy shareable link"}
+              title={copiedLink ? "Share link copied" : "Copy shareable link"}
+              className="ghost-ctrl h-8 gap-1.5 px-2 font-mono text-[0.65rem]"
+            >
+              {copiedLink ? (
+                <Check className="size-3.5 text-fd-primary" />
+              ) : (
+                <Link2 className="size-3.5" />
+              )}
+              <span className="hidden sm:inline">{copiedLink ? "Copied" : "Link"}</span>
+            </button>
+          )}
           {onReplay && (
             <button
               type="button"
@@ -510,7 +548,17 @@ function Shell({
           content-driven height would jump on the mode switch. A fixed frame with
           the chart centered keeps the container identical across static ↔
           interactive AND while the overlay's log fills. */}
-      <div className="grid-paper relative flex h-52 items-center justify-center px-6 py-8">
+      <div
+        className={cn(
+          "relative flex h-52 items-center justify-center px-6 py-8",
+          paperStock ? "preset-paper text-[#1a1a1a]" : "grid-paper",
+        )}
+      >
+        {paperStock && (
+          <span className="mono-label pointer-events-none absolute left-3 top-2.5 text-[0.52rem] !text-black/55">
+            paper stock
+          </span>
+        )}
         {/* `data-mc-theme` scopes a preset to this chart only — the same
             attribute `MicroProvider` sets, so nothing docs-only is in play. */}
         <div
@@ -525,6 +573,7 @@ function Shell({
       </div>
       {mode && onMode && (
         <p
+          data-print-hide
           title={mode === "interactive" ? hint : undefined}
           className="truncate border-t border-hairline px-4 py-2 text-center text-[0.72rem] leading-snug text-fd-muted-foreground"
         >
@@ -535,6 +584,7 @@ function Shell({
       )}
       {mode && onMode && (
         <div
+          data-print-hide
           role="radiogroup"
           aria-label="Chart entry"
           className="grid grid-cols-2 border-t border-hairline"
@@ -552,7 +602,7 @@ function Shell({
               aria-checked={mode === m}
               data-active={mode === m}
               onClick={() => onMode(m)}
-              className="group flex flex-col items-start gap-0.5 px-4 py-2.5 text-left transition-colors first:border-r first:border-hairline hover:bg-fd-muted/60 data-[active=true]:bg-fd-primary/[0.05] data-[active=true]:shadow-[inset_0_2px_0_var(--accent)]"
+              className="group flex flex-col items-start gap-0.5 px-4 py-2.5 text-left transition-colors first:border-r first:border-hairline hover:bg-fd-muted/60 active:scale-[0.99] data-[active=true]:shadow-[inset_0_2px_0_var(--accent)]"
             >
               <span className="text-[0.82rem] font-medium text-fd-muted-foreground transition-colors group-hover:text-fd-foreground group-data-[active=true]:text-fd-foreground">
                 {label}
@@ -562,7 +612,10 @@ function Shell({
           ))}
         </div>
       )}
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-4 border-t border-hairline px-4 py-4">
+      <div
+        data-print-hide
+        className="flex flex-wrap items-start gap-x-6 gap-y-4 border-t border-hairline px-4 py-4"
+      >
         {controls}
       </div>
       {drawers?.length ? <Drawers drawers={drawers} onReset={onReset} /> : null}
@@ -680,14 +733,97 @@ function PlaygroundView({
   const [formatKey, setFormatKey] = useState(FORMATS[0]!.key);
   const [locale, setLocale] = useState<string>(DEFAULT_LOCALE);
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedSvg, setCopiedSvg] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
+  const urlReady = useRef(false);
   // Latched after the first commit: the morph fade belongs to a knob CHANGE, not
   // to the arrival of the chart itself (that read as a flicker on load).
   const painted = useRef(false);
+  const defaultMode: "static" | "interactive" = skeleton.hasInteractive ? "interactive" : "static";
+
+  // Hydrate shareable playground overrides from location.search after mount so
+  // static HTML always matches the server render on first paint.
   useEffect(() => {
     painted.current = true;
-  }, []);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const decoded = decodePlaygroundSearch(window.location.search, skeleton.knobs);
+      if (decoded.mode && (decoded.mode === "static" || skeleton.hasInteractive)) {
+        setMode(decoded.mode);
+      }
+      if (decoded.theme) setTheme(decoded.theme);
+      if (decoded.format) setFormatKey(decoded.format);
+      if (decoded.locale) setLocale(decoded.locale);
+      if (decoded.fixture) setFixture(decoded.fixture);
+      if (decoded.animate !== undefined && skeleton.animates !== false) setAnimate(decoded.animate);
+      if (Object.keys(decoded.knobs).length > 0) {
+        setState((prev) => ({ ...prev, ...decoded.knobs }));
+      }
+      urlReady.current = true;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [skeleton.animates, skeleton.hasInteractive, skeleton.knobs]);
+
+  // Keep the address bar synchronized with non-default playground state without
+  // pushing history entries, so copying the URL always shares the exact view.
+  useEffect(() => {
+    if (!urlReady.current) return;
+    const nextSearch = encodePlaygroundSearch(
+      {
+        mode,
+        theme,
+        format: formatKey,
+        locale,
+        fixture,
+        animate,
+        knobs: state,
+      },
+      { mode: defaultMode },
+      skeleton.knobs,
+    );
+    if (window.location.search !== nextSearch) {
+      const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [animate, defaultMode, fixture, formatKey, locale, mode, skeleton.knobs, state, theme]);
+
   if (!spec || !entry) return null;
+
+  const onCopyLink = (): void => {
+    const search = encodePlaygroundSearch(
+      {
+        mode,
+        theme,
+        format: formatKey,
+        locale,
+        fixture,
+        animate,
+        knobs: state,
+      },
+      { mode: defaultMode },
+      skeleton.knobs,
+    );
+    const shareUrl = `${window.location.origin}${window.location.pathname}${search}${window.location.hash}`;
+    void navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    });
+  };
+
+  const onCopySvg = (): void => {
+    const svg = previewRef.current?.querySelector("svg");
+    if (!svg) return;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    if (!clone.getAttribute("xmlns")) clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    void navigator.clipboard?.writeText(clone.outerHTML).then(() => {
+      setCopiedSvg(true);
+      window.setTimeout(() => setCopiedSvg(false), 1800);
+    });
+  };
 
   const logEvent = (kind: Ev["kind"], d: Datum | null): void =>
     setEvents((es) => [{ id: evId.current++, kind, d }, ...es].slice(0, 6));
@@ -919,6 +1055,12 @@ function PlaygroundView({
       }
       onReplay={ui.animate ? () => setTake((t) => t + 1) : undefined}
       onShuffle={onShuffle}
+      onCopyLink={onCopyLink}
+      copiedLink={copiedLink}
+      onCopySvg={
+        entry.slug !== "delta" && entry.slug !== "token-confidence" ? onCopySvg : undefined
+      }
+      copiedSvg={copiedSvg}
       sampleData={entry.sampleData}
       preview={preview}
       aside={

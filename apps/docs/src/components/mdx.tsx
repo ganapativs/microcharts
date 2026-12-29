@@ -117,57 +117,12 @@ import { BiasStrip } from "@microcharts/react/bias-strip";
 import { PercentileTrace } from "@microcharts/react/percentile-trace";
 import { SparkGroup } from "@microcharts/react";
 import { LiveDemo } from "@/components/ui/live-demo";
-import { AnnotationHostShowcase } from "@/components/annotation-hosts";
 import { PackageTabs } from "@/components/ui/package-tabs";
-import { GrammarExplorer, AgentCheatSheet } from "@/components/charts/ai-guide";
-import { ProviderWall, SurfaceCards } from "@/components/charts/ai-static";
-import { McpClients } from "@/components/ui/mcp-clients";
 import { CatalogStrip } from "@/components/charts/catalog-strip";
-import { TokenSwatches, PresetDeltas } from "@/components/charts/token-swatches";
-import { TokenStudio } from "@/components/charts/token-studio";
-import { Snippet } from "@/components/ui/snippet";
-import { AgentPromptCopy } from "@/components/ui/agent-prompt-copy";
-import { CopyAgentSetup } from "@/components/ui/copy-agent-setup";
-import { StackBlitzSandbox } from "@/components/ui/stackblitz-sandbox";
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { LeanCodeBlock as DynamicCodeBlock } from "@/components/ui/lean-code-block";
 import { Accordions, Accordion } from "fumadocs-ui/components/accordion";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { Step, Steps } from "fumadocs-ui/components/steps";
-import {
-  SizeDistribution,
-  SizeTable,
-  ScalingTable,
-  ThroughputSummary,
-  CatalogFacts,
-} from "@/components/ui/perf";
-import {
-  CatalogTotal,
-  ChartSize,
-  SizeMarketing,
-  TanstackChartGzip,
-  TanstackSvgNodes,
-  TanstackVendorGzip,
-  VsChartJsTable,
-  VsMuiXTable,
-  VsReactSparklinesTable,
-  VsRechartsTable,
-  VsTanstackChartsTable,
-  VsVisxTable,
-} from "@/components/ui/choose-facts";
-import dynamic from "next/dynamic";
-import type { FC } from "react";
-
-// The stream demo is chart-heavy but registry-free (it imports a fixed handful
-// of static charts directly), so it stays in the shared base for ai.mdx.
-// `Playground` and `FourContexts` pull the full chart registry via `getModule`,
-// so they live ONLY in the route-specific maps: `mdx-charts.tsx` gets the full
-// versions; the guide map (`mdx-guide.tsx`) gets a narrow, registry-free
-// `FourContexts`. Turbopack eager-bundles even `next/dynamic` targets referenced
-// by the map, so a registry-dragging entry here would ship the 106-chart graph
-// to every text guide — keep them out.
-const StreamDemo = dynamic(() =>
-  import("@/components/charts/stream-demo").then((m) => m.StreamDemo),
-) as FC;
 
 // `<Callout>` is overloaded: the microcharts chart annotation (`x`/`y`/`label`,
 // nested inside a chart) and the Fumadocs doc callout (`type` + text). Dispatch
@@ -342,24 +297,10 @@ export function getMDXComponents(components?: MDXComponents) {
     CometTrail,
     OrbitStatus,
     SparkGroup,
-    // docs building blocks
+    // docs building blocks shared by both chart and guide routes
     LiveDemo,
-    AnnotationHostShowcase,
     PackageTabs,
-    StreamDemo,
-    GrammarExplorer,
-    AgentCheatSheet,
     CatalogStrip,
-    TokenSwatches,
-    PresetDeltas,
-    TokenStudio,
-    ProviderWall,
-    SurfaceCards,
-    McpClients,
-    Snippet,
-    AgentPromptCopy,
-    CopyAgentSetup,
-    StackBlitzSandbox,
     DynamicCodeBlock,
     Accordions,
     Accordion,
@@ -367,23 +308,6 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     Step,
     Steps,
-    SizeDistribution,
-    SizeTable,
-    ScalingTable,
-    ThroughputSummary,
-    CatalogFacts,
-    CatalogTotal,
-    ChartSize,
-    SizeMarketing,
-    VsRechartsTable,
-    VsChartJsTable,
-    VsReactSparklinesTable,
-    VsMuiXTable,
-    VsVisxTable,
-    VsTanstackChartsTable,
-    TanstackChartGzip,
-    TanstackVendorGzip,
-    TanstackSvgNodes,
     ...components,
   } satisfies MDXComponents;
 }

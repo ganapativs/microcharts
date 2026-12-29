@@ -21,7 +21,7 @@ import {
   jsonLdScript,
   techArticleJsonLd,
 } from "@/lib/jsonld";
-import { docLastModified } from "@/lib/doc-dates";
+import { docFirstPublished, docLastModified } from "@/lib/doc-dates";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
@@ -59,6 +59,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             url,
             headline: page.data.title,
             description: page.data.description ?? "",
+            datePublished: docFirstPublished(page.path),
             dateModified: docLastModified(page.path),
             image: abs(getPageImage(page).url),
           }),
@@ -68,18 +69,16 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         <script type="application/ld+json">{jsonLdScript(faqJsonLd(DOCS_INTRO_FAQS))}</script>
       ) : null}
       <div className="flex flex-1 flex-col gap-4">
-        <DocsTitle className="font-display text-[2.15em] font-medium tracking-[-0.025em]">
-          {page.data.title}
-        </DocsTitle>
+        <DocsTitle className="docs-h1">{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0 text-base">{page.data.description}</DocsDescription>
         <div className="flex flex-row items-center gap-1.5 border-b border-hairline pb-6">
-          {/* Route the Fumadocs built-ins through the canon secondary button so the
-              title row matches every other text action on the site. */}
-          <MarkdownCopyButton markdownUrl={markdownUrl} className="cta-ghost" />
+          {/* Route the Fumadocs built-ins through the flat docs action so the
+              title row matches every other secondary control on the site. */}
+          <MarkdownCopyButton markdownUrl={markdownUrl} className="docs-action" />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
             githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/apps/docs/content/docs/${page.path}`}
-            className="cta-ghost"
+            className="docs-action"
           />
         </div>
         <DocsBody>

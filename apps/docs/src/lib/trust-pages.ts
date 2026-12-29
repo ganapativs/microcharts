@@ -58,7 +58,7 @@ export const STORAGE_KEYS = ["mc-accent", "mc-preset", "mc-gh-stars", "theme"] a
 export const CONTACT_PAGE: TrustPage = {
   title: "Contact",
   description:
-    "How to report a bug, propose a chart type, or report a security issue in microcharts.",
+    "How to report a bug, propose a new chart type or prop, follow releases, or privately disclose a security issue in microcharts.",
   intro:
     "microcharts is an open-source project maintained in the open. Everything below reaches the maintainer; the issue tracker reaches them fastest.",
   sections: [
@@ -135,7 +135,7 @@ export const CONTACT_PAGE: TrustPage = {
 export const PRIVACY_PAGE: TrustPage = {
   title: "Privacy",
   description:
-    "What microcharts.dev collects, what it stores in your browser, and who else sees a request.",
+    "What microcharts.dev collects with Google Analytics, what four preferences it stores in your browser, and which third parties see requests.",
   intro:
     "microcharts.dev is a static documentation site. It has no accounts, no sign-in, no forms, and no payments, so there is nothing here to hand over. What follows is everything the site does that touches you.",
   sections: [

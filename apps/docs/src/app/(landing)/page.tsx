@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATALOG } from "@/lib/docs-facts";
+import { jsonLdScript, softwareApplicationJsonLd, softwareSourceCodeJsonLd } from "@/lib/jsonld";
 import { SITE } from "@/lib/site";
 import { ActOne } from "@/components/home/act-one";
 import { FourPlaces } from "@/components/home/four-places";
@@ -43,6 +44,8 @@ export default function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json">{jsonLdScript(softwareApplicationJsonLd())}</script>
+      <script type="application/ld+json">{jsonLdScript(softwareSourceCodeJsonLd())}</script>
       {/* Element-scoped presets (Act IV's wall) and the inverted sheet's ink, both
           generated from the library's token maps. First in the body so Act I's
           inverted frame is themed on its first paint. */}

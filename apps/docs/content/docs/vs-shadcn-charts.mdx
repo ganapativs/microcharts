@@ -1,0 +1,77 @@
+---
+title: microcharts vs shadcn/ui Charts
+description: >-
+  Compare shadcn/ui Charts (Recharts + Tailwind copy-paste wrapper) with microcharts on gzip size, Server Components,
+  accessibility, and word-sized marks.
+---
+
+[shadcn/ui Charts](https://ui.shadcn.com/docs/components/chart) wraps [Recharts](https://recharts.org) in a copy-paste
+`components/ui/chart.tsx` file styled with Tailwind and CSS variables. It works well for full dashboard cards that need
+axes, legends, and rich hover tooltips. microcharts solves a different problem: word-sized SVG marks that sit inside a
+table cell, KPI header, sentence, or streamed AI reply without pulling in a full chart runtime.
+
+## The numbers
+
+<VsShadcnChartsTable />
+
+Because shadcn/ui Charts delegates rendering to Recharts, every chart pays Recharts' shared bundle floor. Your
+`chart.tsx` wrapper adds a few kilobytes of config context and tooltip markup on top. microcharts imports one chart per
+subpath, so a table that only renders `Sparkline` pays only for `Sparkline`.
+
+## What differs
+
+**Bundle cost per surface.** If your route already mounts a full Recharts bar or area panel, Recharts is already in the
+client bundle. On a list view, settings page, or Server Component route that only needs sparklines and status bullets,
+loading Recharts adds ~93 to 102 kB gzip of client JavaScript for a 72 px mark.
+
+**React Server Components.** `ChartContainer` uses React context and Recharts' `ResponsiveContainer`, which reads DOM
+dimensions via client hooks. Every shadcn chart needs a `'use client'` boundary. microcharts' default export is
+hook-free static SVG that renders on the server with zero client JavaScript. Opt into `/interactive` only on marks that
+need hover, keyboard roving, or click-to-pin.
+
+**Theming without Tailwind.** shadcn/ui Charts maps CSS variables like `--color-desktop` through Tailwind utilities.
+microcharts themes purely through `--mc-*` CSS custom properties, six built-in presets, or `defineTheme(accent)` in
+OKLCH. It fits inside a Tailwind and shadcn app cleanly and works identically in apps that do not use Tailwind.
+
+**Accessibility defaults.** Recharts v3 ships keyboard focus and ARIA roles, while the data summary sentence is up to
+you. Every microchart renders `role="img"` with a plain-language summary generated from the data (`describeSeries`), and
+lets you opt out explicitly with `summary={false}` when a neighbouring cell repeats the number.
+
+## When to pick which
+
+- **Use shadcn/ui Charts** for full dashboard panels: multi-series line, area, bar, or radar charts with axes, legends,
+  and formatted hover popovers in a shadcn + Tailwind codebase.
+- **Use microcharts** for inline marks: sparklines in data tables, bullets in KPI tiles, badges in navigation tabs,
+  Server Component feeds, and streamed AI replies.
+
+## Using both in one shadcn app
+
+Most Next.js + shadcn apps pair them: shadcn/ui Charts on the analytics overview, microcharts inside the data table rows
+below it.
+
+```tsx
+// Table cell inside a Next.js Server Component — zero client chart JS
+import { Sparkline } from "@microcharts/react/sparkline";
+import { Bullet } from "@microcharts/react/bullet";
+
+export function AccountRow({ row }: { row: Account }) {
+  return (
+    <tr>
+      <td>{row.name}</td>
+      <td>
+        <Sparkline data={row.mrr} width={72} height={18} dots="none" summary={false} />
+      </td>
+      <td>
+        <Bullet value={row.usage} target={row.quota} width={88} height={18} />
+      </td>
+    </tr>
+  );
+}
+```
+
+## Next
+
+- [microcharts vs Recharts](/docs/vs-recharts) for the underlying Recharts runtime comparison
+- [microcharts vs Tremor](/docs/vs-tremor) for Tailwind dashboard sparklines
+- [React Server Component charts](/docs/rsc-charts) for zero-client-JS rendering in Next.js App Router
+- [When to use microcharts](/docs/when-to-use) for the full decision matrix

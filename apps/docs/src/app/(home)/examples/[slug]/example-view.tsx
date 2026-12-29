@@ -146,7 +146,7 @@ export function ExampleView({ app }: { app: ShowcaseApp }) {
           below, belonging to neither. The rule ties it to the section it ends,
           and `u-ruled` is the surface's own step for exactly that. */}
       <div className="shell">
-        <nav className="u-ruled grid gap-8 sm:grid-cols-2">
+        <nav aria-label="Example navigation" className="u-ruled grid gap-8 sm:grid-cols-2">
           {prev ? (
             <Link prefetch={false} href={`/examples/${prev.slug}`} className="ex-step group">
               <span className="kicker inline-flex items-center gap-1.5">

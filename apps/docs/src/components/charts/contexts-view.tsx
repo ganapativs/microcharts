@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ComponentType, type ReactNode } from "react";
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { LeanCodeBlock } from "@/components/ui/lean-code-block";
 import { buildMarkContexts, inferMarkContextSpec, markInput } from "@/lib/charts/contexts-factory";
 import { swapChartTree } from "@/lib/charts/swap-chart-tree";
 import type { ChartContexts, ChartModule } from "@/lib/charts/types";
@@ -106,7 +106,7 @@ export function FourContextsView({
               </div>
               {tab === "code" ? (
                 <div className="code-inset code-fill h-36 overflow-hidden">
-                  <DynamicCodeBlock lang="tsx" code={code} />
+                  <LeanCodeBlock lang="tsx" code={code} />
                 </div>
               ) : (
                 <div className="flex min-h-36 flex-1 flex-col justify-center gap-2 p-4">

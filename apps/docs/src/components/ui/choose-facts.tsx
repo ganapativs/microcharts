@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { CHART_GZIP } from "@/lib/stats";
-import { CATALOG, SIZE, SIZE_MARKETING } from "@/lib/docs-facts";
+import { CATALOG, MOTION_ENGINE_KB, SIZE, SIZE_MARKETING } from "@/lib/docs-facts";
 import {
   CHART_JS,
   MUI_X_CHARTS,
   REACT_SPARKLINES_LEGACY,
   RECHARTS,
+  SHADCN_CHARTS,
   TANSTACK_CHARTS,
+  TREMOR,
   VISX,
 } from "@/lib/competitor-facts";
 
@@ -36,6 +38,12 @@ export function ChartSize({
 
 export function SizeMarketing() {
   return <span>{SIZE_MARKETING}</span>;
+}
+
+/** CI-measured gzip of `@microcharts/react/motion`, read from `size-snapshot.json`. */
+export function MotionSize() {
+  if (MOTION_ENGINE_KB === undefined) return null;
+  return <span className="tabular-nums">{MOTION_ENGINE_KB} kB gzip</span>;
 }
 
 /** Shared comparison table — rides the site's `.prose table` panel shell (same
@@ -317,6 +325,82 @@ export function VsChartJsTable() {
         },
       ]}
       note={`Orientation only — different jobs. Chart.js via bundlephobia ${CHART_JS.measuredAt}. microcharts from .size-limit.json (CI).`}
+    />
+  );
+}
+
+export function VsShadcnChartsTable() {
+  const spark = CHART_GZIP.sparkline;
+  const sc = SHADCN_CHARTS;
+  return (
+    <CompareTable
+      competitor={`shadcn/ui Charts (recharts ${sc.rechartsVersion})`}
+      rows={[
+        {
+          signal: "Gzip for one line chart",
+          them: `~${sc.withTooltipGzipKb} kB with Tooltip (~${sc.minimalLineGzipKb} kB bare) + chart.tsx`,
+          us: `${spark?.static} kB static · ${spark?.interactive} kB interactive`,
+        },
+        {
+          signal: "Distribution model",
+          them: "Copy-paste wrapper over Recharts + Tailwind",
+          us: "Subpath npm imports + CSS custom properties (no Tailwind required)",
+        },
+        {
+          signal: "Runtime dependencies",
+          them: `${sc.rechartsRuntimeDeps} (via recharts)`,
+          us: "0 (React is a peer)",
+        },
+        {
+          signal: "Server Components",
+          them: "'use client' required (Recharts hooks + ResponsiveContainer)",
+          us: "Static entry renders in RSC with zero client JS",
+        },
+        {
+          signal: "Accessible name",
+          them: "You wire aria-label / descriptions per chart",
+          us: 'role="img" + summary generated from the data',
+        },
+      ]}
+      note={`Recharts baseline via esbuild minify+gzip (${sc.measuredAt}, react external); shadcn's chart.tsx adds a small local wrapper on top. microcharts from .size-limit.json (CI).`}
+    />
+  );
+}
+
+export function VsTremorTable() {
+  const spark = CHART_GZIP.sparkline;
+  const tr = TREMOR;
+  return (
+    <CompareTable
+      competitor={`Tremor (${tr.pkg} ${tr.version} / Raw)`}
+      rows={[
+        {
+          signal: "Gzip for one sparkline",
+          them: `~${tr.rawSparklineCoreGzipKb} kB Tremor Raw Recharts core (~${tr.pkgSparklineGzipKb} kB via ${tr.pkg} barrel)`,
+          us: `${spark?.static} kB static · ${spark?.interactive} kB interactive`,
+        },
+        {
+          signal: "Styling requirement",
+          them: "Tailwind CSS required",
+          us: "CSS custom properties (--mc-*); works with or without Tailwind",
+        },
+        {
+          signal: "Runtime dependencies",
+          them: `${tr.pkgRuntimeDeps} in ${tr.pkg} (or Recharts + Tailwind utilities in Raw)`,
+          us: "0 (React is a peer)",
+        },
+        {
+          signal: "Server Components",
+          them: "'use client' required (Recharts runtime)",
+          us: "Static entry renders in RSC with zero client JS",
+        },
+        {
+          signal: "Sparkline variety",
+          them: "SparkAreaChart, SparkLineChart, SparkBarChart",
+          us: `${CATALOG.total} word-sized chart types across 4 collections`,
+        },
+      ]}
+      note={`Tremor sizes via esbuild minify+gzip (${tr.measuredAt}, react external) on ${tr.pkg}@${tr.version} and Tremor Raw's Recharts SparkAreaChart core. microcharts from .size-limit.json (CI).`}
     />
   );
 }

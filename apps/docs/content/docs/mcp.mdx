@@ -139,17 +139,55 @@ Here is that same call as a component on this page, with the same geometry and t
 The default `format: "svg"` embeds the stylesheet inside the SVG, so the mark renders correctly on a surface with no CSS
 of its own. Pass `format: "bare"` when the page already loads `@microcharts/react/styles.css`.
 
+`render_microchart` also accepts optional theming, sizing, and annotation parameters:
+
+- **`theme`**: `"auto" | "light" | "dark"` (default `"auto"`, follows `prefers-color-scheme`).
+- **`preset`**: `"modern" | "editorial" | "mono" | "vivid" | "print" | "eink"` (default `"modern"`).
+- **`accent`**: any hex or CSS color string. Runs `defineTheme` from `@microcharts/react/theme` to derive a matched
+  color-blind-safe palette and dark twins.
+- **`density`**: positive finite scale applied to `--mc-density`.
+- **`annotations`**: structured JSON array for any of the 22 annotation-hosting charts (`threshold`, `target-zone`,
+  `marker` with optional `celebrate`, and `callout`).
+
+```json title="call with theming and annotations"
+{
+  "type": "sparkline",
+  "data": [132, 148, 141, 165, 159, 182],
+  "preset": "editorial",
+  "accent": "#2f52d4",
+  "theme": "light",
+  "annotations": [
+    { "type": "threshold", "y": 160, "label": "Target" },
+    { "type": "marker", "x": 5, "label": "Peak", "celebrate": true }
+  ]
+}
+```
+
+When `width` exceeds the chart's authored `maxWidth` or `height` exceeds `maxHeight`, the render still succeeds and
+includes a `warnings` array on the result explaining how to scale with CSS instead.
+
 The tool does not write `summary`. It reads the chart's own accessible name back out of the rendered markup, the same
 sentence a screen reader speaks. See [Accessibility](/docs/accessibility) for how it's generated.
 
-## Two resources
+## Resources and prompts
 
-Alongside the tools, the server publishes two read-only resources:
+Alongside the three tools, the server publishes two static resources, one resource template, and two prompts:
 
-- **`microcharts://catalog`** — every chart type with its props, data shape, encoding, and the `@microcharts/react`
+### Resources
+
+- **`microcharts://catalog`**: every chart type with its props, data shape, encoding, and the `@microcharts/react`
   version the snapshot was cut from.
-- **`microcharts://agent-setup`** — the same paste-and-run setup prompt served at [`/agent-setup.md`](/agent-setup.md),
+- **`microcharts://agent-setup`**: the same paste-and-run setup prompt served at [`/agent-setup.md`](/agent-setup.md),
   for when the assistant should wire the library into a repo rather than render a one-off.
+- **`microcharts://charts/{slug}`**: a resource template returning one chart's JSON spec (with resource listing and
+  `slug` completion), so a client can fetch a single chart without loading the whole catalog.
+
+### Prompts
+
+- **`setup-microcharts`**: returns the canonical agent setup prompt for installing `@microcharts/react`, importing the
+  stylesheet, and following the catalog conventions.
+- **`choose-and-render`**: takes `question` (and optional `dataShape`) and guides the model through `find_microchart` →
+  `get_microchart` → `render_microchart` without guessing props.
 
 ## What it looks like in practice
 
@@ -179,8 +217,9 @@ real API. There are no invented props to correct in review.
 
 ### Ship, in your own AI app
 
-You're building an assistant with the Vercel AI SDK. The same three capabilities are exported as tools, so your model
-can produce charts without you writing any wiring:
+You're building an assistant with the Vercel AI SDK. Import `microchartsTools` directly, or call
+`createMicrochartsTools(defaults)` to pin shared `format`, `theme`, `preset`, `accent`, or `density` defaults once
+across every render call:
 
 <Snippet id="mcpAiSdk" />
 
@@ -224,7 +263,7 @@ retrying blind:
 | A prop of the wrong type                     | `` `data` must be number[], got string ``                                                      |
 | An interactive prop (`animate`, `onActive`)  | `` `animate` — interactive-only; this tool renders the static chart ``                         |
 | A function prop (`strings`, `xFormat`)       | `` `xFormat` — a function, which cannot cross JSON ``                                          |
-| `children`                                   | `` `children` — annotations … are React children and have no JSON form ``                      |
+| `children`                                   | `` `children` — raw JSX children cannot cross JSON; pass the `annotations` array instead ``    |
 | More data than a word-sized mark holds       | `data exceeds 5000 points`, or a size limit on the payload or the rendered markup              |
 | Props that would produce an unrenderable box | ``"sparkline" produced an invalid -5×20 box — check that `width`/`height` … are positive``     |
 
@@ -263,10 +302,9 @@ Reach for the component instead when you need any of these:
 - **It renders the static chart.** No hover, keyboard roving, touch scrub, or selection, and `animate` has no meaning.
   Those live on the [`/interactive` entry](/docs/quickstart#add-interactivity); `get_microchart` returns
   `interactiveImport` so an agent can wire it up in code.
-- **No annotations.** `Threshold`, `TargetZone`, `Marker`, and `Callout` are [React children](/docs/annotations); JSON
-  has no children.
 - **No function props.** Formatter callbacks and event handlers can't cross a tool call. Use `locale` and the `format`
-  options object for numbers, or set `summary` to supply the sentence yourself.
+  options object for numbers, `annotations` for thresholds/markers/zones/callouts, or set `summary` to supply the
+  sentence yourself.
 - **No raster output.** You get an SVG or HTML string, never a PNG. Anything that renders SVG will show it; anything
   that won't needs a converter on your side.
 - **stdio only.** Your client spawns the server on your machine. There is no hosted endpoint and no HTTP transport, by
