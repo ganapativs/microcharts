@@ -110,11 +110,7 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
       const svg = hostRef.current?.querySelector("svg");
       if (!svg) return;
       const g = hopGroup(svg);
-      if (member === null) {
-        g.replaceChildren();
-        return;
-      }
-      const src = paths[posOf(member)];
+      const src = member === null ? undefined : paths[posOf(member)];
       if (!src) {
         g.replaceChildren();
         return;
@@ -260,11 +256,11 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
       paths.length < 2 ||
       timer.current !== null ||
       selected !== null ||
-      (typeof document !== "undefined" && document.hidden)
+      document.hidden
     )
       return;
     timer.current = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) {
+      if (document.hidden) {
         stop();
         return;
       }

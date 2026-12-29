@@ -3,24 +3,42 @@
   "version": "0.1.17",
   "description": "MCP server + Vercel AI-SDK tools for microcharts — let a model find, wire, and render word-sized charts.",
   "keywords": [
+    "agent-tools",
     "ai",
     "ai-sdk",
     "charts",
+    "claude",
+    "claude-code",
+    "cursor",
+    "data-visualization",
+    "inline-charts",
     "llm",
     "mcp",
     "microcharts",
     "model-context-protocol",
+    "react",
     "sparkline",
-    "svg"
+    "svg",
+    "vercel-ai-sdk",
+    "vscode",
+    "zero-dependency"
   ],
   "homepage": "https://microcharts.dev/docs/mcp",
+  "bugs": {
+    "url": "https://github.com/ganapativs/microcharts/issues"
+  },
   "license": "MIT",
-  "author": "Ganapati V S",
+  "author": {
+    "name": "Ganapati V S",
+    "email": "vsg.inbox@gmail.com",
+    "url": "https://meetguns.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ganapativs/microcharts.git",
     "directory": "packages/mcp"
   },
+  "funding": "https://github.com/sponsors/ganapativs",
   "bin": {
     "microcharts-mcp": "./dist/cli.mjs"
   },

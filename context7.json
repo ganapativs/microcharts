@@ -34,6 +34,10 @@
     "Annotations are children, not props. Import them from `@microcharts/react/annotations` and nest `<Threshold>`, `<TargetZone>`, `<Marker>`, or `<Callout>` inside a chart.",
     "Every chart is `role=\"img\"` with a generated natural-language summary as its accessible name. Pass `summary={false}` only for decorative charts, and pass a string to override the generated text.",
     "Theme with the `--mc-*` CSS custom properties or the `defineTheme` helper from `@microcharts/react/theme`. Do not target internal class names.",
-    "A different data shape means a different component, not an option object. Check the chart catalog before reshaping data to fit a chart."
+    "A different data shape means a different component, not an option object. Check the chart catalog before reshaping data to fit a chart.",
+    "Passing `animate` on an interactive chart requires `import '@microcharts/react/motion'` once on the client. Without it, entrances stay static.",
+    "To sit a chart inside a sentence, wrap it in `<span className=\"mc-inline\">` and pass `summary={false}` when prose already names the number (`Delta` and `TokenConfidence` own their own baseline).",
+    "Interactive charts expose `onActive`, `onSelect`, `selectedIndex`, `defaultSelectedIndex`, and `readout={false}` with `{ index, value, label?, formatted? }`. Use `datum.formatted` instead of removed `onPointFocus` / `onRunFocus` props.",
+    "Keep `width` and `height` inside each chart's authored `maxWidth` / `maxHeight` (documented at `/api/charts/<slug>.json`); scale larger marks with CSS. `null` and `NaN` render as gaps, never zeros. For direct tool calls, use `@microcharts/mcp`."
   ]
 }
