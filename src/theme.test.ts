@@ -311,6 +311,19 @@ describe("defineTheme — WCAG AA 360° hue sweep & preset sync", () => {
     expect(defineTheme({ extends: "eink" }).darkVars["--mc-band"]).toContain("#ffffff");
   });
 
+  it("extending editorial/print/eink with overrides preserves user dark twins instead of clobbering", () => {
+    const ed = defineTheme({ extends: "editorial", accent: "#2255aa" });
+    const standalone = defineTheme({ accent: "#2255aa" });
+    expect(ed.vars["--mc-accent"]).toBe("#2255aa");
+    expect(ed.darkVars["--mc-accent"]).toBe(standalone.darkVars["--mc-accent"]);
+    expect(ed.darkVars["--mc-accent"]).not.toBe("#e06072");
+
+    const pr = defineTheme({ extends: "print", accent: "#2255aa" });
+    expect(pr.darkVars["--mc-accent"]).toBe(standalone.darkVars["--mc-accent"]);
+    // Non-overridden preset dark tokens still come from PRESET_DARK.
+    expect(pr.darkVars["--mc-band"]).toContain("#e8e6e1");
+  });
+
   it("explicit onCat overrides per-cat ink tokens for derived palettes", () => {
     const t = defineTheme({ accent: "#1f6091", onCat: "#123456" });
     for (let i = 1; i <= 6; i++) {

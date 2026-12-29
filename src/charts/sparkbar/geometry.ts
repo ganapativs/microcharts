@@ -140,8 +140,10 @@ export function sparkBarGeometry(
   const cap = Math.floor(opts.maxPoints ?? 120);
   const rawN = data.length;
   let src = data;
+  let srcIdx: number[] | undefined;
   if (rawN > cap && cap >= 1) {
     src = [];
+    srcIdx = [];
     for (let b = 0; b < cap; b++) {
       let p = -1;
       for (
@@ -153,6 +155,7 @@ export function sparkBarGeometry(
         if (isFiniteValue(v) && (p < 0 || Math.abs(v) > Math.abs(data[p] as number))) p = j;
       }
       (src as Value[]).push(p < 0 ? null : (data[p] as number));
+      srcIdx.push(p);
     }
   }
   const n = src.length;
@@ -188,7 +191,7 @@ export function sparkBarGeometry(
       width: barW,
       height: bh,
       value: v,
-      index: i,
+      index: srcIdx ? srcIdx[i]! : i,
       sign,
       last: false,
     });

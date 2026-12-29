@@ -1051,7 +1051,13 @@
       [data-mc-theme="eink"],
       [data-mc-preset="eink"]
     )
-    :where(.mc-root [data-mc-cat]) {
+    :where(.mc-root [data-mc-cat]),
+  :where(
+    .mc-root[data-mc-theme="mono"] [data-mc-cat],
+    .mc-root[data-mc-preset="mono"] [data-mc-cat],
+    .mc-root[data-mc-theme="eink"] [data-mc-cat],
+    .mc-root[data-mc-preset="eink"] [data-mc-cat]
+  ) {
     stroke: var(--mc-surface, #fff);
     stroke-width: 0.5;
     paint-order: stroke;

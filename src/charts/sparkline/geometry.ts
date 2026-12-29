@@ -96,12 +96,12 @@ function lastLabelMetrics(
   min = 5,
 ): { fontSize: number; gutter: number } | undefined {
   if (!text) return undefined;
-  const ideal = clamp(Math.round(height * 0.5), Math.max(min, 6), 11);
+  const ideal = Math.max(min, 6, Math.min(Math.round(height * 0.5), 11));
   const budget = Math.floor(width * 0.45);
   const needs = (size: number): number => Math.ceil(text.length * size * 0.62) + 6;
   const fontSize =
     needs(ideal) > budget
-      ? clamp(Math.floor((budget - 6) / (text.length * 0.62)), min, ideal)
+      ? Math.max(min, Math.min(ideal, Math.floor((budget - 6) / (text.length * 0.62))))
       : ideal;
   return labelFitsY(height / 2, fontSize, height) && needs(fontSize) <= width / 2
     ? { fontSize, gutter: needs(fontSize) }
@@ -109,7 +109,7 @@ function lastLabelMetrics(
 }
 
 function minmaxFont(height: number, label: string | undefined, min = 5): number {
-  const size = clamp(Math.round(height * 0.22), min, 9);
+  const size = Math.max(min, Math.min(Math.round(height * 0.22), 9));
   return label === "minmax" && height >= (size + 1) * 2 + 12 ? size : 0;
 }
 

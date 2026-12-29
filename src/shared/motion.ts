@@ -8,8 +8,12 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+const reducedMQ = (): MediaQueryList | null =>
+  typeof matchMedia === "function" ? matchMedia(REDUCED_MOTION) : null;
+
 function subscribeReducedMotion(onChange: () => void): () => void {
-  const mq = matchMedia(REDUCED_MOTION);
+  const mq = reducedMQ();
+  if (!mq) return () => {};
   mq.addEventListener("change", onChange);
   return () => mq.removeEventListener("change", onChange);
 }
@@ -21,7 +25,7 @@ function subscribeReducedMotion(onChange: () => void): () => void {
 export function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
-    () => matchMedia(REDUCED_MOTION).matches,
+    () => reducedMQ()?.matches ?? false,
     () => false,
   );
 }

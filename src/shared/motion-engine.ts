@@ -46,7 +46,7 @@ const durationScale = (el: Element): number => {
   const v = getComputedStyle(el).getPropertyValue("--mc-duration");
   const n = Number.parseFloat(v);
   // 300 is the token's own default, so an untouched theme scales by exactly 1.
-  return n > 0 ? (v.includes("ms") ? n : n * 1e3) / 300 : 1;
+  return n >= 0 ? (/ms/i.test(v) ? n : n * 1e3) / 300 : 1;
 };
 
 // Progress-class reveals (a line drawing, a clip sweeping) are constant-rate
@@ -67,7 +67,7 @@ const CLIP_SWEEP = [
 // Safari 16.4–17.1 fails to parse `view-box` on `clip-path`, silently dropping
 // `draw`/`scan` entrances. Feature-check once and fall back to whole-SVG `wipe`.
 const SUPPORTS_VIEWBOX_CLIP =
-  typeof CSS !== "undefined" && CSS.supports("clip-path", CLIP_SWEEP[0]!.clipPath);
+  typeof CSS !== "undefined" && !!CSS.supports?.("clip-path", CLIP_SWEEP[0]!.clipPath);
 
 /** Primary marks per archetype — omitted archetypes animate the whole SVG. */
 const MARKS: Partial<Record<EntranceArchetype, string>> = {
@@ -124,7 +124,6 @@ function observeOnce(el: Element, prep: () => (() => void) | undefined): () => v
   io ??= new IntersectionObserver(flush, { rootMargin: "24px 0px" });
   pending.set(el, prep);
   io.observe(el);
-  flush(io.takeRecords());
   return () => {
     io?.unobserve(el);
     pending.delete(el);

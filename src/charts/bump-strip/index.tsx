@@ -130,7 +130,14 @@ export function BumpStrip(props: BumpStripProps): ReactNode {
         <path d={geo.d} data-mc-ink="data" style={color ? { stroke: color } : undefined} />
       ) : null}
       {/* Rank-change moments, plus isolated periods merged into one compound path. */}
-      {dotD ? <path d={dotD} data-mc-bump-dots="" style={{ fill: "var(--mc-accent)" }} /> : null}
+      {dotD ? (
+        <path
+          d={dotD}
+          data-mc-ink="point"
+          data-mc-bump-dots=""
+          style={{ fill: "var(--mc-accent)" }}
+        />
+      ) : null}
       {showLabel && geo.lastLabel ? (
         <text
           x={geo.lastLabel.x}

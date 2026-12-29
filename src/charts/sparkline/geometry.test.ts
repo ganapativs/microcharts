@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { test, fc } from "@fast-check/vitest";
-import { sparkGeometry } from "./geometry.js";
+import { sparkGeometry, sparkLayout } from "./geometry.js";
 import type { Value } from "../../core/types.js";
 
 const W = 80;
@@ -187,5 +187,40 @@ describe("long-series guard", () => {
     for (const m of [g.min, g.max]) {
       expect(g.linePoints.some((p) => p !== null && p[0] === m.x && p[1] === m.y)).toBe(true);
     }
+  });
+});
+
+describe("sparkLayout labelSize floor", () => {
+  const fmt = (n: number) => String(n);
+
+  it("honors labelSize > 11 on label='last' instead of capping back down to 11", () => {
+    const { metrics } = sparkLayout(
+      [4, 9, 42],
+      200,
+      40,
+      fmt,
+      undefined,
+      false,
+      undefined,
+      "last",
+      14,
+    );
+    expect(metrics).toBeDefined();
+    expect(metrics!.fontSize).toBe(14);
+  });
+
+  it("honors labelSize > 9 on label='minmax' instead of capping back down to 9", () => {
+    const { mmFont } = sparkLayout(
+      [4, 9, 2, 7],
+      200,
+      60,
+      fmt,
+      undefined,
+      false,
+      undefined,
+      "minmax",
+      14,
+    );
+    expect(mmFont).toBe(14);
   });
 });

@@ -127,7 +127,8 @@ export function useHydrated(): boolean {
 // useLayoutEffect on the client (starts the entrance before first paint, so
 // the finished chart never flashes), useEffect on the server (never runs;
 // avoids the SSR useLayoutEffect warning).
-const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/** @internal */
+export const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Wire the opt-in entrance onto the interactive wrapper. Pass the wrapper ref
@@ -150,7 +151,8 @@ export function useEntrance(
       }
       return;
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const svg = ref.current?.querySelector("svg");
     if (!svg) return;
     return engine(svg, archetype, options);

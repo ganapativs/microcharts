@@ -386,6 +386,25 @@ describe("entrance motion (opt-in `animate`)", () => {
     await Promise.all([...baseSvgs, ...slowSvgs].map((s) => settled(s)));
   });
 
+  it("--mc-duration: 0ms scales entrance duration to 0 (never falls back to 300ms)", async () => {
+    const animateSpy = vi.spyOn(Element.prototype, "animate");
+    const screen = await render(
+      <div style={{ "--mc-duration": "0ms" } as React.CSSProperties}>
+        <Sparkline data={D} title="Instant" animate />
+      </div>,
+    );
+    const svg = svgOf(screen.getByRole("img").element() as HTMLElement);
+    await vi.waitFor(() => {
+      expect(animateSpy).toHaveBeenCalled();
+    });
+    for (const [, opt] of animateSpy.mock.calls) {
+      const timing = opt as KeyframeAnimationOptions | undefined;
+      expect(timing?.duration).toBe(0);
+      expect(timing?.delay ?? 0).toBe(0);
+    }
+    await settled(svg);
+  });
+
   it("30 simultaneous animate charts settle cleanly with 0 lingering animations or inline styles", async () => {
     const screen = await render(
       <div>

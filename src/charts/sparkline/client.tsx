@@ -1,6 +1,6 @@
 "use client";
 // Interactive <Sparkline> — compose static + useActivePicker overlays; wrapper owns naming/live region.
-import { memo, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import { makeFormatter } from "../../core/format.js";
 import {
   CHIP,
@@ -12,7 +12,7 @@ import {
   wrap,
   type PickerProps,
 } from "../../shared/interactive.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { useClientLayoutEffect, useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import { describeSeries, EN_SERIES, type SeriesStrings } from "../../core/summary.js";
 import { chartSide, isFiniteValue } from "../../core/types.js";
@@ -126,7 +126,7 @@ export function Sparkline(props: InteractiveSparklineProps): React.ReactNode {
   // series path on every scrub step. Removed when idle (zero lingering
   // `[data-mc-active]` dim and zero stale fly-across on fresh re-entry), and
   // mutated in place while active/pinned so continuous scrub glides smoothly.
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const svg = hostRef.current?.querySelector("svg");
     if (!svg) return;
     let g = svg.querySelector("g[data-mc-ui]");

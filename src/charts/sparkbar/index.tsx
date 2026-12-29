@@ -127,8 +127,11 @@ export function SparkBar(props: SparkBarProps): ReactNode {
 
   // annotations host contract: Marker x = data INDEX (bar slot
   // center), Threshold/TargetZone y = data values (sign space in win-loss).
+  // Scale by raw `data.length` so markers stay on-scale when high-N bucketing runs.
+  const annSlot =
+    data.length > 0 ? Math.max(0, width - geo.x0 * 2 - (metrics?.gutter ?? 0)) / data.length : 0;
   const ann = resolveAnnotations(children, {
-    x: (i) => geo.x0 + i * geo.slot + geo.slot / 2,
+    x: (i) => geo.x0 + i * annSlot + annSlot / 2,
     y: scaleLinear(geo.domain, [height - 1, 1]),
     width,
     height,

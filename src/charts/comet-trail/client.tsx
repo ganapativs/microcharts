@@ -157,18 +157,13 @@ export function CometTrail(props: InteractiveCometTrailProps): React.ReactNode {
     const dx = prev.cx - geo.head.cx + curX;
     const dy = prev.cy - geo.head.cy + curY;
     if (dx === 0 && dy === 0) return;
-    const anim = head.animate(
+    headAnimRef.current = head.animate(
       [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0px, 0px)" }],
       { duration: 200, easing: MC_EASE_ENTER },
     );
-    headAnimRef.current = anim;
-    return () => {
-      if (headAnimRef.current === anim) {
-        anim.cancel();
-        headAnimRef.current = null;
-      }
-    };
   }, [geo, reduced, inView, wrapRef]);
+
+  useEffect(() => () => headAnimRef.current?.cancel(), []);
 
   // Unit = one SHOWN point, in visual left→right order: 0 = oldest point in the
   // window, count-1 = the head (now). `geo.trail` is newest-first, so it is

@@ -333,7 +333,8 @@ function build(spec: ThemeSpec): Theme {
   } else if (deriveCatsWanted) {
     setCats(vars, deriveCats(seedAccent, catCount, false), spec.onCat);
   }
-  Object.assign(vars, directVars(spec));
+  const direct = directVars(spec);
+  Object.assign(vars, direct);
   const isHex = (v: string) => v.trim().startsWith("#") && !!parseHex(v);
   if (spec.onFill === undefined && vars["--mc-accent"] && isHex(vars["--mc-accent"])) {
     vars["--mc-on-fill"] = pickInk(vars["--mc-accent"]);
@@ -345,7 +346,9 @@ function build(spec: ThemeSpec): Theme {
     for (const [k, val] of Object.entries(vars)) {
       if (isHex(val)) darkVars[k] = darkTwin(val);
     }
-    if (PRESET_DARK[preset]) Object.assign(darkVars, PRESET_DARK[preset]);
+    for (const [k, val] of Object.entries(PRESET_DARK[preset] ?? {})) {
+      if (!(k in direct)) darkVars[k] = val;
+    }
     const darkOver = spec.dark && spec.dark !== "auto" ? directVars(spec.dark) : undefined;
     if (deriveCatsWanted) {
       setCats(darkVars, deriveCats(seedAccent, catCount, true), darkOver?.["--mc-on-cat"]);

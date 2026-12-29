@@ -25,9 +25,11 @@ describe("<BumpStrip>", () => {
     );
   });
 
-  it("dots='changes' marks only rank moves", () => {
+  it("dots='changes' marks only rank moves and carries point ink role for active dimming", () => {
     const { container } = draw(<BumpStrip data={[3, 3, 2, 2]} />);
-    const d = container.querySelector("[data-mc-bump-dots]")?.getAttribute("d") ?? "";
+    const dots = container.querySelector("[data-mc-bump-dots]");
+    expect(dots?.getAttribute("data-mc-ink")).toBe("point");
+    const d = dots?.getAttribute("d") ?? "";
     expect((d.match(/M/g) ?? []).length).toBe(1);
   });
 

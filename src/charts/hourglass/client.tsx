@@ -73,7 +73,6 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
   const [wrap, inView] = useInViewport<HTMLSpanElement>();
   useEntrance(wrap, "pop", animate);
   const prev = useRef(value);
-  const animsRef = useRef<Animation[]>([]);
   const [announced, setAnnounced] = useState("");
   // The elapsed percent the sand encodes — the same number `label="elapsed"`
   // prints, so hovering and labelling never disagree.
@@ -86,8 +85,6 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
     const before = prev.current;
     if (Object.is(before, value)) return;
     prev.current = value;
-    for (const a of animsRef.current) a.cancel();
-    animsRef.current = [];
     // announce only when a documented threshold was crossed. Every relational
     // test against NaN is false, so an unguarded XOR reads a dropout as a
     // crossing and speaks the same sentence a real drain to 0% does.
@@ -113,10 +110,8 @@ export function Hourglass(props: InteractiveHourglassProps): React.ReactNode {
         ),
       );
     });
-    animsRef.current = active;
     return () => {
       for (const a of active) a.cancel();
-      if (animsRef.current === active) animsRef.current = [];
     };
   }, [value, generated, live, inView, wrap]);
 
