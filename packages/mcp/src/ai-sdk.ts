@@ -23,6 +23,12 @@ export interface MicrochartsToolsOptions {
   accent?: string | undefined;
   /** Default density scalar when the model omits `density`. */
   density?: number | undefined;
+  /**
+   * When `true`, attaches `toModelOutput` on `render_microchart` so the UI still
+   * receives the full `RenderResult` (including `svg`) from `execute()`, while
+   * the language model receives compact JSON metadata without raw SVG markup.
+   */
+  compactModelOutput?: boolean | undefined;
 }
 
 export interface FindMicrochartInput {
@@ -54,6 +60,34 @@ export type MicrochartsTools = {
   render_microchart: Tool<RenderMicrochartInput, RenderResult | { error: string }>;
 };
 
+const FIND_INPUT_EXAMPLES: Array<{ input: FindMicrochartInput }> = [
+  { input: { question: "revenue trend over time", dataShape: "number[]", limit: 4 } },
+  { input: { question: "actual vs target with qualitative bands", dataShape: "scalar" } },
+];
+
+const GET_INPUT_EXAMPLES: Array<{ input: GetMicrochartInput }> = [
+  { input: { slug: "sparkline" } },
+  { input: { slug: "bullet" } },
+];
+
+const RENDER_INPUT_EXAMPLES: Array<{ input: RenderMicrochartInput }> = [
+  {
+    input: {
+      type: "sparkline",
+      data: [12, 15, 14, 19, 18, 24],
+      theme: "auto",
+      annotations: [{ type: "threshold", y: 20, label: "Goal" }],
+    },
+  },
+  {
+    input: {
+      type: "bullet",
+      props: { value: 72, target: 80, bands: [50, 90] },
+      preset: "editorial",
+    },
+  },
+];
+
 /**
  * Build a Vercel AI-SDK v7 toolset with optional render defaults (e.g. `format: "bare"`
  * or a host's active `theme`/`preset`/`accent`). Every tool preserves exact inferred
@@ -64,6 +98,7 @@ export function createMicrochartsTools(defaults: MicrochartsToolsOptions = {}): 
     find_microchart: tool({
       description: TOOL_META.find_microchart.description,
       inputSchema: findInputSchema,
+      inputExamples: FIND_INPUT_EXAMPLES,
       execute: async ({ question, dataShape, limit }): Promise<FindResult[]> =>
         findChart(question, { ...(dataShape ? { dataShape } : {}), ...(limit ? { limit } : {}) }),
     }),
@@ -71,6 +106,7 @@ export function createMicrochartsTools(defaults: MicrochartsToolsOptions = {}): 
     get_microchart: tool({
       description: TOOL_META.get_microchart.description,
       inputSchema: getInputSchema,
+      inputExamples: GET_INPUT_EXAMPLES,
       execute: async ({ slug }): Promise<GetResult | { error: string }> =>
         getChart(slug) ?? { error: unknownChartMessage(slug) },
     }),
@@ -78,6 +114,26 @@ export function createMicrochartsTools(defaults: MicrochartsToolsOptions = {}): 
     render_microchart: tool({
       description: TOOL_META.render_microchart.description,
       inputSchema: renderInputSchema,
+      inputExamples: RENDER_INPUT_EXAMPLES,
+      ...(defaults.compactModelOutput
+        ? {
+            toModelOutput: ({ output }: { output: RenderResult | { error: string } }) =>
+              "error" in output
+                ? { type: "error-text" as const, value: output.error }
+                : {
+                    type: "json" as const,
+                    value: {
+                      rendered: true,
+                      summary: output.summary,
+                      mimeType: output.mimeType,
+                      width: output.width,
+                      height: output.height,
+                      library: output.library,
+                      ...(output.warnings ? { warnings: output.warnings } : {}),
+                    },
+                  },
+          }
+        : {}),
       execute: async (input): Promise<RenderResult | { error: string }> => {
         try {
           return await renderChart({

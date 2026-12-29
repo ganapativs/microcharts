@@ -47,7 +47,7 @@ All three tools declare read-only MCP `ToolAnnotations` (`readOnlyHint: true`, `
 
 ### `find_microchart(question, dataShape?, limit?)`
 
-Ranks the catalog against a plain-language question. Excluded chart types redirect to honest in-catalog replacements
+Ranks the catalog against a plain-language question. Excluded chart types redirect to direct in-catalog replacements
 (`pie` to `segmented-bar` or `micro-donut`, `gauge` or `speedometer` to `bullet`, `violin` to `micro-box`, `waffle` to
 `icon-array`, `battery` to `progress`). `dataShape` ignores whitespace and casing and accepts `"scalar"`.
 

@@ -1,5 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CHARTS } from "../src/catalog";
 import { createServer } from "../src/server";
@@ -36,8 +37,70 @@ beforeAll(async () => {
 });
 
 describe("mcp server", () => {
-  it("announces itself with the package version", () => {
-    expect(client.getServerVersion()).toMatchObject({ name: "microcharts", version: MCP_VERSION });
+  it("announces rich 2025-11-25 server metadata, icons, and workflow instructions", () => {
+    const info = client.getServerVersion() as {
+      name: string;
+      title?: string;
+      version: string;
+      description?: string;
+      websiteUrl?: string;
+      icons?: Array<{ src: string; mimeType?: string; sizes?: string[]; theme?: string }>;
+    };
+    expect(info).toMatchObject({
+      name: "microcharts",
+      title: "microcharts MCP",
+      version: MCP_VERSION,
+      websiteUrl: "https://microcharts.dev/docs/mcp",
+    });
+    expect(info.description?.length).toBeGreaterThan(20);
+    expect(info.icons?.length).toBe(4);
+    expect(info.icons?.some((i) => i.mimeType === "image/svg+xml" && i.theme === "light")).toBe(
+      true,
+    );
+    expect(info.icons?.some((i) => i.mimeType === "image/svg+xml" && i.theme === "dark")).toBe(
+      true,
+    );
+    expect(info.icons?.some((i) => i.mimeType === "image/png" && i.theme === "light")).toBe(true);
+    expect(info.icons?.some((i) => i.mimeType === "image/png" && i.theme === "dark")).toBe(true);
+
+    const instructions = client.getInstructions() ?? "";
+    expect(instructions).toContain("find_microchart");
+    expect(instructions).toContain("get_microchart");
+    expect(instructions).toContain("render_microchart");
+    expect(instructions).toContain("microcharts://charts/{slug}");
+    expect(instructions).toContain("microcharts://agent-setup");
+  });
+
+  it("negotiates MCP 2025-11-25 by default, honors 2025-06-18, and falls back on unknown future versions", async () => {
+    async function handshake(requestedVersion: string): Promise<string> {
+      const [rawClient, rawServer] = InMemoryTransport.createLinkedPair();
+      const srv = createServer();
+      await srv.connect(rawServer);
+      const reply = await new Promise<{ result?: { protocolVersion?: string } }>((resolve) => {
+        rawClient.onmessage = (msg: JSONRPCMessage) => {
+          resolve(msg as { result?: { protocolVersion?: string } });
+        };
+        void rawClient.start().then(() =>
+          rawClient.send({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "initialize",
+            params: {
+              protocolVersion: requestedVersion,
+              capabilities: {},
+              clientInfo: { name: "proto-test", version: "0.0.0" },
+            },
+          }),
+        );
+      });
+      await srv.close();
+      await rawClient.close();
+      return reply.result?.protocolVersion ?? "";
+    }
+
+    expect(await handshake("2025-11-25")).toBe("2025-11-25");
+    expect(await handshake("2025-06-18")).toBe("2025-06-18");
+    expect(await handshake("2099-01-01")).toBe("2025-11-25");
   });
 
   it("registers the three tools, each with outputSchema and read-only ToolAnnotations", async () => {
@@ -93,7 +156,7 @@ describe("mcp server", () => {
     expect(scalar.isError).toBe(true);
   });
 
-  it("serves static resources, single-chart ResourceTemplate, and URI completion", async () => {
+  it("serves static resources, single-chart ResourceTemplate, annotations, and URI completion", async () => {
     const { resources } = await client.listResources();
     const uris = resources.map((r) => r.uri);
     expect(uris).toContain("microcharts://agent-setup");
@@ -101,8 +164,24 @@ describe("mcp server", () => {
     expect(uris).toContain("microcharts://charts/sparkline");
     expect(resources.length).toBe(2 + CHARTS.length);
 
+    const byUri = new Map(resources.map((r) => [r.uri, r]));
+    expect(byUri.get("microcharts://catalog")?.annotations).toEqual({
+      audience: ["assistant"],
+      priority: 0.6,
+    });
+    expect(byUri.get("microcharts://agent-setup")?.annotations).toEqual({
+      audience: ["assistant", "user"],
+      priority: 0.9,
+    });
+    expect(byUri.get("microcharts://charts/sparkline")?.annotations).toEqual({
+      audience: ["assistant"],
+      priority: 0.8,
+    });
+
     const { resourceTemplates } = await client.listResourceTemplates();
-    expect(resourceTemplates.map((t) => t.uriTemplate)).toContain("microcharts://charts/{slug}");
+    const chartTpl = resourceTemplates.find((t) => t.uriTemplate === "microcharts://charts/{slug}");
+    expect(chartTpl).toBeDefined();
+    expect(chartTpl?.annotations).toEqual({ audience: ["assistant"], priority: 0.8 });
 
     const catalogRes = await client.readResource({ uri: "microcharts://catalog" });
     const parsedCatalog = JSON.parse(
@@ -128,7 +207,7 @@ describe("mcp server", () => {
     expect(completion.completion.values).toContain("sparkbar");
   });
 
-  it("exposes `setup-microcharts` and `choose-and-render` MCP prompts", async () => {
+  it("exposes `setup-microcharts` and `choose-and-render` prompts with completable `dataShape`", async () => {
     const { prompts } = await client.listPrompts();
     expect(prompts.map((p) => p.name).sort()).toEqual(["choose-and-render", "setup-microcharts"]);
 
@@ -144,6 +223,80 @@ describe("mcp server", () => {
     expect(text).toContain("find_microchart");
     expect(text).toContain("error budget");
     expect(text).toContain("number[]");
+
+    // Optional `dataShape` can still be omitted
+    const omitted = await client.getPrompt({
+      name: "choose-and-render",
+      arguments: { question: "revenue trend" },
+    });
+    expect((omitted.messages[0]?.content as { text?: string })?.text).toContain("revenue trend");
+
+    // Prompt completion for `dataShape`
+    const numComp = await client.complete({
+      ref: { type: "ref/prompt", name: "choose-and-render" },
+      argument: { name: "dataShape", value: "num" },
+    });
+    expect(numComp.completion.values).toContain("number[]");
+
+    const allComp = await client.complete({
+      ref: { type: "ref/prompt", name: "choose-and-render" },
+      argument: { name: "dataShape", value: "" },
+    });
+    expect(allComp.completion.values).toContain("scalar");
+    expect(allComp.completion.values).toContain("number[]");
+  });
+
+  it("appends valid 2025-06-18 `resource_link` blocks after text fallback on find and get", async () => {
+    const found = await client.callTool({
+      name: "find_microchart",
+      arguments: { question: "is it trending?", limit: 3 },
+    });
+    const foundContent = found.content as Array<{
+      type: string;
+      text?: string;
+      uri?: string;
+      name?: string;
+      mimeType?: string;
+    }>;
+    expect(foundContent[0]?.type).toBe("text");
+    const foundLinks = foundContent.filter((c) => c.type === "resource_link");
+    expect(foundLinks.length).toBeGreaterThan(0);
+    expect(foundLinks.length).toBeLessThanOrEqual(3);
+    for (const link of foundLinks) {
+      expect(link.uri).toMatch(/^microcharts:\/\/charts\/[a-z0-9-]+$/);
+      expect(link.mimeType).toBe("application/json");
+      const res = await client.readResource({ uri: link.uri! });
+      expect((res.contents[0] as { text?: string })?.text).toContain(`"slug": "${link.name}"`);
+    }
+
+    const got = await client.callTool({
+      name: "get_microchart",
+      arguments: { slug: "sparkline" },
+    });
+    const gotContent = got.content as Array<{
+      type: string;
+      uri?: string;
+      name?: string;
+      mimeType?: string;
+    }>;
+    expect(gotContent[0]?.type).toBe("text");
+    expect(gotContent[1]).toMatchObject({
+      type: "resource_link",
+      uri: "microcharts://charts/sparkline",
+      name: "sparkline",
+      mimeType: "application/json",
+    });
+    const resolved = await client.readResource({ uri: gotContent[1]!.uri! });
+    expect((resolved.contents[0] as { text?: string })?.text).toContain('"slug": "sparkline"');
+  });
+
+  it("enforces maxToolInputElements (20,000) to block oversized nested payloads", async () => {
+    const bomb = Array.from({ length: 21_000 }, (_, i) => i);
+    const res = await client.callTool({
+      name: "render_microchart",
+      arguments: { type: "sparkline", data: bomb },
+    });
+    expect(res.isError).toBe(true);
   });
 
   it("find → get → render round-trips with validated structured output (including theme/annotations)", async () => {

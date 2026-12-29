@@ -13,7 +13,8 @@ export const CHARTS: ChartEntry[] = catalog.charts;
 const bySlug = new Map(CHARTS.map((c) => [c.slug, c] as const));
 const byFlat = new Map(CHARTS.map((c) => [c.slug.replace(/-/g, ""), c] as const));
 
-function toKebab(raw: string): string {
+/** Normalize arbitrary chart name/slug input (`"Sparkline"`, `"dot_plot"`, `" MicroBox "`) → kebab-case. */
+export function toKebab(raw: string): string {
   return raw
     .trim()
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")

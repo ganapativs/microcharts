@@ -1,7 +1,8 @@
 import type { ToolSet } from "ai";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { createMicrochartsTools, microchartsTools, type MicrochartsTools } from "../src/ai-sdk";
-import { TOOL_META } from "../src/schema";
+import type { RenderResult } from "../src/render-core";
+import { findInputSchema, getInputSchema, renderInputSchema, TOOL_META } from "../src/schema";
 
 const callOpts = { toolCallId: "test-call", messages: [], context: {} };
 
@@ -86,5 +87,63 @@ describe("ai-sdk v7 toolset", () => {
     const svgOver = (overridden as { svg: string }).svg;
     expect(svgOver).toContain("<style><![CDATA[");
     expect(svgOver).toContain('data-mc-theme="light"');
+  });
+
+  it("ships schema-valid inputExamples on all three tools", () => {
+    const pairs = [
+      [microchartsTools.find_microchart.inputExamples, findInputSchema],
+      [microchartsTools.get_microchart.inputExamples, getInputSchema],
+      [microchartsTools.render_microchart.inputExamples, renderInputSchema],
+    ] as const;
+
+    for (const [examples, schema] of pairs) {
+      expect(examples?.length).toBe(2);
+      for (const ex of examples ?? []) {
+        expect(schema.safeParse(ex.input).success).toBe(true);
+      }
+    }
+  });
+
+  it("leaves toModelOutput unset by default and strips svg when compactModelOutput: true", async () => {
+    expect(microchartsTools.render_microchart.toModelOutput).toBeUndefined();
+
+    const compact = createMicrochartsTools({ compactModelOutput: true });
+    expect(typeof compact.render_microchart.toModelOutput).toBe("function");
+
+    const okInput = { type: "sparkline", data: [3, 5, 4, 8, 6, 9], props: { width: 500 } };
+    const okOutput = (await compact.render_microchart.execute!(okInput, callOpts)) as RenderResult;
+    expect(okOutput).toHaveProperty("svg");
+    const compactOk = await compact.render_microchart.toModelOutput!({
+      toolCallId: "c1",
+      input: okInput,
+      output: okOutput,
+    });
+    expect(compactOk).toEqual({
+      type: "json",
+      value: {
+        rendered: true,
+        summary: okOutput.summary,
+        mimeType: "image/svg+xml",
+        width: 500,
+        height: 20,
+        library: okOutput.library,
+        warnings: okOutput.warnings,
+      },
+    });
+    expect(JSON.stringify(compactOk)).not.toContain("<svg");
+
+    const errInput = { type: "dot-plot" };
+    const errOutput = (await compact.render_microchart.execute!(errInput, callOpts)) as {
+      error: string;
+    };
+    const compactErr = await compact.render_microchart.toModelOutput!({
+      toolCallId: "c2",
+      input: errInput,
+      output: errOutput,
+    });
+    expect(compactErr).toEqual({
+      type: "error-text",
+      value: errOutput.error,
+    });
   });
 });

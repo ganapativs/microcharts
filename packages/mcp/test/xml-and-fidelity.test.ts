@@ -91,6 +91,10 @@ describe(`strict XML well-formedness and CSS budget across all ${SVG_CHARTS.leng
         `${chart.slug} embedded CSS ${cssBytes}B exceeds 3,500B budget`,
       ).toBeLessThan(3500);
 
+      // Valid `@media print{` spacing — never `@mediaprint{`
+      expect(full.svg, `${chart.slug} emitted invalid @mediaprint`).not.toContain("@mediaprint");
+      expect(full.svg, `${chart.slug} missing valid @media print{`).toContain("@media print{");
+
       // Accessible by default
       expect(full.svg).toContain('role="img"');
       expect(full.summary.length, `${chart.slug} empty summary`).toBeGreaterThan(0);
@@ -198,5 +202,102 @@ describe(`strict XML well-formedness and CSS budget across all ${SVG_CHARTS.leng
       expect(r.summary).toContain("Metric");
       expect(r.summary).toContain("Range 1 to 3");
     }
+  });
+
+  it("retains :where(...) and :is(...) rules across trace-fold, partition-strip, segmented-bar, shift-histogram, bias-strip, and mono/eink", async () => {
+    const bySlug = new Map(STABLE_CHARTS.map((c) => [c.slug, c]));
+
+    const [traceFold, partitionStrip, segmentedBar, shiftHist, biasStrip, monoBar, einkBar] =
+      await Promise.all([
+        renderChart({ type: "trace-fold", props: bySlug.get("trace-fold")!.sample }),
+        renderChart({ type: "partition-strip", props: bySlug.get("partition-strip")!.sample }),
+        renderChart({ type: "segmented-bar", props: bySlug.get("segmented-bar")!.sample }),
+        renderChart({ type: "shift-histogram", props: bySlug.get("shift-histogram")!.sample }),
+        renderChart({ type: "bias-strip", props: bySlug.get("bias-strip")!.sample }),
+        renderChart({
+          type: "segmented-bar",
+          props: bySlug.get("segmented-bar")!.sample,
+          preset: "mono",
+        }),
+        renderChart({
+          type: "segmented-bar",
+          props: bySlug.get("segmented-bar")!.sample,
+          preset: "eink",
+        }),
+      ]);
+
+    // trace-fold: rx:.5, --mc-on-fill, forced-colors Canvas text
+    expect(traceFold.svg).toContain("rx:.5");
+    expect(traceFold.svg).toContain("var(--mc-on-fill)");
+    expect(traceFold.svg).toContain("fill:Canvas");
+
+    // partition-strip: rx:.5, --mc-on-fill, --mc-on-cat-1..6, forced-colors Canvas text
+    expect(partitionStrip.svg).toContain("rx:.5");
+    expect(partitionStrip.svg).toContain("var(--mc-on-fill)");
+    expect(partitionStrip.svg).toContain("fill:Canvas");
+    const part6 = await renderChart({
+      type: "partition-strip",
+      data: [
+        { label: "A", value: 20 },
+        { label: "B", value: 20 },
+        { label: "C", value: 18 },
+        { label: "D", value: 16 },
+        { label: "E", value: 14 },
+        { label: "F", value: 12 },
+      ],
+      props: { width: 240 },
+    });
+    for (let k = 1; k <= 6; k++) {
+      expect(part6.svg, `partition-strip missing --mc-on-cat-${k}`).toContain(`--mc-on-cat-${k}`);
+    }
+
+    // segmented-bar retains --mc-on-cat-1..5 and forced-colors Canvas text
+    const seg5 = await renderChart({
+      type: "segmented-bar",
+      data: [
+        { label: "A", value: 20 },
+        { label: "B", value: 20 },
+        { label: "C", value: 20 },
+        { label: "D", value: 20 },
+        { label: "E", value: 20 },
+      ],
+      props: { label: "percent", maxSegments: 6, width: 240 },
+    });
+    for (let k = 1; k <= 5; k++) {
+      expect(seg5.svg, `segmented-bar missing --mc-on-cat-${k}`).toContain(`--mc-on-cat-${k}`);
+    }
+    expect(seg5.svg).toContain("fill:Canvas");
+    expect(segmentedBar.svg).toContain("var(--mc-cat-1)");
+
+    // shift-histogram & bias-strip retain `:is(path,line,polyline)[data-mc-ink=accent]`
+    expect(shiftHist.svg).toContain(":is(path,line,polyline)[data-mc-ink=accent]");
+    expect(biasStrip.svg).toContain(":is(path,line,polyline)[data-mc-ink=accent]");
+
+    // mono & eink standalone SVGs retain segment separator hairlines (`paint-order:stroke`)
+    // scoped directly to `.mc-root[data-mc-preset=...]`
+    expect(monoBar.svg).toContain(":where(.mc-root[data-mc-preset=mono] [data-mc-cat])");
+    expect(monoBar.svg).toContain("paint-order:stroke");
+    expect(einkBar.svg).toContain(":where(.mc-root[data-mc-preset=eink] [data-mc-cat])");
+    expect(einkBar.svg).toContain("paint-order:stroke");
+  });
+
+  it("scopes embedded <style> root selectors by preset and custom accent so inline SVGs never collide", async () => {
+    const [editorial, vivid, accentA, accentB] = await Promise.all([
+      renderChart({ type: "sparkline", data: [1, 3, 2, 5], preset: "editorial" }),
+      renderChart({ type: "sparkline", data: [1, 3, 2, 5], preset: "vivid" }),
+      renderChart({ type: "sparkline", data: [1, 3, 2, 5], accent: "#7c3aed" }),
+      renderChart({ type: "sparkline", data: [1, 3, 2, 5], accent: "#0d9488" }),
+    ]);
+
+    expect(editorial.svg).toContain(":where(.mc-root)[data-mc-preset=editorial]{");
+    expect(vivid.svg).toContain(":where(.mc-root)[data-mc-preset=vivid]{");
+
+    const clsA = /\bmc-a-[a-z0-9]+\b/.exec(accentA.svg)?.[0];
+    const clsB = /\bmc-a-[a-z0-9]+\b/.exec(accentB.svg)?.[0];
+    expect(clsA).toBeTruthy();
+    expect(clsB).toBeTruthy();
+    expect(clsA).not.toBe(clsB);
+    expect(accentA.svg).toContain(`:where(.mc-root).${clsA}{`);
+    expect(accentB.svg).toContain(`:where(.mc-root).${clsB}{`);
   });
 });

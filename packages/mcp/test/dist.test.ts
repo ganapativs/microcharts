@@ -1,9 +1,11 @@
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, describe, expect, it } from "vitest";
+import { MCP_VERSION } from "../src/version";
 
 /**
  * The published artifact, not the sources. Every other suite imports `src/`, so
@@ -86,4 +88,50 @@ describe.skipIf(!built)("the built stdio server", () => {
       "render_microchart",
     ]);
   }, 30_000);
+
+  it("supports --version / -v and --help / -h before attaching stdio transport", () => {
+    for (const flag of ["--version", "-v"]) {
+      const out = execFileSync(process.execPath, [cli, flag], { encoding: "utf8" });
+      expect(out.trim()).toBe(MCP_VERSION);
+    }
+
+    for (const flag of ["--help", "-h"]) {
+      const out = execFileSync(process.execPath, [cli, flag], { encoding: "utf8" });
+      expect(out).toContain("microcharts-mcp");
+      expect(out).toContain("find_microchart");
+      expect(out).toContain("https://microcharts.dev/docs/mcp");
+    }
+  });
+
+  it("exits cleanly with code 0 on stdin EOF and on SIGTERM", async () => {
+    // 1. Stdin EOF shutdown
+    const eofCode = await new Promise<number | null>((resolveExit, rejectExit) => {
+      const child = spawn(process.execPath, [cli], { stdio: ["pipe", "pipe", "pipe"] });
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        rejectExit(new Error("CLI did not exit on stdin EOF"));
+      }, 5000);
+      child.on("exit", (code) => {
+        clearTimeout(timer);
+        resolveExit(code);
+      });
+      child.stdin.end();
+    });
+    expect(eofCode).toBe(0);
+
+    // 2. SIGTERM graceful shutdown
+    const termCode = await new Promise<number | null>((resolveExit, rejectExit) => {
+      const child = spawn(process.execPath, [cli], { stdio: ["pipe", "pipe", "pipe"] });
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        rejectExit(new Error("CLI did not exit on SIGTERM"));
+      }, 5000);
+      child.on("exit", (code) => {
+        clearTimeout(timer);
+        resolveExit(code);
+      });
+      setTimeout(() => child.kill("SIGTERM"), 200);
+    });
+    expect(termCode).toBe(0);
+  }, 15_000);
 });

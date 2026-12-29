@@ -50,11 +50,6 @@ export function discoverAnnotationHosts(repoRoot: string): string[] {
   return hosts.sort();
 }
 
-function main(): void {
-  // Handled in async wrapper below.
-}
-void main;
-
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Chart metadata — the registry's pure-JSON snapshot (already guard-tested).
   const registry = JSON.parse(

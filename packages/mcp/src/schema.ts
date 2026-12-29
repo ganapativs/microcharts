@@ -121,7 +121,7 @@ export const TOOL_META = {
     description:
       "Rank microcharts chart types against a plain-language question about data " +
       '("is it trending?", "error budget", "part to whole", "pie chart"). Returns ' +
-      "candidates with the reason each matched, including honest replacements for " +
+      "candidates with the reason each matched, including in-catalog replacements for " +
       "excluded types (pie, gauge, violin, waffle, battery). Start here when you know " +
       "the question, not the chart.",
   },

@@ -1,16 +1,4 @@
-import { STABLE_CHARTS } from "./catalog";
-
-/** Normalize arbitrary chart name/slug input (`"Sparkline"`, `"dot_plot"`, `" MicroBox "`) → kebab-case. */
-function normalizeSlug(raw: string): string {
-  return raw
-    .trim()
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase()
-    .replace(/[\s_/]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+import { STABLE_CHARTS, toKebab } from "./catalog";
 
 /** Alphanumeric-only canonical key (`"SparkBar"`, `"spark-bar"`, `"spark_bar"` → `"sparkbar"`). */
 function flatSlug(raw: string): string {
@@ -187,7 +175,7 @@ function suggestSlugs(raw: string, limit = 3): SlugSuggestion {
     };
   }
 
-  const norm = normalizeSlug(raw);
+  const norm = toKebab(raw);
   const scored: { slug: string; score: number }[] = [];
   for (const c of STABLE_CHARTS) {
     const cFlat = flatSlug(c.slug);

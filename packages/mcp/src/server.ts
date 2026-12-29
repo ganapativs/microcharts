@@ -1,3 +1,4 @@
+import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { AGENT_SETUP } from "./agent-setup.generated";
@@ -24,14 +25,57 @@ const READ_ONLY_ANNOTATIONS = {
   openWorldHint: false,
 } as const;
 
+const SERVER_ICONS = [
+  {
+    src: "https://microcharts.dev/brand/mark.svg",
+    mimeType: "image/svg+xml",
+    sizes: ["any"],
+    theme: "light" as const,
+  },
+  {
+    src: "https://microcharts.dev/brand/mark-dark.svg",
+    mimeType: "image/svg+xml",
+    sizes: ["any"],
+    theme: "dark" as const,
+  },
+  {
+    src: "https://microcharts.dev/brand/png/mark-256.png",
+    mimeType: "image/png",
+    sizes: ["256x256"],
+    theme: "light" as const,
+  },
+  {
+    src: "https://microcharts.dev/brand/png/mark-dark-512.png",
+    mimeType: "image/png",
+    sizes: ["512x512"],
+    theme: "dark" as const,
+  },
+];
+
+const DATA_SHAPES: readonly string[] = [
+  "scalar",
+  ...Array.from(new Set(CHARTS.map((c) => c.dataShape))).sort(),
+];
+
 export function createServer(): McpServer {
   const server = new McpServer(
-    { name: "microcharts", version: MCP_VERSION },
     {
+      name: "microcharts",
+      title: "microcharts MCP",
+      version: MCP_VERSION,
+      description:
+        "Find, wire, and render microcharts — word-sized React charts with generated alt text.",
+      websiteUrl: "https://microcharts.dev/docs/mcp",
+      icons: SERVER_ICONS,
+    },
+    {
+      maxToolInputElements: 20_000,
       instructions:
-        "microcharts renders word-sized charts. Use find_microchart to pick a " +
-        "chart for a question, get_microchart to see its props and a runnable " +
-        "example, and render_microchart to get a finished SVG with alt text. " +
+        "microcharts renders word-sized charts. Workflow: call find_microchart to pick a " +
+        "chart for a question, get_microchart for exact dataShape, gotchas, " +
+        "maxWidth/maxHeight, and a runnable sample, then render_microchart to get a " +
+        "standalone SVG with generated alt text. Single-chart specs also live at " +
+        "microcharts://charts/{slug} and project setup at microcharts://agent-setup. " +
         `This server snapshots @microcharts/react ${LIBRARY_VERSION}.`,
     },
   );
@@ -50,7 +94,17 @@ export function createServer(): McpServer {
         ...(limit ? { limit } : {}),
       });
       return {
-        content: [{ type: "text", text: JSON.stringify(results, null, 2) }],
+        content: [
+          { type: "text" as const, text: JSON.stringify(results, null, 2) },
+          ...results.map((r) => ({
+            type: "resource_link" as const,
+            uri: `microcharts://charts/${r.slug}`,
+            name: r.slug,
+            title: r.name,
+            description: r.tagline,
+            mimeType: "application/json",
+          })),
+        ],
         structuredContent: { results },
       };
     },
@@ -69,7 +123,17 @@ export function createServer(): McpServer {
       if (!result)
         return { content: [{ type: "text", text: unknownChartMessage(slug) }], isError: true };
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [
+          { type: "text" as const, text: JSON.stringify(result, null, 2) },
+          {
+            type: "resource_link" as const,
+            uri: `microcharts://charts/${result.slug}`,
+            name: result.slug,
+            title: result.name,
+            description: result.tagline,
+            mimeType: "application/json",
+          },
+        ],
         structuredContent: result as unknown as Record<string, unknown>,
       };
     },
@@ -112,6 +176,7 @@ export function createServer(): McpServer {
       title: "microcharts catalog",
       description: "Every chart type with metadata, props, and the library version stamp.",
       mimeType: "application/json",
+      annotations: { audience: ["assistant"], priority: 0.6 },
     },
     (uri) => ({
       contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(catalog) }],
@@ -125,6 +190,7 @@ export function createServer(): McpServer {
       title: "microcharts agent setup",
       description: "The canonical prompt for wiring microcharts into a codebase.",
       mimeType: "text/markdown",
+      annotations: { audience: ["assistant", "user"], priority: 0.9 },
     },
     (uri) => ({
       contents: [{ uri: uri.href, mimeType: "text/markdown", text: AGENT_SETUP }],
@@ -155,6 +221,7 @@ export function createServer(): McpServer {
       description:
         "Wiring detail, props, gotchas, example, and render sample for one chart by slug.",
       mimeType: "application/json",
+      annotations: { audience: ["assistant"], priority: 0.8 },
     },
     (uri, variables) => {
       const slug = Array.isArray(variables.slug)
@@ -199,10 +266,16 @@ export function createServer(): McpServer {
         "Guided workflow: find the best microchart for a data question, inspect its props, and render it to SVG.",
       argsSchema: {
         question: z.string().describe("What the data needs to show, in plain language."),
-        dataShape: z
-          .string()
-          .optional()
-          .describe('Optional data shape filter, e.g. "number[]" or "{label,value}[]".'),
+        dataShape: completable(
+          z
+            .string()
+            .optional()
+            .describe('Optional data shape filter, e.g. "number[]" or "{label,value}[]".'),
+          (value) => {
+            const needle = (value ?? "").toLowerCase().replace(/\s+/g, "");
+            return DATA_SHAPES.filter((s) => s.toLowerCase().replace(/\s+/g, "").includes(needle));
+          },
+        ),
       },
     },
     ({ question, dataShape }) => ({

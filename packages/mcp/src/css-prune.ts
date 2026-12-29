@@ -9,23 +9,92 @@ export interface EmbedCssOptions {
   preset?: ThemePresetName | undefined;
   /** Compiled `defineTheme()` light/dark token overrides when custom `accent` is set. */
   accentVars?: { light: Record<string, string>; dark: Record<string, string> } | undefined;
+  /** Short deterministic class added to the root element when custom `accent` is set. */
+  accentClass?: string | undefined;
+}
+
+/** Split top-level comma-separated list respecting `(...)`, `[...]`, quotes. */
+function splitTopLevelComma(text: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  let paren = 0;
+  let bracket = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === '"' || ch === "'") {
+      const q = ch;
+      i++;
+      while (i < text.length) {
+        if (text[i] === "\\") i += 2;
+        else if (text[i] === q) break;
+        else i++;
+      }
+      continue;
+    }
+    if (ch === "(") paren++;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+    else if (ch === "[") bracket++;
+    else if (ch === "]") bracket = Math.max(0, bracket - 1);
+    else if (ch === "," && paren === 0 && bracket === 0) {
+      const s = text.slice(start, i).trim();
+      if (s) parts.push(s);
+      start = i + 1;
+    }
+  }
+  const last = text.slice(start).trim();
+  if (last) parts.push(last);
+  return parts;
 }
 
 /**
- * Check whether a CSS selector can match any element in `markup`.
- *
- * Conservative: returns `true` whenever a selector *might* match, and `false`
- * only when a required class, attribute, or element tag is provably absent from
- * the rendered markup. Keeps visual output 100% lossless while pruning ~90-96%
- * of unused rules.
+ * Extract top-level `:where(...)` and `:is(...)` inner lists and strip
+ * `:where(...)`, `:is(...)`, and `:not(...)` from the outer selector string so
+ * flat token/tag/attribute checks never AND across alternative branches or
+ * match tags inside `:is(...)` / `:not(...)`.
  */
-function selectorMatchesMarkup(selector: string, markup: string): boolean {
-  // Always keep root-only rules (`:where(.mc-root)`).
-  if (selector === ":where(.mc-root)") return true;
+function extractFunctionalPseudo(selector: string): { outer: string; groups: string[] } {
+  let outer = "";
+  const groups: string[] = [];
+  let i = 0;
+  while (i < selector.length) {
+    const m = /^:(where|is|not)\(/.exec(selector.slice(i));
+    if (m) {
+      const kind = m[1]!;
+      const openIdx = i + m[0].length - 1;
+      let depth = 1;
+      let j = openIdx + 1;
+      while (j < selector.length && depth > 0) {
+        const ch = selector[j]!;
+        if (ch === '"' || ch === "'") {
+          const q = ch;
+          j++;
+          while (j < selector.length) {
+            if (selector[j] === "\\") j += 2;
+            else if (selector[j] === q) {
+              j++;
+              break;
+            } else j++;
+          }
+          continue;
+        }
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        j++;
+      }
+      const inner = selector.slice(openIdx + 1, j - 1);
+      if (kind === "where" || kind === "is") groups.push(inner);
+      outer += " ";
+      i = j;
+      continue;
+    }
+    outer += selector[i]!;
+    i++;
+  }
+  return { outer, groups };
+}
 
-  // Strip `:where(` wrappers for token inspection, keeping `:is(...)` intact.
-  const s = selector;
-
+/** Match a flat selector fragment (no `:where` / `:is` / `:not` groups remaining). */
+function matchesFlatTokens(s: string, markup: string): boolean {
   // 1. Class checks (other than `.mc-root`, which every SVG root carries).
   const classes = s.match(/\.mc-[a-z0-9-]+/g);
   if (classes) {
@@ -60,21 +129,43 @@ function selectorMatchesMarkup(selector: string, markup: string): boolean {
     if (!markup.includes('height="0.')) return false;
   }
 
-  // 5. `:is(tag1,tag2,...)` element sets.
-  const isGroups = s.matchAll(/:is\(([^)]+)\)/g);
-  for (const m of isGroups) {
-    const tags = m[1]!.split(",").map((t) => t.trim());
-    if (tags.every((t) => /^[a-z]+$/.test(t))) {
-      if (!tags.some((t) => markup.includes(`<${t}`))) return false;
-    }
-  }
-
-  // 6. Direct element tag tokens after combinator/space/open-paren (e.g. `text`, `rect`, `line`, `circle`, `path`).
+  // 5. Direct element tag tokens (at start or after combinator/space).
   const tagMatches = s.matchAll(
-    /(?:[\s(+>])(text|rect|line|circle|path|polyline|ellipse|polygon)(?=[\s[:.)+>,]|$)/g,
+    /(?:^|[\s(+>~,])(text|rect|line|circle|path|polyline|ellipse|polygon)(?=[\s[:.)+>~,]|$)/g,
   );
   for (const m of tagMatches) {
     if (!markup.includes(`<${m[1]!}`)) return false;
+  }
+
+  return true;
+}
+
+/**
+ * Check whether a CSS selector can match any element in `markup`.
+ *
+ * Conservative: returns `true` whenever a selector *might* match, and `false`
+ * only when a required class, attribute, or element tag is provably absent from
+ * the rendered markup. Evaluates comma-separated `:where(...)` / `:is(...)`
+ * branch lists with OR semantics so multi-chart and multi-tag selectors never
+ * get dropped.
+ */
+function selectorMatchesMarkup(selector: string, markup: string): boolean {
+  const trimmed = selector.trim();
+  if (!trimmed || trimmed === ":where(.mc-root)") return true;
+
+  const topBranches = splitTopLevelComma(trimmed);
+  if (topBranches.length > 1) {
+    return topBranches.some((b) => selectorMatchesMarkup(b, markup));
+  }
+
+  const { outer, groups } = extractFunctionalPseudo(trimmed);
+  if (!matchesFlatTokens(outer, markup)) return false;
+
+  for (const inner of groups) {
+    const branches = splitTopLevelComma(inner);
+    if (branches.length > 0 && !branches.some((b) => selectorMatchesMarkup(b, markup))) {
+      return false;
+    }
   }
 
   return true;
@@ -186,16 +277,17 @@ export function buildEmbeddedCss(
   }
 
   // 5. Emit scoped token declarations so multiple embedded SVGs on one HTML page
-  //    never overwrite each other's themes.
-  const rootSel = opts.isSvg
-    ? opts.theme === "dark"
-      ? ":where(.mc-root[data-mc-theme=dark])"
-      : opts.theme === "light"
-        ? ":where(.mc-root[data-mc-theme=light])"
-        : ":where(.mc-root)"
+  //    with different theme/preset/accent values never collide.
+  const baseRoot = opts.isSvg
+    ? ":where(.mc-root)"
     : markup.includes("mc-token-confidence")
       ? ":where(.mc-token-confidence)"
       : ":where(.mc-delta)";
+  let rootSel = baseRoot;
+  if (opts.theme === "dark") rootSel += "[data-mc-theme=dark]";
+  else if (opts.theme === "light") rootSel += "[data-mc-theme=light]";
+  if (opts.preset) rootSel += `[data-mc-preset=${opts.preset}]`;
+  if (opts.accentClass) rootSel += `.${opts.accentClass}`;
 
   const chunks: string[] = [];
 
@@ -227,7 +319,7 @@ export function buildEmbeddedCss(
     if (r.media !== openMedia) {
       closeMedia();
       if (r.media !== undefined) {
-        chunks.push(`@media${r.media}{`);
+        chunks.push(`@media ${r.media}{`);
         openMedia = r.media;
       }
     }
