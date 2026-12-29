@@ -30,3 +30,46 @@
 
 /manifest.webmanifest
   Cache-Control: public, max-age=86400
+
+# Machine-readable agent & discovery surfaces — cached at the edge with SWR.
+/llms.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/llms-full.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/catalog.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/catalog.schema.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/openapi.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/api/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/.well-known/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/rss.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/*.md
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/charts/*.md
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/examples/*.md
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/docs/*.md
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/docs/charts/*.md
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

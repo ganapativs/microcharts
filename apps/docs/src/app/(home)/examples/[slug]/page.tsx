@@ -16,7 +16,7 @@ export async function generateMetadata(props: PageProps<"/examples/[slug]">): Pr
   if (!app) return {};
   return docsMeta({
     title: `${app.name} — a microcharts example`,
-    description: app.story,
+    description: app.metaDescription,
     path: `/examples/${app.slug}`,
     markdown: `/examples/${app.slug}.md`,
     image: `/og/examples/${app.slug}/image.png`,

@@ -31,7 +31,9 @@ import {
   VsMuiXTable,
   VsReactSparklinesTable,
   VsRechartsTable,
+  VsShadcnChartsTable,
   VsTanstackChartsTable,
+  VsTremorTable,
   VsVisxTable,
 } from "@/components/ui/choose-facts";
 
@@ -96,6 +98,8 @@ export function getGuideMDXComponents(components?: MDXComponents) {
     VsMuiXTable,
     VsVisxTable,
     VsTanstackChartsTable,
+    VsShadcnChartsTable,
+    VsTremorTable,
     TanstackChartGzip,
     TanstackVendorGzip,
     TanstackSvgNodes,

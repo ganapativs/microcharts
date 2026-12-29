@@ -21,7 +21,7 @@ import {
   jsonLdScript,
   techArticleJsonLd,
 } from "@/lib/jsonld";
-import { docLastModified } from "@/lib/doc-dates";
+import { docFirstPublished, docLastModified } from "@/lib/doc-dates";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
@@ -59,6 +59,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             url,
             headline: page.data.title,
             description: page.data.description ?? "",
+            datePublished: docFirstPublished(page.path),
             dateModified: docLastModified(page.path),
             image: abs(getPageImage(page).url),
           }),

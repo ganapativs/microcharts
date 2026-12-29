@@ -56,7 +56,14 @@ describe.skipIf(!hasBuild)("the built agent surface", () => {
   it("ships every path the OpenAPI document advertises", () => {
     const doc = buildOpenApi();
     const missing = Object.keys(doc.paths)
-      .map((path) => path.replace("{slug}", STABLE_CHARTS[0].slug))
+      .map((path) =>
+        path
+          .replace("{collection}", COLLECTIONS[0].key)
+          .replace(
+            "{slug}",
+            path.startsWith("/examples/") ? SHOWCASE[0].slug : STABLE_CHARTS[0].slug,
+          ),
+      )
       .filter((path) => !resolves(path));
     expect(missing).toEqual([]);
   });

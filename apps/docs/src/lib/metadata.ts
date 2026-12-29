@@ -45,7 +45,11 @@ export function docsMeta({
     metadataBase: new URL(SITE.url),
     alternates: {
       canonical: url,
-      ...(markdown ? { types: { "text/markdown": abs(markdown) } } : {}),
+      types: {
+        "application/atom+xml": [{ url: abs("/rss.xml"), title: `${SITE.name} releases` }],
+        "text/plain": [{ url: abs("/llms.txt"), title: `${SITE.name} for LLMs` }],
+        ...(markdown ? { "text/markdown": abs(markdown) } : {}),
+      },
     },
     robots: noindex
       ? { index: false, follow: false }

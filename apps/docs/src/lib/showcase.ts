@@ -21,6 +21,8 @@ export type ShowcaseApp = {
   name: string;
   /** the one-line story this app proves */
   blurb: string;
+  /** concise 110–160 char meta description for search and social cards */
+  metaDescription: string;
   /** a two-sentence expansion for the detail page */
   story: string;
   /** mono capability tag — the library feature it demonstrates */
@@ -39,6 +41,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "cortex",
     name: "Cortex",
     blurb: "An eval console that reads a model's answer through the model's own confidence.",
+    metaDescription:
+      "Cortex is an AI eval console built with @microcharts/react, pairing token-confidence spans, calibration strips, and confusion grids on live output.",
     story:
       "Every screen is built out of the model's own eval output: token-confidence spans over the answer text, calibration strips beside it, a confusion grid for the run as a whole. A reviewer can see where the model was unsure without reading a number.",
     tag: "the AI story",
@@ -76,6 +80,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     name: "Pulse",
     blurb:
       "Product analytics rendered in Server Components. Static routes ship no chart JS at all.",
+    metaDescription:
+      "Pulse is a React Server Components product analytics app built with @microcharts/react, rendering funnels, cohorts, and series with zero client JS.",
     story:
       "Dozens of series, funnels and cohort triangles, all drawn on the server. Hydration happens only on the screens where a reader reaches in to scrub something, so most of the app arrives as HTML and stays that way.",
     tag: "RSC · zero client JS",
@@ -125,6 +131,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "ledger",
     name: "Ledger",
     blurb: "A night-session trading terminal where the marks redraw as quotes tick.",
+    metaDescription:
+      "Ledger is a live trading terminal built with interactive @microcharts/react charts: OHLC candles, depth wedges, and order-flow marks as quotes tick.",
     story:
       "Every chart here is the interactive entry: OHLC candles, depth wedges and order-flow marks that draw on as quotes arrive, each one driven by a single pointer listener and the shared animate engine. It is the densest app of the seven, and the one that spends the most on interaction.",
     tag: "interactive + animate",
@@ -164,6 +172,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "dispatch",
     name: "Dispatch",
     blurb: "A print magazine where the charts sit inside the sentences, as typography.",
+    metaDescription:
+      "Dispatch is a print-style magazine built with @microcharts/react's editorial preset, seating sparklines and dumbbells right on the text baseline.",
     story:
       "The editorial preset and the inline seat let a sparkline or a dumbbell stand on the baseline like a letter rather than sit in a box beside the text. Nothing in the issue is captioned, because nothing in it is a figure.",
     tag: "inline · editorial preset",
@@ -198,6 +208,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "shipyard",
     name: "Shipyard",
     blurb: "A grayscale service-health console where color is spent only on meaning.",
+    metaDescription:
+      "Shipyard is a service-health console built with @microcharts/react's mono preset, keeping marks neutral until error budgets or burn charts alert.",
     story:
       "The mono preset holds every mark neutral until something needs to speak. An error budget going red or a burn-down falling behind is the only color on the screen, which is what makes it readable at three in the morning.",
     tag: "mono preset",
@@ -234,6 +246,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "vitals",
     name: "Vitals",
     blurb: "A gentle health almanac on cream stock, where a year of sleep fits on one page.",
+    metaDescription:
+      "Vitals is a personal health almanac built with @microcharts/react, rendering a year of sleep stages, activity, and streaks with categorical palettes.",
     story:
       "Sleep stages, activity and streaks, printed at almanac scale on cream stock. Per-instance categorical palettes keep a night's stages apart without ever moving the valence hues, so up is still good and down is still bad.",
     tag: "categorical palette",
@@ -273,6 +287,8 @@ export const SHOWCASE: ShowcaseApp[] = [
     slug: "atlas",
     name: "Atlas",
     blurb: "Housing-market intelligence, dense enough that every table cell carries its own chart.",
+    metaDescription:
+      "Atlas is a housing-market dashboard built with @microcharts/react and defineTheme, placing heat cells, dumbbells, and slopes inside every table row.",
     story:
       "Regional price and supply data on limestone stock, under a custom ink theme. One accent, run through defineTheme, derives the whole color-blind-safe palette and its dark twin, and the tables lean on it hard: heat cells, dumbbells and slopes sit inside the rows rather than beside them.",
     tag: "custom ink theme",

@@ -122,3 +122,37 @@ export const CHART_JS = {
   runtimeDeps: 1,
   measuredAt: "2026-07-21",
 } as const;
+
+/** shadcn/ui Charts — copy-paste `components/ui/chart.tsx` wrapper over
+ *  Recharts. Users install `recharts` directly and own the thin theming/tooltip
+ *  wrapper in their repo. Recharts baseline measured 2026-12-29 via esbuild
+ *  minify+gzip on `recharts@3.9.2` with react external. */
+export const SHADCN_CHARTS = {
+  name: "shadcn/ui Charts",
+  underlyingPkg: "recharts",
+  rechartsVersion: "3.9.2",
+  /** `LineChart + Line + ResponsiveContainer` (bare sparkline core), react external. */
+  minimalLineGzipKb: 93.1,
+  /** `LineChart + Line + Tooltip + ResponsiveContainer` (standard shadcn chart), react external. */
+  withTooltipGzipKb: 102.4,
+  rechartsRuntimeDeps: 11,
+  measuredAt: "2026-12-29",
+  docs: "https://ui.shadcn.com/docs/components/chart",
+} as const;
+
+/** Tremor — available as the legacy `@tremor/react` npm package (barrel export
+ *  bundling Recharts v2, Headless UI, Floating UI, date-fns, react-day-picker)
+ *  and as Tremor Raw copy-paste components over Tailwind + Recharts. Both
+ *  measured 2026-12-29 via esbuild minify+gzip, react external. */
+export const TREMOR = {
+  name: "Tremor",
+  pkg: "@tremor/react",
+  version: "3.18.7",
+  /** `import { SparkLineChart } from "@tremor/react"` (barrel without sideEffects:false). */
+  pkgSparklineGzipKb: 243.9,
+  /** Tremor Raw `SparkAreaChart` Recharts core (`AreaChart + Area + ResponsiveContainer`, recharts 2.15.4). */
+  rawSparklineCoreGzipKb: 110.0,
+  pkgRuntimeDeps: 7,
+  measuredAt: "2026-12-29",
+  docs: "https://tremor.so/docs/visualizations/spark-chart",
+} as const;

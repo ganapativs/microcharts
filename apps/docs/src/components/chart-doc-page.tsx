@@ -15,7 +15,7 @@ import { gitConfig } from "@/lib/shared";
 import { docsMeta } from "@/lib/metadata";
 import { abs } from "@/lib/site";
 import { breadcrumbJsonLd, jsonLdScript, techArticleJsonLd } from "@/lib/jsonld";
-import { docLastModified } from "@/lib/doc-dates";
+import { docFirstPublished, docLastModified } from "@/lib/doc-dates";
 import { ChartSlugProvider } from "@/components/charts/chart-slug-context";
 import { RelatedCharts } from "@/components/charts/related-charts";
 import { getChart } from "@/lib/charts/entries";
@@ -139,6 +139,7 @@ export async function ChartDocPage({ slug }: { slug: string[] }) {
             url,
             headline: page.data.title,
             description: page.data.description ?? "",
+            datePublished: docFirstPublished(page.path),
             dateModified: docLastModified(page.path),
             image: abs(getPageImage(page).url),
           }),
