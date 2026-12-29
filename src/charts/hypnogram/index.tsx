@@ -210,6 +210,7 @@ export function Hypnogram(props: HypnogramProps): ReactNode {
           d={rowY.map((y) => `M${round2(gutter + 1)} ${y}H${chartSide(width) - 1}`).join("")}
           fill="none"
           stroke="var(--mc-neutral)"
+          data-mc-ink="muted"
           strokeOpacity={0.16}
           data-mc-w="hair"
         />
@@ -264,6 +265,7 @@ export function Hypnogram(props: HypnogramProps): ReactNode {
               d={geo.connectors}
               fill="none"
               stroke="var(--mc-neutral)"
+              data-mc-ink="muted"
               strokeOpacity={0.5}
               data-mc-w="tick"
             />
@@ -281,6 +283,7 @@ export function Hypnogram(props: HypnogramProps): ReactNode {
               d={hPath(emphRuns)}
               fill="none"
               stroke="var(--mc-accent)"
+              data-mc-ink="accent"
               strokeLinecap="round"
               data-mc-w="heavy"
             />

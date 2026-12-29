@@ -12,6 +12,7 @@ import { makeUnitFormatter } from "../../core/format.js";
 import { CHIP, named, fillFor, useScalarActive, wrap } from "../../shared/interactive.js";
 import type { MicroDatum } from "../../shared/interactive.js";
 import { usePrefersReducedMotion, useInViewport } from "../../shared/motion.js";
+import { useEntrance } from "../../shared/motion-gate.js";
 import { EN_BREATHING_DOT, type BreathingDotStrings } from "../../core/strings-breathing-dot.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import { breathingDotGeometry } from "./geometry.js";
@@ -23,6 +24,14 @@ import {
 
 export interface InteractiveBreathingDotProps extends BreathingDotProps {
   strings?: BreathingDotStrings;
+  /**
+   * Opt-in entrance motion (default `false`): the dot pops in (fade + scale)
+   * when the chart first mounts client-side — a whole-svg animation, so it
+   * never collides with the continuous pulse this entry already drives.
+   * Inert on the server and on hydrated server HTML; `prefers-reduced-motion`
+   * always wins.
+   */
+  animate?: boolean;
   /**
    * Show the floating level chip on hover/focus (default `true`). `false`
    * suppresses only the chip — the announcement and `onSelect` are untouched.
@@ -55,6 +64,7 @@ export function BreathingDot(props: InteractiveBreathingDotProps): React.ReactNo
     strings = EN_BREATHING_DOT,
     title,
     summary,
+    animate = false,
     readout = true,
     onActive,
     onSelect,
@@ -66,6 +76,7 @@ export function BreathingDot(props: InteractiveBreathingDotProps): React.ReactNo
   const geo = breathingDotGeometry({ value, size, thresholds, pad: 1 });
   const reduced = usePrefersReducedMotion();
   const [wrapRef, inView] = useInViewport<HTMLSpanElement>();
+  useEntrance(wrapRef, "pop", animate);
   const [announced, setAnnounced] = useState("");
   const prevBand = useRef<number | null>(null);
   const mounted = useRef(false);

@@ -92,7 +92,7 @@ describe("interactive <TokenConfidence> children", () => {
     // …and a title (or an explicit summary) puts the name back.
     const named = await render(<TokenConfidence data={SENT} summary={false} title="Answer" />);
     const namedHost = named.container.querySelector(".mc-tc-live") as HTMLElement;
-    expect(namedHost.getAttribute("role")).toBe("img");
+    expect(namedHost.getAttribute("role")).toBe("group");
     expect(namedHost.getAttribute("aria-label")).toBe("Answer");
     expect(namedHost.querySelector('[tabindex="0"]')).not.toBeNull();
   });

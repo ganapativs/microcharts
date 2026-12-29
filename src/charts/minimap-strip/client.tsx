@@ -3,11 +3,11 @@
 // window; ←/→ nudge 5% (Shift 20%). The window maps linearly to the domain — no
 // fisheye. Hover/focus/drag floats the window's own range as a chip, so
 // edges the slider reports to assistive tech are visible too.
-import { useCallback, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { makeFormatter, makePercentFormatter } from "../../core/format.js";
 import { CHIP, fillFor, wrap } from "../../shared/interactive.js";
 import { useEntrance } from "../../shared/motion-gate.js";
-import { LiveRegion } from "../../shared/live-region.js";
+import { LiveRegion, useAnnounceOnChange } from "../../shared/live-region.js";
 import { EN_MINIMAP } from "../../core/strings-minimap.js";
 import {
   DEFAULT_HEIGHT,
@@ -66,6 +66,7 @@ export function MinimapStrip(props: InteractiveMinimapProps): React.ReactNode {
   const hostRef = useRef<HTMLSpanElement>(null);
   useEntrance(hostRef, "wipe", animate);
   const [open, setOpen] = useState(false);
+  const grabOffsetRef = useRef<number | null>(null);
 
   const domain = useMemo(() => minimapDomain(data, domainProp), [domainProp, data]);
   const fmt = useMemo(() => makeFormatter(format, locale), [format, locale]);
@@ -73,49 +74,71 @@ export function MinimapStrip(props: InteractiveMinimapProps): React.ReactNode {
   const pctFmt = useMemo(() => makePercentFormatter(locale), [locale]);
   // A slider always has a position: an unmeasurable window starts as the whole
   // domain, so drag/keys have something real to move.
-  const [win, setWin] = useState<[number, number]>(
-    () => minimapWindow(data.window) ?? [domain[0], domain[1]],
-  );
+  const propWin = minimapWindow(data.window);
+  const propKey = propWin ? `${propWin[0]}:${propWin[1]}` : "";
+  const [win, setWin] = useState<[number, number]>(() => propWin ?? [domain[0], domain[1]]);
+  const [prevKey, setPrevKey] = useState(propKey);
+  if (prevKey !== propKey) {
+    setPrevKey(propKey);
+    setWin(propWin ?? [domain[0], domain[1]]);
+  }
 
   const span = domain[1] - domain[0] || 1;
   const winSpan = win[1] - win[0];
 
-  const setCenter = useCallback(
-    (center: number) => {
-      const half = winSpan / 2;
-      let lo = center - half;
-      lo = Math.max(domain[0], Math.min(domain[1] - winSpan, lo));
-      const next: [number, number] = [lo, lo + winSpan];
-      setWin(next);
-      onWindowChange?.(next);
-    },
-    [winSpan, domain, onWindowChange],
-  );
+  const setCenter = (center: number) => {
+    const lo = Math.max(domain[0], Math.min(domain[1] - winSpan, center - winSpan / 2));
+    const next: [number, number] = [lo, lo + winSpan];
+    setWin(next);
+    onWindowChange?.(next);
+  };
 
-  const onPointer = useCallback(
-    (e: PointerEvent<HTMLElement>) => {
-      if (e.buttons !== 1 && e.type === "pointermove") return;
-      const r = e.currentTarget.getBoundingClientRect();
-      if (r.width === 0) return;
-      const v = domain[0] + ((e.clientX - r.left) / r.width) * span;
+  const ptrVal = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return r.width ? domain[0] + ((e.clientX - r.left) / r.width) * span : null;
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+    const v = ptrVal(e);
+    if (v === null) return;
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {}
+    // Preserve grab offset inside the window; outside clicks jump center to v.
+    if (v >= win[0] && v <= win[1]) grabOffsetRef.current = v - (win[0] + win[1]) / 2;
+    else {
+      grabOffsetRef.current = 0;
       setCenter(v);
-    },
-    [domain, span, setCenter],
-  );
+    }
+    setOpen(true);
+  };
 
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      const step = span * (e.shiftKey ? 0.2 : 0.05);
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        setCenter((win[0] + win[1]) / 2 + step);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setCenter((win[0] + win[1]) / 2 - step);
-      }
-    },
-    [span, win, setCenter],
-  );
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (grabOffsetRef.current === null && e.buttons !== 1) return;
+    const v = ptrVal(e);
+    if (v !== null) setCenter(v - (grabOffsetRef.current ?? 0));
+  };
+
+  const onPointerEnd = (e: PointerEvent<HTMLElement>) => {
+    grabOffsetRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+        e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = span * (e.shiftKey ? 0.2 : 0.05);
+    const mid = (win[0] + win[1]) / 2;
+    const k = e.key;
+    if (k === "ArrowRight" || k === "ArrowUp") setCenter(mid + step);
+    else if (k === "ArrowLeft" || k === "ArrowDown") setCenter(mid - step);
+    else if (k === "Home") setCenter(domain[0] + winSpan / 2);
+    else if (k === "End") setCenter(domain[1] - winSpan / 2);
+    else if (k === "Escape") setOpen(false);
+    else return;
+    e.preventDefault();
+  };
 
   const liveData = { ...data, window: win };
   // The fog is painted by the composed static from the same `known`, but the
@@ -128,11 +151,11 @@ export function MinimapStrip(props: InteractiveMinimapProps): React.ReactNode {
       : typeof summary === "string"
         ? summary
         : minimapSummary(liveData, domain, unknownShare, strings, fmt, pctFmt);
+  const viewText = strings.minimapView(fmt(win[0]), fmt(win[1]), fmt(span));
+  const announced = useAnnounceOnChange(`${win[0]}:${win[1]}`, viewText, true);
   // `label` doubles as the aria-label fallback below: a slider must always have
   // a name, even when the summary is opted out and no title is given.
-  const label = [title, strings.minimapView(fmt(win[0]), fmt(win[1]), fmt(span))]
-    .filter(Boolean)
-    .join(". ");
+  const label = [title, viewText].filter(Boolean).join(". ");
 
   return (
     <span
@@ -145,8 +168,10 @@ export function MinimapStrip(props: InteractiveMinimapProps): React.ReactNode {
       aria-valuemax={domain[1]}
       aria-valuenow={Math.round((win[0] + win[1]) / 2)}
       aria-valuetext={label}
-      onPointerDown={onPointer}
-      onPointerMove={onPointer}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
       onPointerEnter={() => setOpen(true)}
       onPointerLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -165,7 +190,7 @@ export function MinimapStrip(props: InteractiveMinimapProps): React.ReactNode {
         summary={false}
         style={fillFor(style)}
       />
-      <LiveRegion>{strings.minimapView(fmt(win[0]), fmt(win[1]), fmt(span))}</LiveRegion>
+      <LiveRegion>{announced}</LiveRegion>
       {/* The window edges are the whole point of the control, and until now
           only `aria-valuetext` carried them — a sighted reader dragging saw a
           rectangle and no numbers. The chip rides over the window's centre. */}

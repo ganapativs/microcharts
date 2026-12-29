@@ -139,6 +139,7 @@ export function Hourglass(props: HourglassProps): ReactNode {
         <path
           className="mc-hourglass-sand"
           d={geo.topSand}
+          data-mc-moon=""
           style={{ fill: color ?? "var(--mc-moon)", fillOpacity: 0.5 }}
         />
       ) : null}
@@ -146,6 +147,7 @@ export function Hourglass(props: HourglassProps): ReactNode {
         <path
           className="mc-hourglass-sand"
           d={geo.bottomSand}
+          data-mc-moon=""
           style={{ fill: color ?? "var(--mc-moon)" }}
         />
       ) : null}

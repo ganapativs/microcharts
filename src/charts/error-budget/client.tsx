@@ -203,7 +203,7 @@ export function ErrorBudget(props: InteractiveErrorBudgetProps): React.ReactNode
               y1={0.5}
               x2={0}
               y2={height - 0.5}
-              stroke="var(--mc-neutral)"
+              data-mc-ink="muted"
               data-mc-w="support"
               strokeDasharray="1.5 2"
             />

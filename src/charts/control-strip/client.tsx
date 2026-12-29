@@ -149,21 +149,39 @@ export function ControlStrip(props: InteractiveControlStripProps): React.ReactNo
   const mark = (i: number, pinned: boolean) => {
     const pt = geo?.points[i];
     if (!pt) return null;
+    if (pinned) {
+      return (
+        <>
+          <line
+            x1={pt.x}
+            y1={0.5}
+            x2={pt.x}
+            y2={height - 0.5}
+            data-mc-ink="muted"
+            data-mc-w="tick"
+          />
+          <circle
+            cx={pt.x}
+            cy={pt.y}
+            r={2.4}
+            fill="none"
+            data-mc-active=""
+            style={pt.out ? OUT_INK : undefined}
+            data-mc-w="support"
+          />
+        </>
+      );
+    }
     return (
-      <>
-        {/* The crosshair rides `transform`, not `x1`/`x2`: those attributes have
-            no CSS geometry property in any engine, so a line placed that way
-            would teleport beside the gliding ring. */}
+      <g data-mc-ui="" style={{ transform: `translateX(${pt.x}px)` }}>
         <line
           x1={0}
           y1={0.5}
           x2={0}
           y2={height - 0.5}
           data-mc-ink="muted"
-          data-mc-ui=""
-          data-mc-w={pinned ? "tick" : "support"}
-          strokeDasharray={pinned ? undefined : "1.5 2"}
-          style={{ transform: `translateX(${pt.x}px)` }}
+          data-mc-w="support"
+          strokeDasharray="1.5 2"
         />
         {/* The ring's stroke is state-dependent — an out-of-control point rings
             in the negative token — so this one overrides the shared active ink
@@ -171,15 +189,19 @@ export function ControlStrip(props: InteractiveControlStripProps): React.ReactNo
             channel: a host retargeting `--mc-active-stroke` still moves every
             in-control ring, and only the exception is spoken for here. */}
         <circle
-          cx={pt.x}
-          cy={pt.y}
+          cx={0}
+          cy={0}
           r={2.4}
           fill="none"
           data-mc-active=""
-          style={pt.out ? OUT_INK : undefined}
+          style={
+            pt.out
+              ? { ...OUT_INK, transform: `translateY(${pt.y}px)` }
+              : { transform: `translateY(${pt.y}px)` }
+          }
           data-mc-w="support"
         />
-      </>
+      </g>
     );
   };
 

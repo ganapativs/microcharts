@@ -215,24 +215,40 @@ export function ForecastCone(props: InteractiveForecastConeProps): React.ReactNo
         summary={false}
       >
         {selected !== null && selected !== active ? dot(selected, true) : null}
-        {/* The crosshair travels with the dot beside it: `x1`/`x2` have no CSS
-            geometry property, so the line sits at x=0 and a transitioned
-            `translateX` carries it (the dot's `cx`/`cy` do the same job for a
-            circle, on the same 120 ms curve). */}
         {p ? (
-          <line
-            x1={0}
-            y1={0.5}
-            x2={0}
-            y2={height - 0.5}
-            data-mc-ink="muted"
-            data-mc-ui=""
-            data-mc-w="support"
-            strokeDasharray="1.5 2"
-            style={{ transform: `translateX(${p.x}px)` }}
-          />
+          active !== null && geo?.points[active] ? (
+            <g data-mc-ui="" style={{ transform: `translateX(${p.x}px)` }}>
+              <line
+                x1={0}
+                y1={0.5}
+                x2={0}
+                y2={height - 0.5}
+                data-mc-ink="muted"
+                data-mc-w="support"
+                strokeDasharray="1.5 2"
+              />
+              <circle
+                cx={0}
+                cy={0}
+                r={2.4}
+                fill="none"
+                data-mc-active=""
+                data-mc-w="support"
+                style={{ transform: `translateY(${geo.points[active]!.y}px)` }}
+              />
+            </g>
+          ) : (
+            <line
+              x1={p.x}
+              y1={0.5}
+              x2={p.x}
+              y2={height - 0.5}
+              data-mc-ink="muted"
+              data-mc-w="support"
+              strokeDasharray="1.5 2"
+            />
+          )
         ) : null}
-        {active !== null ? dot(active, false) : null}
         {rest.children}
       </StaticForecastCone>
       {readout && p ? (

@@ -153,32 +153,19 @@ export function Horizon(props: InteractiveHorizonProps): React.ReactNode {
             data-mc-w="tick"
           />
         ) : null}
-        {/* Crosshair + value dot TRAVEL to the sample they name. `x1`/`x2` have
-            no CSS geometry property in any engine, so the line sits at x=0 and
-            a transitioned `translateX` carries it; the dot's `cx`/`cy` are real
-            CSS properties and glide on the same 120 ms curve. */}
         {crossX !== undefined ? (
-          <>
-            <line
-              x1={0}
-              y1={0}
-              x2={0}
-              y2={height}
-              data-mc-ink="muted"
-              data-mc-ui=""
-              data-mc-w="support"
-              style={{ transform: `translateX(${crossX}px)` }}
-            />
+          <g data-mc-ui="" style={{ transform: `translateX(${crossX}px)` }}>
+            <line x1={0} y1={0} x2={0} y2={height} data-mc-ink="muted" data-mc-w="support" />
             {isFiniteValue(value) ? (
               <circle
-                cx={crossX}
-                cy={geo.foldedY(value)}
+                cx={0}
+                cy={0}
                 r={1.75}
                 data-mc-ink="accent"
-                data-mc-ui=""
+                style={{ transform: `translateY(${geo.foldedY(value)}px)` }}
               />
             ) : null}
-          </>
+          </g>
         ) : null}
         {rest.children}
       </StaticHorizon>
