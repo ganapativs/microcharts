@@ -3,15 +3,16 @@
 [![microcharts MCP server](https://glama.ai/mcp/servers/ganapativs/microcharts/badges/score.svg)](https://glama.ai/mcp/servers/ganapativs/microcharts)
 
 An MCP server and Vercel AI-SDK toolset for [microcharts](https://microcharts.dev) — let a model **find** the right
-word-sized chart, **get** exactly how to wire it, and **render** it to a finished SVG with real alt text.
+word-sized chart, **get** exactly how to wire it, and **render** it to a finished, valid standalone SVG with real alt
+text.
 
 microcharts is built so a model can _write_ charts. This is how a model _calls_ them: not "emit some grammar and hope
 the client renders it," but a tool call that returns the real library's static SVG, honest by construction, with the
 generated `describeSeries` accessible name attached.
 
 - **Runs on your machine.** stdio server, distributed on npm. Nothing is hosted; no account, no key, no data leaves.
-- **Works anywhere.** The render tool returns self-contained SVG, so a chat surface that can't run React can still show
-  a real chart.
+- **Valid standalone SVG.** Embeds only the CSS rules and theme tokens each chart uses inside
+  `<style><![CDATA[…]]></style>`, so every SVG parses cleanly in browsers, `xmllint`, Figma, and chat surfaces.
 - **Zero setup.** `npx @microcharts/mcp` — the package brings its own copy of `@microcharts/react`.
 
 ## Install
@@ -33,9 +34,14 @@ That's it — the client spawns the server over stdio on demand.
 
 ## Tools
 
-### `find_microchart(question, dataShape?)`
+All three tools advertise read-only MCP `ToolAnnotations` (`readOnlyHint: true`, `destructiveHint: false`,
+`idempotentHint: true`, `openWorldHint: false`).
 
-Rank the catalog against a plain-language question. Start here when you know the question, not the chart.
+### `find_microchart(question, dataShape?, limit?)`
+
+Rank the catalog against a plain-language question, including honest replacements for excluded types (`pie` →
+`segmented-bar` / `micro-donut`, `gauge` / `speedometer` → `bullet`, `violin` → `micro-box`, `waffle` → `icon-array`,
+`battery` → `progress`). `dataShape` ignores whitespace/casing and supports `"scalar"`.
 
 ```
 find_microchart({ question: "is it trending?" })
@@ -44,8 +50,10 @@ find_microchart({ question: "is it trending?" })
 
 ### `get_microchart(slug)`
 
-Everything needed to wire one chart: import paths, its props plus the shared props, data shape, best/avoid guidance, a
-copy-runnable example, and `sample` — that same example as JSON props, ready to pass straight to `render_microchart`.
+Everything needed to wire one chart: import paths, its props plus the shared props, data shape, `maxWidth`/`maxHeight`,
+`gotchas`, best/avoid guidance, a copy-runnable example, and `sample` — JSON props ready to pass straight to
+`render_microchart`. Accepts normalized slugs (`"Sparkline"`, `"dot_plot"`, `"MicroBox"`) and suggests closest matches
+on a miss.
 
 ```
 get_microchart({ slug: "bullet" })
@@ -58,44 +66,62 @@ get_microchart({ slug: "bullet" })
   }
 ```
 
-Every chart takes its own data shape — `number[]` for a sparkline, `{ label, value }[]` for a dot plot,
-`{ open, high, low, close }[]` for OHLC — so `sample` is the shortest path from "which chart" to "a render that works".
+### `render_microchart(type, data?, props?, format?, theme?, preset?, accent?, density?, annotations?)`
 
-### `render_microchart(type, data?, props?, format?)`
-
-Render to a finished, self-contained SVG plus its generated alt text. Pass the series as `data`; put other props
-(`value`, `target`, `curve`, `color`, `width`) in `props`.
+Render to a finished, self-contained SVG plus its generated alt text. Pass the series as `data`; put chart props in
+`props`.
 
 ```
-render_microchart({ type: "sparkline", data: [132, 148, 141, 165, 159, 182] })
+render_microchart({
+  type: "sparkline",
+  data: [132, 148, 141, 165, 159, 182],
+  theme: "dark",
+  preset: "editorial",
+  annotations: [{ type: "threshold", y: 160, label: "Target" }]
+})
 → {
-    svg: "<svg …><style>…</style>…</svg>",
+    svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" …><style><![CDATA[…]]></style>…</svg>",
     summary: "Trending up 38%. Range 132 to 182. Last value 182.",
     mimeType: "image/svg+xml", width: 80, height: 20
   }
 ```
 
-`format` is `"svg"` (default, styles embedded — drops into any surface) or `"bare"` (no CSS, for pages that already load
-`@microcharts/react/styles.css`).
+- `format`: `"svg"` (default, pruned CSS embedded) or `"bare"` (no embedded CSS, for pages loading
+  `@microcharts/react/styles.css`).
+- `theme`: `"auto"` (default, follows `prefers-color-scheme`), `"light"`, or `"dark"`.
+- `preset`: `"modern"`, `"editorial"`, `"mono"`, `"vivid"`, `"print"`, or `"eink"`.
+- `accent`: hex or CSS color (e.g. `"#7c3aed"`) — derives a matched palette + dark twins via `@microcharts/react/theme`.
+- `density`: positive scale factor (`< 1` compact, `> 1` comfortable).
+- `annotations`: array of `{ type: "threshold" | "target-zone" | "marker" | "callout", … }` on any of the 22
+  annotation-hosting charts.
 
-Missing or wrong-shaped data is rejected by name rather than passed through to React, so a caller gets
-`"dot-plot" needs \`data\`. Data shape: { label, value }[]. Call get_microchart("dot-plot") for a ready-to-render
-sample.` instead of a stack trace. Oversized payloads are refused too — a microchart is a word-sized mark.
+Missing, unknown, or wrong-shaped props are rejected with actionable hints before React runs. Exceeding a chart's
+authored `maxWidth` or `maxHeight` attaches non-fatal `warnings` to the result.
 
-It also exposes two resources: `microcharts://catalog` (every chart + metadata) and `microcharts://agent-setup` (the
-prompt for wiring microcharts into a codebase).
+## Resources & Prompts
+
+- `microcharts://catalog` — every chart type with metadata, props, and library version stamp.
+- `microcharts://agent-setup` — the canonical prompt for wiring `@microcharts/react` into a codebase.
+- `microcharts://charts/{slug}` — resource template (with list & slug completion) for fetching one chart's full JSON
+  spec.
+- Prompt `setup-microcharts` — returns the canonical setup guide.
+- Prompt `choose-and-render` — guided workflow from a data question to a rendered SVG.
 
 ## Use it from the Vercel AI SDK
 
-The same three capabilities ship as AI-SDK tools (on the `/ai-sdk` subpath, so the core never pulls in `ai`):
+The same three capabilities ship as typed AI-SDK v7 tools on the `/ai-sdk` subpath (the stdio server never pulls in
+`ai`, and `./ai-sdk` never bundles MCP-only prompt text):
 
 ```ts
-import { microchartsTools } from "@microcharts/mcp/ai-sdk";
+import { createMicrochartsTools, microchartsTools } from "@microcharts/mcp/ai-sdk";
 import { streamText } from "ai";
+
+// Use defaults directly, or configure host defaults (e.g. bare SVGs + dark editorial):
+const tools = createMicrochartsTools({ format: "bare", theme: "dark", preset: "editorial" });
 
 const result = streamText({
   model,
-  tools: microchartsTools,
+  tools: microchartsTools, // or `tools`
   prompt: "Summarise this quarter and show the revenue trend as a chart.",
 });
 ```

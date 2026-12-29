@@ -68,5 +68,22 @@ describe.skipIf(!built)("the built stdio server", () => {
     });
     expect(noisy.isError).toBeFalsy();
     expect((await client.listTools()).tools).toHaveLength(3);
+
+    // Built `./ai-sdk` entry exposes `microchartsTools` and `createMicrochartsTools`
+    // without bundling MCP-only `AGENT_SETUP` prose.
+    const aiSdkPath = resolve(here, "../dist/ai-sdk.mjs");
+    expect(existsSync(aiSdkPath)).toBe(true);
+    const aiSdkText = readFileSync(aiSdkPath, "utf8");
+    expect(aiSdkText).not.toContain("Set up **@microcharts/react**");
+    const aiSdk = (await import(aiSdkPath)) as {
+      microchartsTools?: Record<string, unknown>;
+      createMicrochartsTools?: unknown;
+    };
+    expect(typeof aiSdk.createMicrochartsTools).toBe("function");
+    expect(Object.keys(aiSdk.microchartsTools ?? {}).sort()).toEqual([
+      "find_microchart",
+      "get_microchart",
+      "render_microchart",
+    ]);
   }, 30_000);
 });

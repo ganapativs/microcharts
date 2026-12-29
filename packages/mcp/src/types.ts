@@ -62,3 +62,28 @@ export interface CatalogData {
 export interface Catalog extends CatalogData {
   library: string;
 }
+
+/** Built-in visual preset bundles supported by `@microcharts/react`. */
+export type ThemePresetName = "modern" | "editorial" | "mono" | "vivid" | "print" | "eink";
+
+export interface PrunableRule {
+  /** Minified CSS selector string. */
+  selector: string;
+  /** Minified CSS declarations inside `{ ... }`. */
+  body: string;
+  /** Optional enclosing `@media` condition, e.g. `(forced-colors:active)`. */
+  media?: string;
+}
+
+export interface TokenTable {
+  light: Record<string, string>;
+  dark: Record<string, string>;
+  presets: Record<Exclude<ThemePresetName, "modern">, Record<string, string>>;
+  presetDark: Partial<Record<Exclude<ThemePresetName, "modern">, Record<string, string>>>;
+}
+
+export interface ExtractedStyles {
+  tokens: TokenTable;
+  svgRules: PrunableRule[];
+  htmlRules: PrunableRule[];
+}
