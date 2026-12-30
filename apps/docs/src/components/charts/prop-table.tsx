@@ -16,7 +16,7 @@ export function PropTable({ slug }: { slug: string }) {
     required: p.required,
     description: p.interactive ? (
       <>
-        <span className="mr-1.5 rounded border border-hairline px-1 py-0.5 align-middle font-mono text-[0.62rem] font-medium text-fd-primary">
+        <span className="mr-1.5 rounded bg-fd-primary/10 px-1 py-0.5 align-middle text-[0.65rem] font-medium text-fd-primary">
           interactive
         </span>
         {p.description}
@@ -33,7 +33,7 @@ export function PropTable({ slug }: { slug: string }) {
       type: "boolean",
       description: (
         <>
-          <span className="mr-1.5 rounded border border-hairline px-1 py-0.5 align-middle font-mono text-[0.62rem] font-medium text-fd-primary">
+          <span className="mr-1.5 rounded bg-fd-primary/10 px-1 py-0.5 align-middle text-[0.65rem] font-medium text-fd-primary">
             interactive
           </span>
           Opt-in entrance motion when the chart mounts client-side — add{" "}

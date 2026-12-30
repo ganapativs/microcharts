@@ -56,12 +56,18 @@ function AccentChip({
       aria-pressed={active}
       title={label}
       className={cn(
-        "docs-choice group flex items-center gap-2 px-2 py-1.5 text-[0.7rem]",
-        active && "font-medium",
+        "group flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
+        active
+          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+          : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
       )}
     >
       <span
-        className="relative flex size-4 shrink-0 items-center justify-center rounded-full ring-1 ring-black/10 transition-transform duration-150 group-hover:scale-105 dark:ring-white/15"
+        key={active ? "on" : "off"}
+        className={cn(
+          "relative flex size-4 shrink-0 items-center justify-center rounded-full ring-1 ring-black/10 transition-transform group-hover:scale-110 dark:ring-white/15",
+          active && "chip-pop",
+        )}
         style={{ background: swatch }}
       >
         {active && <Check className="size-2.5 text-white drop-shadow" strokeWidth={3.5} />}
@@ -259,8 +265,10 @@ export function AppearanceMenu() {
                       onClick={() => setTheme(t.id)}
                       aria-pressed={active}
                       className={cn(
-                        "docs-choice flex flex-col items-center gap-1 py-2 text-[0.68rem]",
-                        active && "font-medium",
+                        "flex flex-col items-center gap-1 rounded-lg border py-2 text-[0.68rem] transition-colors",
+                        active
+                          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+                          : "border-fd-border text-fd-muted-foreground hover:text-fd-foreground",
                       )}
                     >
                       <t.icon className="size-4" />
@@ -295,7 +303,12 @@ export function AppearanceMenu() {
                       // from the button rather than from a line it may never
                       // reach, and sighted readers get it on hover.
                       aria-describedby={`${noteId}-${p.id}`}
-                      className={cn("docs-choice py-1.5 text-[0.7rem]", active && "font-medium")}
+                      className={cn(
+                        "rounded-lg border py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
+                        active
+                          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+                          : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
+                      )}
                     >
                       {p.label}
                       <span id={`${noteId}-${p.id}`} hidden>
@@ -324,7 +337,7 @@ export function AppearanceMenu() {
                 <button
                   type="button"
                   onClick={copyTokens}
-                  className="docs-action flex-1 justify-center py-1.5 text-[0.72rem] font-medium"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-fd-border py-1.5 text-[0.72rem] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground"
                 >
                   {copied ? (
                     <Check className="size-3.5 text-fd-primary" />
@@ -336,7 +349,7 @@ export function AppearanceMenu() {
                 <Link
                   href="/docs/theming#copy-tokens"
                   onClick={() => setOpen(false)}
-                  className="docs-action px-2.5 py-1.5 text-[0.72rem] font-medium no-underline"
+                  className="flex items-center gap-1 rounded-lg border border-fd-border px-2.5 py-1.5 text-[0.72rem] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground"
                   title="Open the full token studio — every style, accent, and mode"
                 >
                   All tokens

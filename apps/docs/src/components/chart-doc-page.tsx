@@ -87,7 +87,7 @@ function SourceLink({ slug }: { slug: string }) {
       target="_blank"
       rel="noreferrer noopener"
       title={`${chartSourcePath(slug)} on GitHub`}
-      className="docs-action inline-flex items-center gap-2 rounded-md border px-2 py-1.5 text-xs font-medium no-underline [&_svg]:size-3.5 [&_svg]:text-fd-muted-foreground"
+      className="cta-ghost inline-flex items-center gap-2 rounded-md border px-2 py-1.5 text-xs font-medium no-underline [&_svg]:size-3.5 [&_svg]:text-fd-muted-foreground"
     >
       <Code aria-hidden />
       Source
@@ -150,12 +150,12 @@ export async function ChartDocPage({ slug }: { slug: string[] }) {
         <DocsDescription className="mb-0 text-base">{page.data.description}</DocsDescription>
         {entry ? <EncodingFacts entry={entry} /> : null}
         <div className="flex flex-row flex-wrap items-center gap-1.5 border-b border-hairline pb-6">
-          {/* Fumadocs actions use docs-action like the rest of the docs chrome. */}
-          <MarkdownCopyButton markdownUrl={markdownUrl} className="docs-action" />
+          {/* Fumadocs actions use cta-ghost like the rest of the site. */}
+          <MarkdownCopyButton markdownUrl={markdownUrl} className="cta-ghost" />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
             githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/apps/docs/content/docs/${page.path}`}
-            className="docs-action"
+            className="cta-ghost"
           />
           {/* The chart itself, not this page: the popover's "Open in GitHub"
               points at the .mdx behind the docs. Per-chart pages only. */}

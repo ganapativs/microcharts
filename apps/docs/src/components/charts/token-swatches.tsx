@@ -32,7 +32,7 @@ function Chip({ value, label, derived }: { value: string; label: string; derived
         });
       }}
       aria-label={`Copy ${label} ${value}`}
-      className="docs-choice group/chip flex min-w-0 flex-1 items-center gap-2 p-1.5 text-left"
+      className="group/chip flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-fd-border/70 p-1.5 text-left transition-colors hover:border-fd-primary/40"
     >
       <span
         className={cn(
@@ -172,7 +172,7 @@ function CopyPresetTokens({ preset }: { preset: string }) {
         });
       }}
       aria-label={`Copy ${preset} tokens for light and dark`}
-      className="docs-action px-1.5 py-0.5 text-[0.62rem] font-medium"
+      className="inline-flex items-center gap-1 rounded-md border border-fd-border/70 px-1.5 py-0.5 text-[0.62rem] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground"
     >
       {copied ? <Check className="size-3 text-fd-primary" /> : <Copy className="size-3" />}
       <CopyLabel copied={copied} idle="Copy tokens" done="Copied" />
@@ -195,7 +195,10 @@ export function PresetDeltas() {
           ...Object.fromEntries(p.changes.map((c) => [c.cssVar, c.value])),
         } as CSSProperties;
         return (
-          <div key={p.id} className="panel docs-card-link group/preset overflow-hidden">
+          <div
+            key={p.id}
+            className="group/preset overflow-hidden rounded-xl border border-fd-border/70 bg-fd-card/40 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-fd-primary/40 hover:shadow-sm"
+          >
             {/* live preview — real charts rendered under this preset's tokens,
                 on paper: a line (stroke + weight + accent dot) over signed bars
                 (positive / negative valence) so every preset reads distinctly. */}

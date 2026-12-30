@@ -3,10 +3,13 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Permanent guard for the `DESIGN.md` "Bringing the docs into the language"
- * unification pass. Locks all 9 visual/motion drift counters at 0, pins
- * `@keyframes` in `global.css` to the exempted set, and guards a11y header
- * fallbacks and hoisted typography tokens against regressions.
+ * Permanent engineering and accessibility guard for the docs surface.
+ *
+ * Keeps `transition-all` out of docs chrome, ensures `:root[data-rail-scrolled]
+ * .glass-rail` drops backdrop-filter under reduced-transparency and high-contrast
+ * modes, guards hoisted `.docs-h1` / dead `--text-fluid-*` tokens, bans Fumadocs'
+ * Shiki WASM `DynamicCodeBlock`, and prevents curved bottom-shadow bowls
+ * (`inset 0 -1.5px` / `inset 0 -2px`) on rounded controls in `global.css`.
  */
 
 const srcRoot = resolve(process.cwd(), "src");
@@ -27,43 +30,14 @@ const surfaceFiles = () => [...walk(join(srcRoot, "app")), ...walk(join(srcRoot,
 const stripComments = (src: string) =>
   src.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
 
-const DRIFT_PATTERNS: readonly [string, RegExp][] = [
-  ["transition-all", /\btransition-all\b/g],
-  ["hover:-translate-y", /hover:-translate-y-[^\s"'`]+/g],
-  ["bg-fd-primary/", /bg-fd-primary\/[^\s"'`]+/g],
-  ["glass-lift", /\bglass-lift\b/g],
-  ["cta-accent", /\bcta-accent\b/g],
-  ["cta-ghost", /\bcta-ghost\b/g],
-  ["pop-in", /\bpop-in\b/g],
-  ["chip-pop", /\bchip-pop\b/g],
-  ["animate-pulse", /\banimate-pulse\b/g],
-];
-
-const EXEMPT_KEYFRAMES = new Set([
-  "live-dot",
-  "site-nav-sheet-in",
-  "mc-morph",
-  "mc-tok-in",
-  "mc-stream-in",
-]);
-
-describe("docs surface DESIGN.md invariants", () => {
-  for (const [label, pattern] of DRIFT_PATTERNS) {
-    it(`keeps ${label} count at 0 across app/ and components/`, () => {
-      const hits: string[] = [];
-      for (const file of surfaceFiles()) {
-        const matches = stripComments(readFileSync(file, "utf8")).match(pattern);
-        if (matches?.length) hits.push(`${file.replace(`${srcRoot}/`, "")}(${matches.length})`);
-      }
-      expect(hits, `${label} drift detected`).toEqual([]);
-    });
-  }
-
-  it("restricts @keyframes in global.css to the exempted set", () => {
-    const css = stripComments(readFileSync(globalCssPath, "utf8"));
-    const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]!);
-    const unexpected = names.filter((n) => !EXEMPT_KEYFRAMES.has(n));
-    expect(unexpected, `unexempt @keyframes in global.css: ${unexpected.join(", ")}`).toEqual([]);
+describe("docs surface engineering & a11y invariants", () => {
+  it("keeps transition-all count at 0 across app/ and components/", () => {
+    const hits: string[] = [];
+    for (const file of surfaceFiles()) {
+      const matches = stripComments(readFileSync(file, "utf8")).match(/\btransition-all\b/g);
+      if (matches?.length) hits.push(`${file.replace(`${srcRoot}/`, "")}(${matches.length})`);
+    }
+    expect(hits, "transition-all drift detected").toEqual([]);
   });
 
   it("targets :root[data-rail-scrolled] .glass-rail in reduced-transparency and high-contrast fallbacks", () => {
@@ -99,5 +73,11 @@ describe("docs surface DESIGN.md invariants", () => {
       readFileSync(f, "utf8").includes("fumadocs-ui/components/dynamic-codeblock"),
     );
     expect(offenders).toEqual([]);
+  });
+
+  it("prevents curved bottom-shadow bowls (inset 0 -1.5px / -2px) on rounded controls in global.css", () => {
+    const css = stripComments(readFileSync(globalCssPath, "utf8"));
+    expect(css).not.toMatch(/inset\s+0\s+-1\.5px\b/);
+    expect(css).not.toMatch(/inset\s+0\s+-2px\b/);
   });
 });

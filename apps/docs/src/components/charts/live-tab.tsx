@@ -260,7 +260,7 @@ export function LiveTab({ live }: { live: Live }) {
       </div>
 
       <div className="border-t border-hairline px-4 pb-3.5 pt-3">
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           {LIVE_SAMPLES.map((s) => (
             <button
               key={s}
@@ -268,14 +268,14 @@ export function LiveTab({ live }: { live: Live }) {
               onClick={() => submit(s)}
               onMouseEnter={live.warm}
               onFocus={live.warm}
-              className="docs-tab text-[0.72rem]"
+              className="rounded-full border border-hairline px-2.5 py-1 text-[0.72rem] leading-none text-fd-muted-foreground transition-colors hover:border-fd-primary/45 hover:text-fd-foreground"
             >
               {s}
             </button>
           ))}
         </div>
         <form
-          className="mt-2.5 flex items-center gap-2 rounded-[var(--radius-control)] border border-hairline bg-fd-card py-1 pl-3.5 pr-1.5 transition-[border-color] duration-150 focus-within:border-fd-primary/60"
+          className="mt-2.5 flex items-center gap-2 rounded-full border border-hairline bg-fd-card py-1 pl-4 pr-1.5 transition-colors focus-within:border-fd-primary/60"
           onSubmit={(e) => {
             e.preventDefault();
             submit(query);
@@ -295,7 +295,7 @@ export function LiveTab({ live }: { live: Live }) {
             aria-label="Ask"
             title="Ask"
             disabled={!query.trim() || live.phase === "thinking"}
-            className="docs-action size-7 shrink-0 justify-center text-fd-primary disabled:pointer-events-none disabled:opacity-35"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fd-primary text-fd-primary-foreground transition-transform hover:-translate-y-px disabled:pointer-events-none disabled:opacity-35"
           >
             <ArrowUp className="size-3.5" />
           </button>

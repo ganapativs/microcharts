@@ -85,7 +85,7 @@ export function SurfaceCards() {
       {MACHINE_SURFACES.map((s) => {
         const Icon = SURFACE_ICON[s.href] ?? FileText;
         return (
-          <div key={s.href} className="panel docs-card-link group flex flex-col gap-2 p-4">
+          <div key={s.href} className="glass glass-lift group flex flex-col gap-2 p-4">
             <a href={s.href} className="flex flex-col gap-2 no-underline">
               <div className="flex items-center gap-2.5">
                 <Icon className="size-4 shrink-0 text-fd-primary" />

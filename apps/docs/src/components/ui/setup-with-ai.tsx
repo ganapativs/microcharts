@@ -66,15 +66,17 @@ export function SetupWithAi({
     <Link
       prefetch={false}
       href={SETUP_HREF}
-      data-primary
-      className={cn("docs-door group", className)}
+      className={cn(
+        "cta-accent group inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5",
+        className,
+      )}
       data-analytics="cta:setup-ai"
     >
       <Sparkles className="size-4" aria-hidden />
       {LABEL}
       {showArrow ? (
         <ArrowRight
-          className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+          className="size-4 transition-transform group-hover:translate-x-0.5"
           aria-hidden
         />
       ) : null}

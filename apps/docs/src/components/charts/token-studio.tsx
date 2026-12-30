@@ -348,7 +348,12 @@ function Choice({
       type="button"
       aria-pressed={active}
       onClick={onSelect}
-      className={cn("docs-choice px-2.5 py-1.5 text-[0.72rem]", active && "font-medium")}
+      className={cn(
+        "rounded-lg border px-2.5 py-1.5 text-[0.72rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
+        active
+          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+          : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
+      )}
     >
       {children}
     </button>
@@ -373,14 +378,16 @@ function AccentDot({
       title={label}
       onClick={onSelect}
       className={cn(
-        "docs-choice group flex items-center gap-1.5 px-2 py-1.5 text-[0.7rem]",
-        active && "font-medium",
+        "group flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
+        active
+          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+          : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "size-3.5 shrink-0 rounded-full ring-1 ring-inset ring-black/15 transition-transform duration-150 group-hover:scale-105 dark:ring-white/15",
+          "size-3.5 shrink-0 rounded-full ring-1 ring-inset ring-black/15 transition-transform group-hover:scale-110 dark:ring-white/15",
           swatch === null &&
             "bg-[repeating-linear-gradient(45deg,var(--color-fd-muted-foreground)_0_2px,transparent_2px_4px)]",
         )}

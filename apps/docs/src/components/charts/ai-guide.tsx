@@ -6,6 +6,7 @@ import { SparkBar } from "@microcharts/react/sparkbar";
 import { Delta } from "@microcharts/react/delta";
 import { Bullet } from "@microcharts/react/bullet";
 import { ActivityGrid } from "@microcharts/react/activity-grid";
+import { cn } from "@/lib/cn";
 import { GRAMMAR } from "@/lib/ai-grammar";
 import { AGENT_RULES, MACHINE_SURFACES } from "@/lib/ai-providers";
 
@@ -133,7 +134,12 @@ export function GrammarExplorer() {
               data-active={s.type === type}
               aria-pressed={s.type === type}
               onClick={() => setType(s.type)}
-              className="docs-tab"
+              className={cn(
+                "rounded-full border px-2.5 py-1 text-[0.78rem] transition-colors",
+                s.type === type
+                  ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+                  : "border-hairline text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
+              )}
             >
               {s.label}
             </button>

@@ -91,7 +91,7 @@ export function SizeFootprintCard() {
           <div className="mono-label opacity-70">Count · {readout.scope}</div>
           <div className="mt-0.5 flex items-baseline gap-1.5">
             <span
-              className={`font-mono text-2xl font-medium tracking-[-0.04em] tabular-nums sm:text-3xl ${active !== null ? "text-fd-primary" : "text-fd-foreground"}`}
+              className={`display text-2xl tabular-nums sm:text-3xl ${active !== null ? "text-fd-primary" : "text-fd-foreground"}`}
             >
               {readout.count}
             </span>
@@ -102,7 +102,7 @@ export function SizeFootprintCard() {
           <div className="mono-label opacity-70">Size range</div>
           <div className="mt-0.5 flex items-baseline justify-end gap-1 sm:justify-start">
             <span
-              className={`font-mono text-2xl font-medium tracking-[-0.04em] tabular-nums sm:text-3xl ${active !== null ? "text-fd-primary" : "text-fd-foreground"}`}
+              className={`display text-2xl tabular-nums sm:text-3xl ${active !== null ? "text-fd-primary" : "text-fd-foreground"}`}
             >
               {fmt(readout.lo)}–{fmt(readout.hi)}
             </span>

@@ -15,6 +15,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { RotateCcw } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { Message, parse } from "@/components/charts/stream-render";
 // Statically imported, deliberately. Code-splitting this tab made switching to
 // it a download: the panel collapsed to nothing and sprang back to full height.
@@ -267,7 +268,12 @@ export function StreamDemo() {
       tabIndex={id === activeId ? 0 : -1}
       onClick={() => setActiveId(id)}
       title={hint}
-      className="docs-tab"
+      className={cn(
+        "rounded-full border px-2.5 py-1 text-[0.78rem] transition-colors",
+        id === activeId
+          ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+          : "border-hairline text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
+      )}
     >
       {label}
     </button>

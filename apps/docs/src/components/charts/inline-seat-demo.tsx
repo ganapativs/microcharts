@@ -47,7 +47,7 @@ export function InlineSeatDemo() {
           aria-pressed={guide}
           data-active={guide}
           onClick={() => setGuide((v) => !v)}
-          className="docs-tab text-xs"
+          className="cta-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium"
         >
           {guide ? "Hide baseline guides" : "Show baseline guides"}
         </button>

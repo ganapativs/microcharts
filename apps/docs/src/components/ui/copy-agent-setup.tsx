@@ -51,7 +51,7 @@ export function CopyAgentSetup({ className }: { className?: string }) {
       className={cn("agent-prompt-copy", className)}
       onClick={() => void copy()}
     >
-      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+      {copied ? <Check className="size-4 pop-in" /> : <Copy className="size-4" />}
       <CopyLabel copied={copied} idle="Copy setup prompt" done="Copied to clipboard" />
     </button>
   );

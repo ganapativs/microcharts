@@ -28,7 +28,7 @@ export function RelatedCharts({ slug }: { slug: string }) {
               prefetch={false}
               key={c.slug}
               href={`/docs/charts/${c.slug}`}
-              className="panel docs-card-link group flex items-center gap-3 px-3.5 py-3 no-underline"
+              className="panel group flex items-center gap-3 px-3.5 py-3 no-underline"
             >
               {Mark ? (
                 <span

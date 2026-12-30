@@ -93,16 +93,7 @@ export function GalleryView({
             </p>
           )}
           <h1 className={`display-2${hub ? " mt-3" : ""}`} style={{ maxWidth: "var(--m-head)" }}>
-            {hub ? (
-              hub.title
-            ) : (
-              <>
-                <span className="font-mono text-[0.86em] font-medium tracking-[-0.05em]">
-                  {STABLE_CHARTS.length}
-                </span>{" "}
-                React microcharts, at true size
-              </>
-            )}
+            {hub ? hub.title : `${STABLE_CHARTS.length} React microcharts, at true size`}
           </h1>
           <p className="prose u-lede" style={{ maxWidth: "var(--m-prose)" }}>
             {hub ? (

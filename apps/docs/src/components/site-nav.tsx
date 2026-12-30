@@ -47,7 +47,7 @@ function Wordmark() {
       aria-label={`${SITE.name} home`}
       data-analytics="cta:nav-home"
     >
-      <Brandmark size={28} className="shrink-0" />
+      <Brandmark size={28} className="shrink-0 transition-transform group-hover:-translate-y-px" />
       {/* Wordmark sits ~1px low vs links (lowercase + size); nudge up. */}
       <span className="font-display -translate-y-px text-[0.98rem] font-semibold tracking-[-0.016em] text-fd-foreground">
         microcharts

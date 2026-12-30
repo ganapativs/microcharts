@@ -80,7 +80,7 @@ export function GithubStarCount({ repo = REPO }: { repo?: string }) {
   const stars = useGithubStars(repo);
   if (stars === null) return null;
   return (
-    <span className="pr-0.5 font-mono text-[0.7rem] font-medium tabular-nums leading-none">
+    <span className="pop-in pr-0.5 font-mono text-[0.7rem] font-medium tabular-nums leading-none">
       {formatStars(stars)}
     </span>
   );

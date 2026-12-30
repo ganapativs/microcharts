@@ -60,12 +60,11 @@ export function MotionShowcase() {
   return (
     <div className="panel not-prose my-6 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            data-primary
             onClick={() => setTake((t) => t + 1)}
-            className="docs-door text-xs"
+            className="cta-accent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
           >
             <Play className="size-3.5" aria-hidden />
             Replay entrance
@@ -73,7 +72,7 @@ export function MotionShowcase() {
           <button
             type="button"
             onClick={() => setStep((s) => (s + 1) % SPARK_SETS.length)}
-            className="docs-door text-xs"
+            className="cta-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
           >
             <RefreshCw className="size-3.5" aria-hidden />
             Update data (glide)
