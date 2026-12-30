@@ -13,25 +13,19 @@
  */
 import { notFound, problemMarkdown } from "./agent-errors";
 import { STABLE_CHARTS } from "./catalog";
-import { COLLECTIONS } from "./collections";
+import { COLLECTIONS, getCollection } from "./collections";
 import { CATALOG, SIZE, SIZE_MARKETING } from "./docs-facts";
-import { SHOWCASE } from "./showcase";
+import {
+  machineSurfacesBlock,
+  renderCollectionMarkdown,
+  renderExampleMarkdown,
+} from "./page-mirror-render";
+import { SHOWCASE, getShowcase } from "./showcase";
 import { SITE, abs } from "./site";
 
 /** The block every twin ends with: where to go for the machine-readable set. */
 function machineSurfaces(): string {
-  return [
-    "## Machine-readable surfaces",
-    "",
-    `- [${abs("/llms.txt")}](${abs("/llms.txt")}) — index of this site, written for agents.`,
-    `- [${abs("/llms-full.txt")}](${abs("/llms-full.txt")}) — every documentation page as one file.`,
-    `- [${abs("/catalog.json")}](${abs("/catalog.json")}) — all ${CATALOG.total} chart types with props and data shapes.`,
-    `- [${abs("/api/charts.json")}](${abs("/api/charts.json")}) — the same catalog as an index, one chart per fetch.`,
-    `- [${abs("/openapi.json")}](${abs("/openapi.json")}) — OpenAPI 3.1 description of every endpoint here.`,
-    `- [${abs("/agent-setup.md")}](${abs("/agent-setup.md")}) — paste-and-run setup prompt for a coding agent.`,
-    "",
-    "Any page on this site answers `Accept: text/markdown` with its Markdown twin, and every twin is also fetchable by adding `.md` to the URL.",
-  ].join("\n");
+  return machineSurfacesBlock(CATALOG.total);
 }
 
 /** `/` — what the library is, how to install it, where everything else lives. */
@@ -71,12 +65,12 @@ Pass \`data\` and you get something correct. After that, \`domain\`, \`color\`, 
 
 ## Read next
 
-- [Quickstart](${abs("/docs/quickstart")}) — install, wire the stylesheet, render the first chart.
-- [All charts](${abs("/docs/charts")}) — every type, filed by the question it answers.
-- [Chart index](${abs("/charts")}) — the catalog at a glance.
-- [When to use it](${abs("/docs/when-to-use")}) — and when a full chart library is the right call.
-- [AI-native](${abs("/docs/ai")}) — emitting charts from a model, and the MCP server.
-- [Examples](${abs("/examples")}) — seven deployed apps that install the package from npm.
+- [Quickstart](${abs("/docs/quickstart")}): install, wire the stylesheet, render the first chart.
+- [All charts](${abs("/docs/charts")}): every type, filed by the question it answers.
+- [Chart index](${abs("/charts")}): browse every chart in the catalog visually.
+- [When to use it](${abs("/docs/when-to-use")}): and when a full chart library is the right call.
+- [AI-native](${abs("/docs/ai")}): emitting charts from a model, and the MCP server.
+- [Examples](${abs("/examples")}): seven deployed apps that install the package from npm.
 
 ${machineSurfaces()}
 `;
@@ -86,7 +80,7 @@ ${machineSurfaces()}
 export function chartsMarkdown(): string {
   const shelves = COLLECTIONS.map((collection) => {
     const rows = STABLE_CHARTS.filter((c) => c.collection === collection.key)
-      .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}) — ${c.tagline}`)
+      .map((c) => `- [${c.name}](${abs(`/docs/charts/${c.slug}.md`)}): ${c.tagline}`)
       .join("\n");
     return `### ${collection.label}\n\n${collection.blurb}\n\n${rows}`;
   }).join("\n\n");
@@ -95,7 +89,7 @@ export function chartsMarkdown(): string {
 
 All ${CATALOG.total} chart types in \`${SITE.pkg}\`, filed by collection. Each link goes to that chart's documentation as Markdown; drop the \`.md\` for the page.
 
-Import a chart from its own subpath — \`${SITE.pkg}/sparkline\` — and add \`/interactive\` only when you need hover, keyboard, touch or selection.
+Import a chart from its own subpath (\`${SITE.pkg}/sparkline\`), and add \`/interactive\` only when you need hover, keyboard, touch, or selection.
 
 ## Collections
 
@@ -130,9 +124,9 @@ Logos, wordmarks and color for writing about microcharts. The full set, includin
 
 ## Assets
 
-- [Mark](${abs("/brand/mark.svg")}) — the glyph on its own. Adaptive, light, dark and monochrome cuts sit beside it.
-- [Wordmark](${abs("/brand/wordmark.svg")}) — the name set as a drawn path, so it needs no font.
-- [Lockup](${abs("/brand/lockup.svg")}) — mark and wordmark together, in the fixed relationship.
+- [Mark](${abs("/brand/mark.svg")}): the glyph on its own. Adaptive, light, dark, and monochrome cuts sit beside it.
+- [Wordmark](${abs("/brand/wordmark.svg")}): the name set as a drawn path, so it needs no font.
+- [Lockup](${abs("/brand/lockup.svg")}): mark and wordmark together, in the fixed relationship.
 
 ## Using them
 
@@ -146,6 +140,22 @@ Logos, wordmarks and color for writing about microcharts. The full set, includin
 
 ${machineSurfaces()}
 `;
+}
+
+/** `/charts/<collection>` — one shelf of the catalog. */
+export function collectionMarkdown(collection: string): string | null {
+  const hub = getCollection(collection);
+  if (!hub) return null;
+  const charts = STABLE_CHARTS.filter((c) => c.collection === hub.key);
+  return renderCollectionMarkdown(hub, charts, CATALOG.total);
+}
+
+/** `/examples/<slug>` — one deployed example app. */
+export function exampleMarkdown(slug: string): string | null {
+  const app = getShowcase(slug);
+  if (!app) return null;
+  const bySlug = new Map(STABLE_CHARTS.map((c) => [c.slug, c] as const));
+  return renderExampleMarkdown(app, bySlug, CATALOG.total);
 }
 
 /** `/404.md` — the recovery note, as a static file for hosts with no Worker. */

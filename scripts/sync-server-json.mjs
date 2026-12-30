@@ -31,7 +31,40 @@ const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
 const before = readFileSync(manifestPath, "utf8");
 const manifest = JSON.parse(before);
 
+manifest.title = "microcharts MCP";
 manifest.version = pkg.version;
+manifest.icons = [
+  {
+    src: "https://microcharts.dev/brand/mark.svg",
+    mimeType: "image/svg+xml",
+    sizes: ["any"],
+    theme: "light",
+  },
+  {
+    src: "https://microcharts.dev/brand/mark-dark.svg",
+    mimeType: "image/svg+xml",
+    sizes: ["any"],
+    theme: "dark",
+  },
+  {
+    src: "https://microcharts.dev/brand/png/mark-256.png",
+    mimeType: "image/png",
+    sizes: ["256x256"],
+    theme: "light",
+  },
+  {
+    src: "https://microcharts.dev/brand/png/mark-dark-512.png",
+    mimeType: "image/png",
+    sizes: ["512x512"],
+    theme: "dark",
+  },
+];
+if ((manifest.description ?? "").length > 100) {
+  console.error(
+    `sync-server-json: server.json description exceeds 100 chars (${manifest.description.length})`,
+  );
+  process.exit(1);
+}
 for (const p of manifest.packages ?? []) {
   // Only registry types that carry a version field (npm/pypi/nuget); OCI and
   // MCPB encode it in the identifier.
@@ -45,7 +78,10 @@ if (manifest.name !== pkg.mcpName) {
   process.exit(1);
 }
 
-const after = `${JSON.stringify(manifest, null, 2)}\n`;
+const after = `${JSON.stringify(manifest, null, 2).replace(
+  /"sizes": \[\n\s+"([^"]+)"\n\s+\]/g,
+  '"sizes": ["$1"]',
+)}\n`;
 
 if (check) {
   if (after !== before) {

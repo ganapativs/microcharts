@@ -1,11 +1,14 @@
 <div align="center">
 
-<img src="assets/promo.png" alt="microcharts — word-sized charts for React, made for AI first and for the people reading what it writes. 106 chart types, zero dependencies, ~2–7 kB interactive · ~1–4 kB static." width="920">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/promo.png">
+  <img src="assets/promo-light.png" alt="microcharts: 106 word-sized chart types for React with zero runtime dependencies, around 1 to 4 kB static and 2 to 7 kB interactive gzip." width="920">
+</picture>
 
 # @microcharts/react
 
-**Word-sized charts for React** — zero runtime dependencies, ~2–7&nbsp;kB interactive · ~1–4&nbsp;kB static, accessible
-by default, and server-component safe.
+Word-sized charts for React. Zero runtime dependencies, ~1–4&nbsp;kB static and ~2–7&nbsp;kB interactive gzip per chart,
+accessible by default, and server-component safe.
 
 <br>
 
@@ -25,27 +28,42 @@ by default, and server-component safe.
 
 ---
 
-microcharts is **106 tiny, handcrafted chart types** built to sit _inside_ an interface: a sentence, a table cell, a KPI
-card, a tab header, a streamed AI reply. The grammar is small enough for a model to emit correctly mid-sentence, and
-every chart describes itself in words, so a chart an LLM streams into a chat reply is one a person can read and check.
+microcharts ships **106 small React chart components** made to sit inside an interface: a sentence, a table cell, a KPI
+card, a tab header, or a streamed AI reply. Every chart renders from `data` alone and generates an accessible text
+summary from the numbers, so a model can emit a chart mid-sentence and a person can read and verify what it drew.
 
-> **Status:** tested and in production use, but not across every stack and edge yet. If you hit something, open an issue
-> on [GitHub](https://github.com/ganapativs/microcharts/issues).
+> Tested and used in production, though not on every stack yet. If something breaks, open an issue on
+> [GitHub](https://github.com/ganapativs/microcharts/issues).
 
 ## Why
 
-- **AI-native.** A chart is plain `data` plus a generated sentence. One grammar across all 106 types — a model that has
-  seen one chart can write them all. → [AI usage](https://microcharts.dev/docs/ai)
-- **Zero dependencies.** No chart engine, no D3 — just SVG. React is the only peer. CI-enforced, forever.
-- **Server-component safe.** Static charts are hook-free and render to HTML with **zero client JavaScript**.
-  Interactivity is a separate opt-in `/interactive` import.
-- **Accessible by default.** Every chart is an `img` with a natural-language summary built from your data; it updates
-  when the numbers do. → [Accessibility](https://microcharts.dev/docs/accessibility)
-- **Tiny.** **~2–7 kB interactive · ~1–4 kB static** gzip per chart, budget-gated in CI. Every type has one documented,
-  honest encoding channel and a stated precision.
-- **Motion, opt-in.** Interactive charts draw on with `animate` plus one `import "@microcharts/react/motion"`, and glide
-  continuous marks when data updates. Entrances respect `prefers-reduced-motion` and never replay over server-rendered
-  HTML. → [Motion](https://microcharts.dev/docs/motion)
+- **Built for AI and humans.** Every chart uses the same small grammar across all 106 types. Once a model sees one, it
+  can write the rest. See [AI usage](https://microcharts.dev/docs/ai).
+- **Zero runtime dependencies.** Plain SVG with no chart engine and no D3. React is the only peer, enforced in CI.
+- **Server-component safe.** Default chart exports are hook-free and ship zero client JavaScript. Interactivity lives in
+  a separate `/interactive` subpath.
+- **Accessible by default.** Each chart is `role="img"` with a generated summary built from your data that updates when
+  values change. See [Accessibility](https://microcharts.dev/docs/accessibility).
+- **Small and budget-gated.** Static charts measure 1.08–4.27 kB gzip and interactive charts stay under a hard 7 kB
+  ceiling in CI.
+- **Opt-in motion.** Import `@microcharts/react/motion` once and pass `animate` for entrance draws and continuous data
+  glides. Motion turns off under `prefers-reduced-motion` and skips server-rendered HTML on hydration. See
+  [Motion](https://microcharts.dev/docs/motion).
+
+### Measured bundle comparison
+
+All competitor numbers below come from pinned measurements in `apps/docs/src/lib/competitor-facts.ts` (min+gzip, React
+external where bundled).
+
+| Library                | Measured cost (gzip)                            | Runtime deps | Notes                                                                                                                |
+| ---------------------- | ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **@microcharts/react** | **1.08–4.27 kB** static · **2.30–6.88 kB** live | **0**        | RSC-safe SVG, generated ARIA summary, 106 types (Sparkline: 4.27 kB static / 6.88 kB live)                           |
+| `react-sparklines`     | 7.9 kB                                          | 1            | Last published 2017 (`1.7.0`), class component, no ARIA. [Compare](https://microcharts.dev/docs/vs-react-sparklines) |
+| `visx`                 | 16.3 kB minimal sparkline                       | 5            | Low-level primitives (`@visx/shape` + `scaleLinear`). [Compare](https://microcharts.dev/docs/vs-visx)                |
+| `TanStack Charts`      | 20.2 kB one `lineY` chart                       | 4            | Unpublished `0.0.0` product proof. [Compare](https://microcharts.dev/docs/vs-tanstack-charts)                        |
+| `Chart.js`             | 66.7 kB + 1.0 kB React wrapper                  | 1            | Canvas-first full chart library. [Compare](https://microcharts.dev/docs/vs-chartjs)                                  |
+| `Recharts`             | 106 kB one `LineChart` (145 kB whole pkg)       | 11           | Full dashboard toolkit. [Compare](https://microcharts.dev/docs/vs-recharts)                                          |
+| `MUI X Charts`         | 93.0 kB in-MUI · 148.7 kB standalone            | 10           | `SparkLineChart` (`@mui/x-charts`). [Compare](https://microcharts.dev/docs/vs-mui-x-sparkline)                       |
 
 ## Install
 
@@ -53,8 +71,8 @@ every chart describes itself in words, so a chart an LLM streams into a chat rep
 npm install @microcharts/react
 ```
 
-Import the stylesheet **once** at the root of your app — it carries every theming token and chart style in a
-low-specificity cascade layer, so your own styles always win:
+Import the stylesheet once at the root of your app. It defines every theming token and chart rule inside a
+low-specificity cascade layer, so your own styles win without `!important`.
 
 ```tsx
 // app/layout.tsx
@@ -63,8 +81,7 @@ import "@microcharts/react/styles.css";
 
 ## Your first chart
 
-Every chart renders from `data` alone. This works in a **React Server Component** with zero client JavaScript — pure
-SVG, and its accessible name is generated from the data.
+`data` alone renders a complete chart. This runs in a React Server Component with zero client JavaScript.
 
 ```tsx
 import { Sparkline } from "@microcharts/react/sparkline";
@@ -72,14 +89,13 @@ import { Sparkline } from "@microcharts/react/sparkline";
 <Sparkline data={[3, 5, 4, 8, 6, 9]} title="Weekly revenue" />;
 ```
 
-Each chart imports from its **own subpath**, so you only ship what you use. Every chart follows the same two-entry
-pattern: a static default, and an `/interactive` twin.
+Import each chart from its own subpath so you only ship what you use. Every chart has a static default and an
+`/interactive` twin.
 
 ## Add interactivity
 
-Need hover, keyboard navigation, touch, or live announcements? Import the same chart from `/interactive`. The rendered
-output and the accessible name are identical, because the interactive entry composes its static twin. It only **adds**
-props; you opt into the client component where it matters.
+Import the `/interactive` subpath for hover, keyboard navigation, touch scrubbing, and live screen-reader announcements.
+It renders the same static chart underneath and only adds interactive props.
 
 ```tsx
 import { Sparkline } from "@microcharts/react/sparkline/interactive";
@@ -87,13 +103,11 @@ import { Sparkline } from "@microcharts/react/sparkline/interactive";
 <Sparkline data={[3, 5, 4, 8, 6, 9]} title="Weekly revenue" />;
 ```
 
-Every interactive chart shares one contract, so you learn it once. Hover or arrow keys make a unit **active**; a click,
-tap, <kbd>Enter</kbd>, or <kbd>Space</kbd> **selects** it and pins the readout so it survives blur; <kbd>Escape</kbd> or
-a press outside the chart clears; <kbd>Home</kbd>/<kbd>End</kbd> jump to the ends. Read it back with `onActive` and
-`onSelect` — payload `{ index, value, label?, formatted? }`, where `value` is the raw number and `formatted` is the
-chart's ready-to-display string — and control the pin with `selectedIndex` / `defaultSelectedIndex`. Set
-`readout={false}` to hide the in-chart value chip and render `datum.formatted` wherever you like. Single-unit scalar
-charts (Delta, Progress, StatusDot, Bullet, …) take `onSelect` alone.
+Hover or arrow keys mark a unit active. Click, tap, <kbd>Enter</kbd>, or <kbd>Space</kbd> pins the readout so it
+survives blur. <kbd>Escape</kbd> or clicking outside clears it, and <kbd>Home</kbd>/<kbd>End</kbd> jump to the ends.
+Read state back with `onActive` and `onSelect`, which receive `{ index, value, label?, formatted? }`. Control the pin
+with `selectedIndex` or `defaultSelectedIndex`, and pass `readout={false}` to hide the built-in chip and render
+`datum.formatted` yourself. Single-unit scalar charts (Delta, Progress, StatusDot, Bullet) take `onSelect` alone.
 
 ```tsx
 <Sparkline data={[3, 5, 4, 8, 6, 9]} onActive={(d) => setHovered(d?.value ?? null)} onSelect={(d) => pin(d)} />
@@ -101,7 +115,7 @@ charts (Delta, Progress, StatusDot, Bullet, …) take `onSelect` alone.
 
 ## Annotate with children
 
-Thresholds, markers, and target zones are **children** — the same grammar on every chart that supports them:
+Thresholds, markers, and target zones are children across every chart that supports them:
 
 ```tsx
 import { Sparkline } from "@microcharts/react/sparkline";
@@ -115,8 +129,8 @@ import { Threshold, Marker } from "@microcharts/react/annotations";
 
 ## Theme it
 
-About two dozen `--mc-*` CSS custom properties are the runtime contract; presets are token bundles. Set one on a subtree
-with the provider — presets are visual only and never change what the data means:
+About two dozen `--mc-*` CSS custom properties form the runtime theming contract. Presets bundle those tokens for visual
+context without changing what the data encodes:
 
 ```tsx
 import { MicroProvider } from "@microcharts/react";
@@ -126,9 +140,9 @@ import { MicroProvider } from "@microcharts/react";
 </MicroProvider>;
 ```
 
-Presets: `modern` (default), `editorial`, `mono`, `vivid`, plus output-context `print` and `eink`. Dark mode is
-hand-tuned, not inverted. For a whole brand theme, `defineTheme` (from `@microcharts/react/theme`) derives a matched,
-color-blind-safe palette and dark twins from one accent:
+Presets: `modern` (default), `editorial`, `mono`, `vivid`, plus `print` and `eink` for paper and monochrome screens.
+Dark mode is hand-tuned. Use `defineTheme` from `@microcharts/react/theme` to derive a color-blind-safe palette and dark
+twins from one accent color:
 
 ```tsx
 import { defineTheme } from "@microcharts/react/theme";
@@ -137,38 +151,41 @@ const brand = defineTheme({ accent: "#6d28d9" });
 <MicroProvider style={brand.style}>…</MicroProvider>;
 ```
 
-Retune density with one scalar (`--mc-density`), give figures their own face (`--mc-font-numeric`), or recolor a single
-categorical chart with a `colors` array. → [Theming guide](https://microcharts.dev/docs/theming)
+Adjust density with `--mc-density`, set numeric fonts with `--mc-font-numeric`, or pass a `colors` array to categorical
+charts. See the [Theming guide](https://microcharts.dev/docs/theming).
 
 ## The catalog
 
-**106 stable chart types** — 34 core, 26 decision, 23 expressive, 23 frontier — grouped by the _question_ each one
-answers. `data` alone always renders something correct, and a prop name means the same thing on every chart (`domain`,
-`color`, `title`, `summary`, `label`, `format`…), so picking a chart is picking the question you need answered.
+The catalog includes **106 chart types**: 34 core, 26 decision, 23 expressive, and 23 frontier. Prop names keep the same
+meaning across the library (`domain`, `color`, `title`, `summary`, `label`, `format`).
 
-Sparklines, bars, deltas, and bullets through bump charts, funnels, honeycombs, calendar strips, and confidence bands —
-**[browse them all in the live gallery →](https://microcharts.dev/docs/charts)**
+**[Browse all 106 charts in the live gallery](https://microcharts.dev/docs/charts)**
 
-> **Not shipping, on purpose:** pie, needle-gauge/speedometer, battery, waffle, violin. Each fails at micro scale or on
-> the honest-encoding bar, and each has an in-catalog replacement (Bullet for gauges, SegmentedBar for pie, MicroBox for
-> violin). → [what to use instead](https://microcharts.dev/llms.txt)
+> **Intentionally excluded:** pie, needle-gauge/speedometer, battery, waffle, and violin. Each fails at micro scale or
+> on the honest-encoding bar. Use `SegmentedBar` for pie, `Bullet` for gauges, `IconArray` for waffle, `Progress` for
+> battery, and `MicroBox` for violin.
 
 ## Made for models
 
-A model writes the chart; a person reads it. The docs site publishes machine surfaces alongside the human ones:
+The docs site publishes machine-readable endpoints alongside every human page:
 
-| Surface                                                   | What it is                                          |
-| --------------------------------------------------------- | --------------------------------------------------- |
-| [`/llms.txt`](https://microcharts.dev/llms.txt)           | Curated map of the catalog and guides               |
-| [`/llms-full.txt`](https://microcharts.dev/llms-full.txt) | The complete generated docs corpus                  |
-| [`/catalog.json`](https://microcharts.dev/catalog.json)   | Every chart's name, import path, props, data shapes |
+| Surface                                                                                         | What it serves                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`/llms.txt`](https://microcharts.dev/llms.txt)                                                 | Curated map of the catalog, guides, and quickstart                 |
+| [`/llms-full.txt`](https://microcharts.dev/llms-full.txt)                                       | Complete generated documentation corpus                            |
+| [`/catalog.json`](https://microcharts.dev/catalog.json)                                         | Every chart's name, import path, props, and data shape             |
+| [`/openapi.json`](https://microcharts.dev/openapi.json)                                         | OpenAPI schema derived from the chart registry                     |
+| [`/api/charts.json`](https://microcharts.dev/api/charts.json)                                   | Registry index and per-chart specs at `/api/charts/<slug>.json`    |
+| [`/.well-known/mcp/server-card.json`](https://microcharts.dev/.well-known/mcp/server-card.json) | MCP discovery card matching `packages/mcp/server.json`             |
+| `Accept: text/markdown`                                                                         | Markdown twin for every docs, chart, collection, and example route |
+
+Docs are also indexed on [Context7](https://context7.com/ganapativs/microcharts).
 
 ## The MCP server
 
-The surfaces above are for reading. [`@microcharts/mcp`](https://www.npmjs.com/package/@microcharts/mcp) lets an
-assistant call the library directly: a Model Context Protocol server that runs on your machine over stdio, with three
-tools backed by this library — **find** the chart type that answers a question, **get** its exact props and a
-ready-to-render sample, and **render** it to a self-contained SVG with the generated alt text attached.
+[`@microcharts/mcp`](https://www.npmjs.com/package/@microcharts/mcp) runs locally over stdio so an assistant can call
+the library directly. It exposes three tools: `find_microchart` to pick a chart type, `get_microchart` for exact props
+and a sample payload, and `render_microchart` to return a valid standalone SVG with pruned CSS and generated alt text.
 
 ```json
 {
@@ -181,19 +198,18 @@ ready-to-render sample, and **render** it to a self-contained SVG with the gener
 }
 ```
 
-Works in Claude Desktop, Claude Code, Cursor, and VS Code; nothing is hosted and no key is involved. The same three
-capabilities ship as Vercel AI SDK tools on the `@microcharts/mcp/ai-sdk` subpath. Full reference:
-[microcharts.dev/docs/mcp](https://microcharts.dev/docs/mcp). Also listed in the
-[Glama MCP registry](https://glama.ai/mcp/servers/ganapativs/microcharts).
+It works in Claude Desktop, Claude Code, Cursor, and VS Code with no account or API key. The same tools ship on
+`@microcharts/mcp/ai-sdk` for the Vercel AI SDK. See [microcharts.dev/docs/mcp](https://microcharts.dev/docs/mcp), the
+official MCP Registry entry `io.github.ganapativs/microcharts`, and the
+[Glama listing](https://glama.ai/mcp/servers/ganapativs/microcharts).
 
 ## Compatibility
 
 React **18 and 19**. ESM-only, per-component subpath exports, types-first export conditions. Static charts render in any
-RSC or SSR setup with no client runtime.
+RSC or SSR environment with no client runtime.
 
-`sideEffects` is a two-entry allowlist, never `false`: `styles.css` and the opt-in `./motion` engine are both imported
-for their side effects, and `false` would let a bundler drop them. Every other module is side-effect free and
-tree-shakes normally, and since charts ship as per-component subpaths, you only pay for the ones you import.
+`sideEffects` is a two-entry allowlist (`**/*.css` and `./dist/shared/motion-engine.js`) so bundlers keep the stylesheet
+and opt-in motion engine while tree-shaking everything else.
 
 ## Contributing
 
@@ -204,10 +220,9 @@ pnpm size      # gzip budgets (needs a build first)
 pnpm build
 ```
 
-Bug fixes and fixes to existing charts are the most useful thing to send. New props and new chart types are open but
-held to a high bar — the catalog is already broad at 106 types, so a new one needs a question the others can't answer.
-Either way, open an issue and wait for a yes before you open a PR. [CONTRIBUTING.md](./CONTRIBUTING.md) has the policy,
-the CI gates, and what a good bug report contains.
+Bug fixes and improvements to existing charts are the easiest changes to merge. New props and chart types start as an
+issue because the catalog already covers 106 types. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the policy, CI gates,
+and bug report checklist.
 
 ## License
 

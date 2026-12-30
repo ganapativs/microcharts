@@ -5,13 +5,7 @@ import { Analytics } from "@/components/analytics";
 import { LabelCodeRegions } from "@/components/label-code-regions";
 import { Provider } from "@/components/provider";
 import { SITE } from "@/lib/site";
-import {
-  jsonLdScript,
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  softwareSourceCodeJsonLd,
-  websiteJsonLd,
-} from "@/lib/jsonld";
+import { jsonLdScript, siteGraphJsonLd } from "@/lib/jsonld";
 import { SEO_KEYWORDS } from "@/lib/seo";
 import "./global.css";
 
@@ -43,6 +37,7 @@ const display = localFont({
   ],
   variable: "--font-display-src",
   display: "swap",
+  preload: false,
   adjustFontFallback: "Arial",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
@@ -67,6 +62,7 @@ const mono = localFont({
   ],
   variable: "--font-mono-src",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
@@ -88,7 +84,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   // Keyword tail on the SERP title only — OG/twitter keep the clean brand line.
   title: {
-    default: `${SITE.name} — ${SITE.tagline} Tiny sparklines & micro charts.`,
+    default: `${SITE.name} — Word-sized React charts & tiny sparklines`,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
@@ -181,10 +177,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: ACCENT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: RAIL_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CONSOLE_SCRIPT }} />
-        <script type="application/ld+json">{jsonLdScript(organizationJsonLd())}</script>
-        <script type="application/ld+json">{jsonLdScript(websiteJsonLd())}</script>
-        <script type="application/ld+json">{jsonLdScript(softwareSourceCodeJsonLd())}</script>
-        <script type="application/ld+json">{jsonLdScript(softwareApplicationJsonLd())}</script>
+        <script type="application/ld+json">{jsonLdScript(siteGraphJsonLd())}</script>
         <Analytics />
         <LabelCodeRegions />
         <Provider>{children}</Provider>

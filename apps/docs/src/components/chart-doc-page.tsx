@@ -15,7 +15,7 @@ import { gitConfig } from "@/lib/shared";
 import { docsMeta } from "@/lib/metadata";
 import { abs } from "@/lib/site";
 import { breadcrumbJsonLd, jsonLdScript, techArticleJsonLd } from "@/lib/jsonld";
-import { docLastModified } from "@/lib/doc-dates";
+import { docFirstPublished, docLastModified } from "@/lib/doc-dates";
 import { ChartSlugProvider } from "@/components/charts/chart-slug-context";
 import { RelatedCharts } from "@/components/charts/related-charts";
 import { getChart } from "@/lib/charts/entries";
@@ -139,15 +139,14 @@ export async function ChartDocPage({ slug }: { slug: string[] }) {
             url,
             headline: page.data.title,
             description: page.data.description ?? "",
+            datePublished: docFirstPublished(page.path),
             dateModified: docLastModified(page.path),
             image: abs(getPageImage(page).url),
           }),
         )}
       </script>
-      <div className="flex flex-1 flex-col gap-4">
-        <DocsTitle className="font-display text-[2.15em] font-medium tracking-[-0.025em]">
-          {page.data.title}
-        </DocsTitle>
+      <div id="main-content" className="flex flex-1 flex-col gap-4">
+        <DocsTitle className="docs-h1">{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0 text-base">{page.data.description}</DocsDescription>
         {entry ? <EncodingFacts entry={entry} /> : null}
         <div className="flex flex-row flex-wrap items-center gap-1.5 border-b border-hairline pb-6">
@@ -164,7 +163,12 @@ export async function ChartDocPage({ slug }: { slug: string[] }) {
         </div>
         <DocsBody>
           <ChartSlugProvider slug={chartSlug}>
-            <MDX components={getChartMDXComponents({ a: createRelativeLink(source, page) })} />
+            <MDX
+              components={getChartMDXComponents(
+                { a: createRelativeLink(source, page) },
+                chartSlug && entry ? { slug: chartSlug, name: entry.name } : undefined,
+              )}
+            />
           </ChartSlugProvider>
         </DocsBody>
         {/* Per-chart pages only — deterministic cross-links (SEO + discovery);

@@ -132,6 +132,7 @@ export function GrammarExplorer() {
               key={s.type}
               type="button"
               data-active={s.type === type}
+              aria-pressed={s.type === type}
               onClick={() => setType(s.type)}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[0.78rem] transition-colors",

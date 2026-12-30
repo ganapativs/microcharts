@@ -1,13 +1,13 @@
 ---
 title: microcharts vs Chart.js for inline charts
 description:
-  Chart.js draws to a canvas and microcharts renders SVG; this page follows what that one difference does to bundle
-  size, server rendering, accessibility, and theming for a word-sized chart.
+  Chart.js draws to Canvas and microcharts renders SVG. Compare bundle size, server rendering, accessibility, and
+  theming for word-sized React charts.
 ---
 
 [Chart.js](https://www.chartjs.org) is a Canvas-first chart library with a large plugin ecosystem, usually wrapped by
 [`react-chartjs-2`](https://react-chartjs-2.js.org) in React apps. microcharts renders SVG. Almost every difference
-below follows from that one difference, so this page is organized around the renderer rather than a feature list.
+below follows from that renderer split, so this page is organized around it.
 
 A dense analyst dashboard or a report full of chart panels is Chart.js territory. The comparison here covers one narrow
 job: a chart the size of a word, inside a sentence, a table cell, or a KPI card. Broader positioning lives in
@@ -18,7 +18,7 @@ job: a chart the size of a word, inside a sentence, a table cell, or a KPI card.
 <VsChartJsTable />
 
 microcharts numbers come from `.size-limit.json`, the CI gate, re-measured on every build. The Chart.js figures are
-pinned with version and date; they are dated orientation rather than live measurements.
+pinned with version and date as dated reference numbers, not live measurements.
 
 ## What the canvas decides
 
@@ -34,14 +34,15 @@ client JavaScript.
 labeling per chart, and plugins exist to help. That path works; it is manual, once per chart. Every microchart defaults
 to `role="img"` plus a natural-language summary generated from the data.
 
-**It repaints through JavaScript.** Inline marks sit next to your text, so they inherit its rhythm. SVG takes CSS custom
-properties, `currentColor`, and container-relative sizing directly. A canvas has to redraw when the theme flips.
+**It repaints through JavaScript.** Inline marks sit next to your text, so they inherit its font and color. SVG takes
+CSS custom properties, `currentColor`, and container-relative sizing directly. A canvas has to redraw when the theme
+flips.
 
 ## When Canvas is the right renderer
 
 - Dashboard or report canvases with many series and heavy point counts. Above a few thousand points, canvas usually wins
 - You already run Chart.js configs or depend on its plugin ecosystem
-- Canvas rendering is a requirement, not an implementation detail
+- Your app requires Canvas rendering
 
 ## When the mark is inline
 
@@ -52,7 +53,7 @@ properties, `currentColor`, and container-relative sizing directly. A canvas has
 
 ## Next
 
-- [Full chart libraries](/docs/full-chart-libraries) — Recharts and Chart.js in one view
+- [Full chart libraries](/docs/full-chart-libraries): Recharts and Chart.js in one view
 - [microcharts vs Recharts](/docs/vs-recharts)
 - [When to use microcharts](/docs/when-to-use)
-- [Accessibility](/docs/accessibility) — what the defaults do
+- [Accessibility](/docs/accessibility): what the defaults do

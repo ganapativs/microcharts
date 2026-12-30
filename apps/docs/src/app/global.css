@@ -13,14 +13,6 @@
   --font-mono: var(--font-mono-src), ui-monospace, "SF Mono", monospace;
   --font-display: var(--font-display-src), ui-sans-serif, system-ui, sans-serif;
 
-  /* Fluid type ramp for the marketing surface. Pulled down to the docs scale
-     2026-07-26: a doc title is 2.15rem/500, and the marketing pages were
-     running a full step above it, which is most of why they read synthetic.
-     The h2 ceiling now lands just under the doc title, so a section heading is
-     never louder than the page it links to. */
-  --text-fluid-hero: clamp(2.1rem, 1.4rem + 2.9vw, 3.2rem);
-  --text-fluid-h2: clamp(1.5rem, 1.12rem + 1.5vw, 2.2rem);
-
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --radius-panel: 18px;
@@ -129,18 +121,18 @@
      swaps the whole set; gated by accent-palettes.test.ts. (The library's curated
      gold-led default still ships in styles.css and is documented in the token
      table above — this is the cobalt-branded site dogfooding derivation.) */
-  --mc-cat-1: #6b87cb;
-  --mc-cat-2: #8c548c;
-  --mc-cat-3: #c26e65;
-  --mc-cat-4: #876701;
-  --mc-cat-5: #5a9b62;
-  --mc-cat-6: #007a86;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #6b87cb 5.49:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #8c548c 5.29:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #c26e65 5.29:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #876701 5.02:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #5a9b62 5.79:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #007a86 4.82:1 */
+  --mc-cat-1: #6e8ace;
+  --mc-cat-2: #834b83;
+  --mc-cat-3: #c57168;
+  --mc-cat-4: #7c5e00;
+  --mc-cat-5: #5d9e65;
+  --mc-cat-6: #00717c;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #6e8ace 5.7:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #834b83 6.02:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #c57168 5.48:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #7c5e00 5.75:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #5d9e65 6.01:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #00717c 5.43:1 */
   /* Knockout ink for labels sitting ON one of those fills. Same reason as the
      cats above — the site forces theme by class, so the library's
      prefers-color-scheme branch is deaf to it — but this one was missed, and it
@@ -271,8 +263,8 @@
 }
 :root[data-mc-preset="vivid"] {
   /* bolder ink + punchier valence; accent stays user-chosen */
-  --mc-positive: #0f9e78;
-  --mc-negative: #e24d2e;
+  --mc-positive: #057e5c;
+  --mc-negative: #c8381b;
   --mc-stroke-width: 2;
 }
 :root[data-mc-preset="print"] {
@@ -291,7 +283,7 @@
   --mc-stroke: #000000;
   --mc-positive: #000000;
   --mc-negative: #595959;
-  --mc-neutral: #8c8c8c;
+  --mc-neutral: #666666;
   --mc-accent: #000000;
   --mc-moon: #000000;
   --mc-band: color-mix(in oklab, #000000 14%, transparent);
@@ -339,18 +331,18 @@
   --accent: #c2410c;
   --accent-strong: #9a330a;
   --accent-fg: #fffaf5;
-  --mc-cat-1: #c07157;
-  --mc-cat-2: #7c6c05;
-  --mc-cat-3: #479d70;
-  --mc-cat-4: #007891;
-  --mc-cat-5: #7b82ca;
-  --mc-cat-6: #935181;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c07157 5.31:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #7c6c05 4.98:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #479d70 5.82:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #007891 4.86:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #7b82ca 5.43:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #935181 5.33:1 */
+  --mc-cat-1: #c4745a;
+  --mc-cat-2: #736300;
+  --mc-cat-3: #4aa073;
+  --mc-cat-4: #006f85;
+  --mc-cat-5: #7d85cd;
+  --mc-cat-6: #8a4978;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c4745a 5.53:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #736300 5.66:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #4aa073 6.03:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #006f85 5.49:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #7d85cd 5.63:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #8a4978 6:1 */
 }
 .dark[data-accent="ember"] {
   /* Warm lifted amber, matte, not neon. */
@@ -375,18 +367,18 @@
   --accent: #4d7c1e;
   --accent-strong: #3f6717;
   --accent-fg: #fbfdf6;
-  --mc-cat-1: #6f9750;
-  --mc-cat-2: #007c7a;
-  --mc-cat-3: #578cc9;
-  --mc-cat-4: #815898;
-  --mc-cat-5: #c16c77;
-  --mc-cat-6: #91600f;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #6f9750 5.72:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #007c7a 4.78:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #578cc9 5.53:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #815898 5.27:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #c16c77 5.26:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #91600f 5.13:1 */
+  --mc-cat-1: #729a53;
+  --mc-cat-2: #007270;
+  --mc-cat-3: #5a8fcc;
+  --mc-cat-4: #784f8f;
+  --mc-cat-5: #c46f7a;
+  --mc-cat-6: #885800;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #729a53 5.93:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #007270 5.45:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #5a8fcc 5.74:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #784f8f 5.99:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #c46f7a 5.45:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #885800 5.77:1 */
 }
 .dark[data-accent="moss"] {
   --accent: #a3c46a;
@@ -410,18 +402,18 @@
   --accent: #a14a34;
   --accent-strong: #863c2a;
   --accent-fg: #fff8f4;
-  --mc-cat-1: #c1705b;
-  --mc-cat-2: #7f6a03;
-  --mc-cat-3: #4c9c6c;
-  --mc-cat-4: #00798e;
-  --mc-cat-5: #7783ca;
-  --mc-cat-6: #925284;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c1705b 5.31:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #7f6a03 5.03:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #4c9c6c 5.78:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #00798e 4.82:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #7783ca 5.43:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #925284 5.29:1 */
+  --mc-cat-1: #c4735e;
+  --mc-cat-2: #756200;
+  --mc-cat-3: #4f9f6f;
+  --mc-cat-4: #006f83;
+  --mc-cat-5: #7a86cd;
+  --mc-cat-6: #88497b;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c4735e 5.5:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #756200 5.67:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #4f9f6f 5.99:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #006f83 5.51:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #7a86cd 5.63:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #88497b 6.04:1 */
 }
 .dark[data-accent="clay"] {
   --accent: #e08e73;
@@ -445,18 +437,18 @@
   --accent: #be123c;
   --accent-strong: #9f0f33;
   --accent-fg: #fff5f6;
-  --mc-cat-1: #c26d72;
-  --mc-cat-2: #8e6209;
-  --mc-cat-3: #699855;
-  --mc-cat-4: #007b7e;
-  --mc-cat-5: #5d8bca;
-  --mc-cat-6: #855795;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c26d72 5.3:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #8e6209 5.11:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #699855 5.73:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #007b7e 4.81:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #5d8bca 5.54:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #855795 5.25:1 */
+  --mc-cat-1: #c57074;
+  --mc-cat-2: #845a00;
+  --mc-cat-3: #6c9b58;
+  --mc-cat-4: #007274;
+  --mc-cat-5: #608ecd;
+  --mc-cat-6: #7c4e8c;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c57074 5.49:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #845a00 5.77:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #6c9b58 5.94:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #007274 5.42:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #608ecd 5.75:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #7c4e8c 5.97:1 */
 }
 .dark[data-accent="rose"] {
   --accent: #fb6f89;
@@ -480,18 +472,18 @@
   --accent: #0f766e;
   --accent-strong: #0c5f58;
   --accent-fg: #f2fdfb;
-  --mc-cat-1: #0f9e93;
-  --mc-cat-2: #2e70a6;
-  --mc-cat-3: #9a77bd;
-  --mc-cat-4: #9f4f62;
-  --mc-cat-5: #b57b3b;
-  --mc-cat-6: #5c772a;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #0f9e93 5.85:1 */
-  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #2e70a6 5:1 */
-  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #9a77bd 5.31:1 */
-  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #9f4f62 5.28:1 */
-  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #b57b3b 5.41:1 */
-  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #5c772a 4.84:1 */
+  --mc-cat-1: #18a196;
+  --mc-cat-2: #24689d;
+  --mc-cat-3: #9d7ac0;
+  --mc-cat-4: #954659;
+  --mc-cat-5: #b87e3e;
+  --mc-cat-6: #536e21;
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #18a196 6.06:1 */
+  --mc-on-cat-2: rgba(255, 255, 255, 0.96); /* #24689d 5.61:1 */
+  --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #9d7ac0 5.51:1 */
+  --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #954659 6.01:1 */
+  --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #b87e3e 5.62:1 */
+  --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #536e21 5.5:1 */
 }
 .dark[data-accent="teal"] {
   --accent: #55c2b3;
@@ -562,13 +554,13 @@
 }
 .dark[data-mc-preset="eink"][data-mc-preset="eink"] {
   --mc-cat-1: #ebebeb;
-  --mc-cat-2: #808080;
+  --mc-cat-2: #868686;
   --mc-cat-3: #c4c4c4;
   --mc-cat-4: #c4c4c4;
   --mc-cat-5: #c4c4c4;
   --mc-cat-6: #9b9b9b;
   --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #ebebeb 14.97:1 */
-  --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #808080 4.93:1 */
+  --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #868686 5.32:1 */
   --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #c4c4c4 10.6:1 */
   --mc-on-cat-4: rgba(0, 0, 0, 0.9); /* #c4c4c4 10.6:1 */
   --mc-on-cat-5: rgba(0, 0, 0, 0.9); /* #c4c4c4 10.6:1 */
@@ -589,13 +581,13 @@
   --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #1a1a1a 16.08:1 */
 }
 .dark[data-mc-preset="print"][data-mc-preset="print"] {
-  --mc-cat-1: #5084af;
+  --mc-cat-1: #578cb7;
   --mc-cat-2: #52977d;
   --mc-cat-3: #dc795d;
   --mc-cat-4: #b09053;
   --mc-cat-5: #9b9b9b;
   --mc-cat-6: #e2e2e2;
-  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #5084af 4.88:1 */
+  --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #578cb7 5.39:1 */
   --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #52977d 5.6:1 */
   --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #dc795d 6.36:1 */
   --mc-on-cat-4: rgba(0, 0, 0, 0.9); /* #b09053 6.36:1 */
@@ -655,11 +647,30 @@ body {
   );
 }
 /* Fixed layers have no meaning on a sheet — under a paginated medium they paint
-   on every page. */
+   on every page. Strip floating chrome and preserve chart ink on paper. */
 @media print {
   .site-grain,
-  .site-wash {
-    display: none;
+  .site-wash,
+  header.glass-rail,
+  .site-nav-sheet,
+  #nd-sidebar,
+  #nd-tocnav,
+  footer canvas,
+  .g2-dock,
+  .appearance-popover,
+  .agent-prompt-actions,
+  [data-print-hide] {
+    display: none !important;
+  }
+  .mc-root {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .panel,
+  figure,
+  .sandbox,
+  .command-well {
+    break-inside: avoid;
   }
 }
 ::selection {
@@ -711,6 +722,29 @@ body {
   font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.06;
+}
+
+/* Shared docs page title — hoisted from docs/[[...slug]]/page.tsx and chart-doc-page.tsx. */
+.docs-h1 {
+  font-family: var(--font-display);
+  font-size: 2.15em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+/* Underlined inline link — shared across docs and marketing surfaces. */
+.ulink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--accent) 42%, transparent);
+  transition:
+    color 0.18s var(--ease-out-expo),
+    text-decoration-color 0.18s var(--ease-out-expo);
+}
+.ulink:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 /* The footer wordmark's face. The canvas draws "microcharts" itself, so it reads
@@ -789,6 +823,39 @@ body {
   background-color: #f7f6f3;
   background-image: radial-gradient(circle at 1px 1px, rgba(20, 18, 15, 0.06) 1px, transparent 0);
   background-size: 11px 11px;
+  color-scheme: light;
+  /* Scope light chrome vars so overlays like ReadoutTile keep crisp dark-on-paper
+     contrast when previewing print/eink in dark mode. */
+  --color-fd-card: #fdfcfa;
+  --color-fd-foreground: #1a1a1a;
+  --color-fd-muted: #eceae4;
+  --color-fd-muted-foreground: #5c5953;
+  --color-fd-primary: #14507a;
+  --faint: #5c5953;
+  --ink: #1a1a1a;
+  --hairline: color-mix(in oklab, #1a1815 14%, transparent);
+}
+/* Paper-stock playground preview: keep print/eink inks dark on warm paper even
+   when the site or OS is in dark mode. */
+.preset-paper [data-mc-theme="print"] {
+  --mc-stroke: #1a1a1a;
+  --mc-neutral: #666666;
+  --mc-positive: #0c6249;
+  --mc-negative: #a33f22;
+  --mc-accent: #14507a;
+  --mc-moon: #7a5a12;
+  --mc-band: color-mix(in oklab, #1a1a1a 9%, transparent);
+  --mc-stroke-width: 1.25;
+}
+.preset-paper [data-mc-theme="eink"] {
+  --mc-stroke: #000000;
+  --mc-positive: #000000;
+  --mc-negative: #595959;
+  --mc-neutral: #8c8c8c;
+  --mc-accent: #000000;
+  --mc-moon: #000000;
+  --mc-band: color-mix(in oklab, #000000 14%, transparent);
+  --mc-stroke-width: 2;
 }
 
 /* Ink surface — the dark twin of .preset-paper. A fixed near-black "page" (never
@@ -866,6 +933,22 @@ body {
     transition-duration: 0.12s;
   }
 
+  /* Origin-aware floating popover (AppearanceMenu) — scales from trigger,
+     no blur filter, interruptible transition ≤ 180ms. */
+  .appearance-popover {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 160ms var(--ease-out-expo),
+      transform 160ms var(--ease-out-expo);
+  }
+  @starting-style {
+    .appearance-popover {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
   /* Presentational stage — a surface that demonstrates something, never a
      control. No rim, no shadow: the fill pools under the content and
      dissolves before it reaches the edges, so the stage reads as part of the
@@ -919,12 +1002,16 @@ body {
     transition:
       background 0.2s var(--ease-out-quint),
       border-color 0.2s var(--ease-out-quint),
-      color 0.2s var(--ease-out-quint);
+      color 0.2s var(--ease-out-quint),
+      transform 0.12s var(--ease-out-quint);
   }
   .g2-setup-chip:hover {
     background: color-mix(in oklab, var(--accent) 22%, transparent);
     border-color: color-mix(in oklab, var(--accent) 55%, var(--hairline));
     color: var(--color-fd-foreground);
+  }
+  .g2-setup-chip:active {
+    transform: scale(0.97);
   }
   .g2-setup-chip:focus-visible {
     outline: 2px solid var(--accent);
@@ -1093,7 +1180,15 @@ body {
 /* One keyboard focus ring for the whole control canon — the accent, offset so
    it reads on glass in both themes. :where() keeps specificity at zero so any
    component can override. Charts keep the library's own focus treatment. */
-:where(.cta-accent, .cta-ghost, .ghost-ctrl, .seg-opt, .mc-range, .link-underline):focus-visible {
+:where(
+  .cta-accent,
+  .cta-ghost,
+  .ghost-ctrl,
+  .seg-opt,
+  .mc-range,
+  .link-underline,
+  .ulink
+):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1893,6 +1988,7 @@ div:where(
   .mc-stream-chart,
   .mc-tok,
   .chip-pop,
+  .appearance-popover,
   .ghost-ctrl,
   .glass-lift,
   .link-underline {
@@ -1936,8 +2032,10 @@ div:where(
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-rail[data-scrolled] {
+  :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .ghost-ctrl:hover {
     -webkit-backdrop-filter: none;
@@ -1979,8 +2077,10 @@ div:where(
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-rail[data-scrolled] {
+  :root[data-rail-scrolled] .glass-rail {
     background-color: var(--color-fd-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: inset 0 0 0 1px var(--color-fd-foreground);
   }
 }
@@ -1989,7 +2089,11 @@ div:where(
   .panel,
   .panel-soft,
   .glass-rail,
-  .cta-accent {
+  .cta-accent,
+  .cta-ghost,
+  .g2-setup-chip,
+  .agent-prompt-copy,
+  .agent-prompt-copy-alt {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border: 1px solid CanvasText;
@@ -1999,6 +2103,11 @@ div:where(
   }
   .cta-accent::after {
     display: none;
+  }
+  .seg-opt[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }
 

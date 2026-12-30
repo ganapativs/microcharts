@@ -68,6 +68,29 @@ describe("interactive <SparkBar>", () => {
     const fig = screen.getByRole("img").element() as HTMLElement;
     expect(fig.querySelector('rect[data-mc-w="tick"]')).not.toBeNull();
   });
+
+  it("bucketed series (> 120 pts) reports original peak index, value, label, and announcement", async () => {
+    const big = Array.from({ length: 240 }, (_, i) => i + 1);
+    const labels = Array.from({ length: 240 }, (_, i) => `Day ${i + 1}`);
+    const seen: unknown[] = [];
+    const picks: unknown[] = [];
+    const screen = await render(
+      <SparkBar
+        data={big}
+        labels={labels}
+        onActive={(d) => seen.push(d)}
+        onSelect={(d) => picks.push(d)}
+      />,
+    );
+    const fig = screen.getByRole("img").element() as HTMLElement;
+    const live = fig.querySelector('[aria-live="polite"]')!;
+    fig.focus();
+    await userEvent.keyboard("{End}{Enter}");
+    expect(seen.at(-1)).toMatchObject({ index: 239, value: 240, label: "Day 240" });
+    expect(picks.at(-1)).toMatchObject({ index: 239, value: 240, label: "Day 240" });
+    expect(fig.querySelector(".mc-spark-readout")!.textContent).toBe("Day 240 · 240");
+    expect(live.textContent).toBe("Day 240. Point 240 of 240: 240.");
+  });
 });
 
 describe("<SparkBar labels>", () => {

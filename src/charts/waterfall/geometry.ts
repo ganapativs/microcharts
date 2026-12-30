@@ -96,7 +96,7 @@ export function waterfallGeometry(opts: {
     bars.push({
       x,
       y: d === 0 ? round2(y(barFrom) - 0.5) : yTop,
-      w: round2(Math.min(colW, round2(width - x))),
+      w: Math.max(0, round2(Math.min(colW, round2(width - x)))),
       h: d === 0 ? 1 : h,
       sign: d > 0 ? 1 : d < 0 ? -1 : 0,
       index,
@@ -115,7 +115,7 @@ export function waterfallGeometry(opts: {
     totalBar = {
       x,
       y: yTop,
-      w: round2(Math.min(colW, round2(width - x))),
+      w: Math.max(0, round2(Math.min(colW, round2(width - x)))),
       h: Math.max(round2(yBot - yTop), 1),
     };
   }

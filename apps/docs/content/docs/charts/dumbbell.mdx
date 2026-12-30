@@ -1,6 +1,6 @@
 ---
 title: Dumbbell
-description: Dumbbell links a before dot and an after dot per row on one shared scale.
+description: Dumbbell links a hollow before dot and a filled after dot per row on one shared scale.
 ---
 
 Dumbbell draws each row as a hollow dot at `from`, a filled dot at `to`, and a connector between them: a band that moved
@@ -65,15 +65,15 @@ use Slope; when the path between the two ends matters, use Sparkline.
 ## Edge cases
 
 <LiveDemo
-  label="from === to — a single dot"
+  label="from === to: a single dot"
   code={`// from === to → a single dot, no connector
 <Dumbbell data={[{ from: 55, to: 55 }]} />`}
 >
   <Dumbbell data={[{ from: 55, to: 55 }]} title="Flat" style={{ width: 200, height: 24 }} />
 </LiveDemo>
 
-When a row's `from` equals its `to`, the connector is dropped and one filled dot is drawn, rather than a hollow and a
-filled dot stacked on the same coordinate. The summary says **"No change at 55."** for a single row.
+When a row's `from` equals its `to`, the connector is dropped and one filled dot is drawn so two dots don't stack on the
+same coordinate. The summary says **"No change at 55."** for a single row.
 
 ## Four homes
 

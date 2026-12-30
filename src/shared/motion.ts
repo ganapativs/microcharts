@@ -8,63 +8,61 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+const reducedMQ = (): MediaQueryList | null =>
+  typeof matchMedia === "function" ? matchMedia(REDUCED_MOTION) : null;
+
 function subscribeReducedMotion(onChange: () => void): () => void {
-  const mq = matchMedia(REDUCED_MOTION);
+  const mq = reducedMQ();
+  if (!mq) return () => {};
   mq.addEventListener("change", onChange);
   return () => mq.removeEventListener("change", onChange);
 }
 
 /**
  * `true` when the user asked for reduced motion (live-updating).
- *
- * `matchMedia` is an external store, so it is read as one. Seeding `false` and
- * correcting it in a mount effect meant a reader who asked for reduced motion
- * still got one committed frame of the animated state before the correction
- * landed — and it is the cascading render `set-state-in-effect` names. The
- * server snapshot stays `false`: there is no media query to ask.
+ * Server snapshot stays `false`: there is no media query to ask.
  */
 export function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
-    () => matchMedia(REDUCED_MOTION).matches,
+    () => reducedMQ()?.matches ?? false,
     () => false,
   );
 }
 
-// One IntersectionObserver shared by every motion chart on the page (canon).
-// Elements register a setter; the observer flips it as they enter/leave the
-// viewport.
+// One IntersectionObserver + one `visibilitychange` listener shared by every
+// motion chart on the page (canon). Each observed element stores its own IO
+// visibility in a closure so hiding the tab pauses every running loop (0
+// background-tab CPU/timers) and returning restores only on-screen elements.
 let sharedObserver: IntersectionObserver | null = null;
-const callbacks = new WeakMap<Element, (visible: boolean) => void>();
-
-function observer(): IntersectionObserver {
-  if (!sharedObserver) {
-    sharedObserver = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) callbacks.get(e.target)?.(e.isIntersecting);
-      },
-      { threshold: 0 },
-    );
-  }
-  return sharedObserver;
-}
+const watched = new Map<Element, (visible?: boolean) => void>();
 
 /**
- * Ref + on-screen flag via the shared observer. Starts `true` so the very first
- * paint (and any non-observing environment) animates; the observer corrects it.
+ * Ref + on-screen flag via the shared observer (also `false` while the tab is
+ * hidden). Starts `true` so SSR and the first paint agree; the observer and
+ * `visibilitychange` listener correct it on mount/scroll/tab-switch.
  */
 export function useInViewport<T extends Element>(): [RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(true);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = observer();
-    callbacks.set(el, setInView);
-    io.observe(el);
+    if (!el || !globalThis.IntersectionObserver) return;
+    if (!sharedObserver) {
+      sharedObserver = new IntersectionObserver((es) => {
+        for (const e of es) watched.get(e.target)?.(e.isIntersecting);
+      });
+      document.addEventListener("visibilitychange", () => watched.forEach((f) => f()));
+    }
+    let visible = true;
+    watched.set(el, (next = visible) => {
+      visible = next;
+      setInView(!document.hidden && visible);
+    });
+    sharedObserver.observe(el);
     return () => {
-      io.unobserve(el);
-      callbacks.delete(el);
+      sharedObserver!.unobserve(el);
+      watched.delete(el);
     };
   }, []);
   return [ref, inView];
@@ -73,26 +71,16 @@ export function useInViewport<T extends Element>(): [RefObject<T | null>, boolea
 /**
  * `true` for `ms` after `key` changes — the one-shot "the value just moved"
  * flash (Delta's numeral, TrendArrow's glyph), off on mount and off again once
- * the window passes.
- *
- * The obvious shape is an effect that watches `key` and calls `setPulse(true)`,
- * and that is a cascading render: the pulse is DERIVED from "has the beat this
- * render been cleared yet", so it is derived during render. The only state the
- * effect owns is the expiry, which it sets from inside the timeout — after the
- * frame, not during it.
+ * the window passes. Derived during render; only expiry runs in an effect.
  */
 export function usePulseOnChange(key: unknown, live: boolean, ms = 450): boolean {
-  const [beat, setBeat] = useState(0);
-  const [seen, setSeen] = useState(key);
-  const [cleared, setCleared] = useState(0);
-  if (!Object.is(seen, key)) {
-    setSeen(key);
-    if (live) setBeat((b) => b + 1);
-  }
+  const [s, set] = useState<[unknown, number]>([key, 0]);
+  if (!Object.is(s[0], key)) set([key, live ? s[1] + 1 : 0]);
   useEffect(() => {
-    if (beat === cleared) return;
-    const t = setTimeout(() => setCleared(beat), ms);
-    return () => clearTimeout(t);
-  }, [beat, cleared, ms]);
-  return beat !== cleared;
+    if (s[1]) {
+      const t = setTimeout(() => set([s[0], 0]), ms);
+      return () => clearTimeout(t);
+    }
+  }, [s, ms]);
+  return s[1] > 0;
 }

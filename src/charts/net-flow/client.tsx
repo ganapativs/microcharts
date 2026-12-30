@@ -185,7 +185,7 @@ export function NetFlow(props: InteractiveNetFlowProps): React.ReactNode {
               y1={0.5}
               x2={ap.x}
               y2={height - 0.5}
-              stroke="var(--mc-neutral)"
+              data-mc-ink="muted"
               data-mc-w="support"
               strokeDasharray="1.5 2"
             />
@@ -194,7 +194,7 @@ export function NetFlow(props: InteractiveNetFlowProps): React.ReactNode {
               cy={ap.inTopY}
               r={1.6}
               fill="none"
-              stroke="var(--mc-stroke)"
+              data-mc-active=""
               data-mc-w="support"
             />
             <circle
@@ -202,7 +202,7 @@ export function NetFlow(props: InteractiveNetFlowProps): React.ReactNode {
               cy={ap.outBotY}
               r={1.6}
               fill="none"
-              stroke="var(--mc-stroke)"
+              data-mc-active=""
               data-mc-w="support"
             />
             <circle
@@ -210,7 +210,7 @@ export function NetFlow(props: InteractiveNetFlowProps): React.ReactNode {
               cy={ap.netY}
               r={2.4}
               fill="none"
-              stroke="var(--mc-stroke)"
+              data-mc-active=""
               data-mc-w="support"
             />
           </>

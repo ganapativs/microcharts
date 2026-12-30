@@ -28,16 +28,9 @@ export function fillFor(style: CSSProperties | undefined): CSSProperties {
   if (!style) return FILL;
   let sized: CSSProperties | undefined;
   for (const k of SIZING) {
-    if (style[k] !== undefined) (sized ??= { display: "block" })[k] = style[k] as never;
+    if (style[k] !== undefined) (sized ??= {})[k] = style[k] as never;
   }
-  if (!sized) return FILL;
-  // Size ONE axis and the other must follow, or the SVG keeps its attribute
-  // size on that axis and `preserveAspectRatio` letterboxes the drawing inside
-  // a box the pointer map still measures in full — the hover ring detaches from
-  // the cursor. `width: 100%` in a fluid container is the common case.
-  if (sized.width === undefined) sized.width = "auto";
-  if (sized.height === undefined) sized.height = "auto";
-  return sized;
+  return sized ? { display: "block", width: "auto", height: "auto", ...sized } : FILL;
 }
 
 /**
@@ -131,6 +124,10 @@ export const CHIP = {
  * the screen; nothing here can fight it. The crosshair inside the SVG still
  * marks the exact datum, so the chip names the value and the mark points at it.
  */
+
+/** Join an optional `title` and `accName` with `". "` (tree-shakeable helper). */
+export const joinName = (a?: string, b?: string): string | undefined =>
+  a && b ? `${a}. ${b}` : a || b;
 
 /**
  * Decorative only when no name (`summary={false}` AND no title) → `aria-hidden`.
@@ -259,8 +256,8 @@ export function navOrder(order: readonly number[], cur: number, key: string): nu
 
 /** Handlers the scalar (single-unit) entries spread on their wrapper. */
 export interface ScalarBind {
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
+  onPointerEnter: (e: PointerEvent<HTMLElement>) => void;
+  onPointerLeave: (e: PointerEvent<HTMLElement>) => void;
   onFocus: () => void;
   onBlur: () => void;
   onClick: () => void;
@@ -277,9 +274,9 @@ export interface ScalarBind {
  * before it, a keyboard reader could raise the chip and had no way to lower
  * it short of leaving the chart, the exact hole the picker's Escape closes.
  *
- * `active` is the reveal state the chip renders on. Every scalar entry used to
- * carry this block verbatim (the edge ref, the six listeners, the Enter/Space
- * guard); one hook keeps the family identical by construction.
+ * Touch taps synthesize `pointerenter` without a matching `pointerleave`, which
+ * used to leave scalar chips stuck open on phones; ignore synthesized touch
+ * hover so touch reveals only through focus/tap and dismisses cleanly on blur.
  */
 export function useScalarActive(
   datum: () => MicroDatum,
@@ -294,8 +291,13 @@ export function useScalarActive(
     shown.current = on;
     onActive?.(on ? datum() : null);
   };
-  const on = (): void => act(true);
-  const off = (): void => act(false);
+  const edge =
+    (on: boolean) =>
+    (e?: { pointerType?: string }): void => {
+      if (e?.pointerType !== "touch") act(on);
+    };
+  const on = edge(true);
+  const off = edge(false);
   return {
     active,
     bind: {
@@ -329,9 +331,10 @@ export function useActivePicker(opts: PickerOptions): Picker {
   // `activeRef`: batched pointermove must not re-fire `onActive` per pixel. `selected` stays
   // state-only — a render-time ref mirror breaks under StrictMode/concurrent discard.
   const activeRef = useRef<number | null>(null);
-  // Did the KEYBOARD put the current unit up, rather than the pointer? See
-  // `onPointerLeave` — a boundary event must not wipe a roved unit.
-  const byKey = useRef(false);
+  // Host element currently being roved by keyboard (null when pointer-driven).
+  // Stamps `data-mc-key` on keyboard roving so CSS disables scrub glide latency
+  // and protects the roved unit from fake `pointerleave` events.
+  const keyHost = useRef<HTMLElement | null>(null);
   // The last native event this chart handled. Two jobs, one slot: the tap/drag
   // test in `onClick` reads its coordinates, and the light-dismiss listener
   // compares identity against it.
@@ -352,36 +355,20 @@ export function useActivePicker(opts: PickerOptions): Picker {
     if (!controlled) setSel(next);
     onSelect?.(next === null ? null : datum(next));
   };
+  const selRef = useRef(select);
+  // Safe under StrictMode/concurrent discard: light-dismiss only invokes
+  // `selRef.current(null)`, which reads `controlled` + `onSelect` (never stale state).
+  // oxlint-disable-next-line react/refs
+  selRef.current = select;
 
-  // LIGHT DISMISS. A pin outlives the pointer by design, which used to mean it
-  // outlived the reader's interest in it too: re-tapping the same unit and
-  // Escape were the only ways out, and Escape only reached a chart that still
-  // had focus. Clicking away — the thing everyone tries first — left the mark
-  // ringed and every other mark dimmed by `:has([data-mc-active])`, with no way
-  // back short of tabbing to the chart. So a pointerdown that is not this
-  // chart's own drops the selection, and Escape does it from anywhere.
-  //
-  // The listeners exist ONLY while something is pinned: an idle chart adds none,
-  // and a page of 500 charts adds as many as it has pins. They bind on `window`
-  // (the bare globals are `window.addEventListener`/`removeEventListener`, and
-  // dropping the `document.` qualifier is 36 B across ~90 bundles) so they run
-  // after React's root listener, which sits on the app container or a portal
-  // container — both inside the document.
-  //
-  // Identity, not containment, decides "not ours": `bind`'s own handler stamps
-  // the native event as it passes, so an event raised inside this chart is
-  // already stamped by the time it arrives here, and a chart with no host ref
-  // needs none. Comparing the event itself cannot go stale either — a handler
-  // that never runs leaves no flag behind for the next event to trip over.
-  //
-  // `e.key ?? "Escape"` reads as "a pointerdown, or the one key that dismisses":
-  // pointer events carry no `key`, so the nullish default admits them and every
-  // other keystroke falls out. Cheaper than testing `e.type` and no less exact,
-  // since these two listeners are the only ones that reach this function.
+  // LIGHT DISMISS. While a unit is pinned, an outside `pointerdown` or global
+  // `Escape` drops the selection via `selRef`. Keyed on `pinned` so scrubbing
+  // across points while pinned never detaches/reattaches global listeners.
+  const pinned = selected !== null;
   useEffect(() => {
-    if (selected === null) return;
+    if (!pinned) return;
     const off = (e: Event & { key?: string }): void => {
-      if (e !== down.current && (e.key ?? "Escape") === "Escape") select(null);
+      if (e !== down.current && (e.key ?? "Escape") === "Escape") selRef.current(null);
     };
     addEventListener("pointerdown", off);
     addEventListener("keydown", off);
@@ -389,7 +376,23 @@ export function useActivePicker(opts: PickerOptions): Picker {
       removeEventListener("pointerdown", off);
       removeEventListener("keydown", off);
     };
-  });
+  }, [pinned]);
+
+  const endKey = (): void => {
+    if (keyHost.current) {
+      delete keyHost.current.dataset.mcKey;
+      keyHost.current = null;
+    }
+  };
+
+  const drop = (e: PointerEvent<HTMLElement>): void => {
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    act(null);
+  };
 
   // Hit-test the painted SVG — `.mc-inline` seat translates the mark, not the wrapper box.
   const at = (e: MouseEvent<HTMLElement>): number | null => {
@@ -410,6 +413,7 @@ export function useActivePicker(opts: PickerOptions): Picker {
   const bind: Picker["bind"] = {
     onPointerDown: (e) => {
       down.current = e.nativeEvent; // also the stamp the dismiss listener skips
+      endKey();
       // Touch/pen: capture so a drag that leaves the mark still scrubs, and
       // light the unit under the finger immediately (no hover prelude).
       if (e.pointerType !== "mouse") {
@@ -418,46 +422,30 @@ export function useActivePicker(opts: PickerOptions): Picker {
         } catch {
           /* setPointerCapture can throw if the element isn't in the tree */
         }
-        byKey.current = false;
         act(at(e));
       }
     },
     onPointerMove: (e) => {
-      byKey.current = false;
+      endKey();
       act(at(e));
     },
     // Touch/pen have no hover: drop the transient active on lift so a pinned
     // selection is what stays visible. Mouse keeps its hover.
     onPointerUp: (e) => {
-      if (e.pointerType === "mouse") return;
-      try {
-        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        /* ignore */
-      }
-      act(null);
+      if (e.pointerType !== "mouse") drop(e);
     },
     // Hosts allow vertical panning (`touch-action: pan-y`): when the browser
     // takes the gesture over, the stream ends in pointercancel, not pointerup —
     // clear like a lift or the last-touched unit stays lit under the scroll.
     onPointerCancel: (e) => {
       down.current = null;
-      try {
-        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        /* ignore */
-      }
-      act(null);
+      drop(e);
     },
     onPointerLeave: () => {
       svgRef.current = null;
       // Keyboard rove ends on Escape/onBlur — pointerleave alone must not clear it
       // (readout layout can shift under a parked cursor and fake a leave).
-      if (!byKey.current) act(null);
+      if (!keyHost.current) act(null);
     },
     onClick: (e) => {
       const d = down.current as { clientX: number; clientY: number } | null;
@@ -473,7 +461,7 @@ export function useActivePicker(opts: PickerOptions): Picker {
       // under a pin still has a pin to clear, and refusing the key there was the
       // one state the keyboard could not get out of.
       if (e.key === "Escape") {
-        byKey.current = false;
+        endKey();
         act(null);
         if (selected !== null) select(null);
         return;
@@ -486,12 +474,12 @@ export function useActivePicker(opts: PickerOptions): Picker {
       const next = step ? step(cur, e.key, e) : nav1d(cur, count, e.key);
       if (next === null) return;
       e.preventDefault();
-      byKey.current = true;
+      (keyHost.current = e.currentTarget as HTMLElement).dataset.mcKey = "";
       act(next);
     },
     onBlur: () => {
       svgRef.current = null;
-      byKey.current = false;
+      endKey();
       act(null);
     },
   };

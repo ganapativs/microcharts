@@ -186,42 +186,27 @@ export function SpreadBand(props: InteractiveSpreadBandProps): React.ReactNode {
         summary={false}
         style={fillFor(style)}
       >
-        {/* Response marks carry `data-mc-ui`, so they glide to the reading they
-            name. The crosshairs travel on a transform because `x1`/`x2` have no
-            CSS geometry property in any engine; the dots move on `cx`/`cy`,
-            which do. */}
         {pinX !== undefined ? (
           <line
-            x1={0}
+            x1={pinX}
             y1={0}
-            x2={0}
+            x2={pinX}
             y2={height}
             data-mc-ink="accent"
             data-mc-active=""
-            data-mc-ui=""
             data-mc-w="tick"
-            style={{ transform: `translateX(${pinX}px)` }}
           />
         ) : null}
         {crossX !== undefined ? (
-          <>
-            <line
-              x1={0}
-              y1={0}
-              x2={0}
-              y2={height}
-              data-mc-ink="muted"
-              data-mc-ui=""
-              data-mc-w="support"
-              style={{ transform: `translateX(${crossX}px)` }}
-            />
+          <g data-mc-ui="" style={{ transform: `translateX(${crossX}px)` }}>
+            <line x1={0} y1={0} x2={0} y2={height} data-mc-ink="muted" data-mc-w="support" />
             {geo.subjectPoints[shown!] ? (
               <circle
-                cx={geo.subjectPoints[shown!]![0]}
-                cy={geo.subjectPoints[shown!]![1]}
+                cx={0}
+                cy={0}
                 r={2}
                 data-mc-ink="accent"
-                data-mc-ui=""
+                style={{ transform: `translateY(${geo.subjectPoints[shown!]![1]}px)` }}
               />
             ) : null}
             {/* `neutral` rather than a bare inline neutral fill: an inline paint
@@ -229,15 +214,11 @@ export function SpreadBand(props: InteractiveSpreadBandProps): React.ReactNode {
                 in High Contrast Mode, where the crosshair beside it went
                 system-ink. */}
             {geo.referencePoints[shown!] ? (
-              <circle
-                cx={geo.referencePoints[shown!]![0]}
-                cy={geo.referencePoints[shown!]![1]}
-                r={1.5}
-                data-mc-ink="neutral"
-                data-mc-ui=""
-              />
+              <g style={{ transform: `translateY(${geo.referencePoints[shown!]![1]}px)` }}>
+                <circle cx={0} cy={0} r={1.5} data-mc-ink="neutral" />
+              </g>
             ) : null}
-          </>
+          </g>
         ) : null}
         {rest.children}
       </StaticSpreadBand>

@@ -7,7 +7,7 @@ import { Chart } from "../../shared/Chart.js";
 import { EN_THERMOMETER, type ThermometerStrings } from "../../core/strings-thermometer.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { resolveSummary } from "../../core/summary.js";
-import { isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue } from "../../core/types.js";
 import { textGutter } from "../../core/labels.js";
 import { thermometerGeometry, type Orientation } from "./geometry.js";
 
@@ -127,8 +127,10 @@ export function Thermometer(props: ThermometerProps): ReactNode {
       ? textGutter(valueText.length, fontSize, 2)
       : Math.ceil(fontSize * 1.25) + 1
     : 0;
-  const width = props.width ?? (vertical ? 16 + wantGutter : 48);
-  const height = props.height ?? (vertical ? 48 : 16 + wantGutter);
+  const defaultW = vertical ? 16 + wantGutter : 48;
+  const width = chartSide(props.width ?? defaultW, defaultW);
+  const defaultH = vertical ? 48 : 16 + wantGutter;
+  const height = chartSide(props.height ?? defaultH, defaultH);
   // The tube gets what's left after the gutter — and it must stay an instrument,
   // not a sliver. Below MIN_ACROSS the capsule, its bulb and its calibration
   // ticks (all fractions of the across dimension) collapse into the squashed

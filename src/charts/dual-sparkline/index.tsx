@@ -15,6 +15,7 @@ import type { Value } from "../../core/types.js";
 import { dualSparklineGeometry } from "./geometry.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
 import { clamp, scaleLinear } from "../../core/scale.js";
+import { chartSide } from "../../core/types.js";
 
 /** Trend clause ("up 12%" / "down 4%" / "flat") for one series. */
 function trendClause(values: readonly Value[], strings: SeriesStrings): string {
@@ -92,8 +93,8 @@ export function DualSparkline(props: DualSparklineProps): ReactNode {
     label = "none",
     dots = "auto",
     domain,
-    width = 60,
-    height = 16,
+    width: widthProp = 60,
+    height: heightProp = 16,
     color,
     format,
     locale,
@@ -107,6 +108,8 @@ export function DualSparkline(props: DualSparklineProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 60);
+  const height = chartSide(heightProp, 16);
 
   if (compare.every((v) => !Number.isFinite(v ?? Number.NaN))) {
     devWarn("<DualSparkline> compare all-null — use Sparkline.");

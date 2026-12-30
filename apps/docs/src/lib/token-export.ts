@@ -92,21 +92,21 @@ export const BASE_TOKENS: BaseToken[] = [
   { cssVar: "--mc-stroke", light: "#1a1917", dark: "#eae9e6", category: "ink", note: "Default ink — lines, bars, labels" }, // prettier-ignore
   { cssVar: "--mc-positive", light: "#0e7a5f", dark: "#45a385", category: "ink", note: "Good direction — pair with ▲" }, // prettier-ignore
   { cssVar: "--mc-negative", light: "#bd4b2d", dark: "#df7856", category: "ink", note: "Bad direction — pair with ▼" }, // prettier-ignore
-  { cssVar: "--mc-neutral", light: "#8a8986", dark: "#9a9a97", category: "ink", note: "No-signal marks, baselines" }, // prettier-ignore
+  { cssVar: "--mc-neutral", light: "#6e6d6a", dark: "#9a9a97", category: "ink", note: "No-signal marks, baselines" }, // prettier-ignore
   { cssVar: "--mc-accent", light: "#1f6091", dark: "#5ea1cf", category: "ink", note: "Emphasis — rebind to your brand" }, // prettier-ignore
   { cssVar: "--mc-band", light: "color-mix(in oklab, var(--mc-stroke) 8%, transparent)", category: "ink", note: "Normal-range shading, derived from ink" }, // prettier-ignore
-  { cssVar: "--mc-moon", light: "#c1922f", dark: "#e0be6f", category: "ink", note: "MoonPhase lit area — warm amber" }, // prettier-ignore
+  { cssVar: "--mc-moon", light: "#b38018", dark: "#e0be6f", category: "ink", note: "MoonPhase lit area — warm amber" }, // prettier-ignore
   // categorical — multi-series only, lightness-ordered
   {
     cssVar: "--mc-cat-1",
-    light: "#d2982f",
+    light: "#c08820",
     dark: "#e2b45c",
     category: "cat",
     note: "Gold",
   },
   {
     cssVar: "--mc-cat-2",
-    light: "#5b9fd4",
+    light: "#5295cb",
     dark: "#6fb0e0",
     category: "cat",
     note: "Azure",

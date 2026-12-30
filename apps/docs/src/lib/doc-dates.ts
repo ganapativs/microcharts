@@ -1,4 +1,6 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Honest last-modified dates for docs pages, read from git history at build time.
@@ -19,20 +21,32 @@ const CONTENT_DIR = "apps/docs/content/docs";
  *  with no history for the file). A fixed date avoids per-build sitemap churn. */
 const FALLBACK = "2026-07-07";
 
-let cache: Map<string, string> | null = null;
+let rootCache: string | null | undefined;
+let modifiedCache: Map<string, string> | null = null;
+let publishedCache: Map<string, string> | null = null;
 
-function buildMap(): Map<string, string> {
-  const map = new Map<string, string>();
+function repoRoot(): string | null {
+  if (rootCache !== undefined) return rootCache;
   try {
-    const root = execSync("git rev-parse --show-toplevel", {
+    rootCache = execFileSync("git", ["rev-parse", "--show-toplevel"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
+  } catch {
+    rootCache = null;
+  }
+  return rootCache;
+}
 
+function buildModifiedMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const root = repoRoot();
+  if (!root) return map;
+  try {
     // One walk of the docs subtree: each commit prints its ISO date, then the
     // files it touched (repo-root-relative). The first (newest) date seen for a
     // file wins, since `git log` lists commits newest-first.
-    const out = execSync(`git log --format=%cI --name-only -- ${CONTENT_DIR}`, {
+    const out = execFileSync("git", ["log", "--format=%cI", "--name-only", "--", CONTENT_DIR], {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -55,10 +69,66 @@ function buildMap(): Map<string, string> {
   return map;
 }
 
-/** ISO-8601 datetime of a docs page's last git commit, or a stable fallback. */
+function buildPublishedMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const root = repoRoot();
+  if (!root) return map;
+  try {
+    // Walk added commits newest-first and overwrite so the oldest (first
+    // added) commit date wins for every docs page.
+    const out = execFileSync(
+      "git",
+      ["log", "--diff-filter=A", "--format=%cI", "--name-only", "--", CONTENT_DIR],
+      {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+
+    let date = "";
+    for (const line of out.split("\n")) {
+      if (!line) continue;
+      if (/^\d{4}-\d{2}-\d{2}T/.test(line)) {
+        date = line.trim();
+      } else if (line.startsWith(`${CONTENT_DIR}/`)) {
+        const rel = line.slice(CONTENT_DIR.length + 1);
+        map.set(rel, date);
+      }
+    }
+  } catch {
+    // Leave the map empty; callers fall back to docLastModified.
+  }
+  return map;
+}
+
+/** ISO-8601 datetime of a docs page's last git commit, or file mtime if new/uncommitted. */
 export function docLastModified(pagePath: string): string {
-  cache ??= buildMap();
-  return cache.get(pagePath) ?? FALLBACK;
+  modifiedCache ??= buildModifiedMap();
+  const hit = modifiedCache.get(pagePath);
+  if (hit) return hit;
+  const root = repoRoot();
+  if (root) {
+    const absPath = join(root, CONTENT_DIR, pagePath);
+    if (existsSync(absPath)) {
+      try {
+        return statSync(absPath).mtime.toISOString();
+      } catch {
+        // Fall through to FALLBACK.
+      }
+    }
+  }
+  return FALLBACK;
+}
+
+/** ISO-8601 datetime of a docs page's first git commit, or its last-modified date. */
+export function docFirstPublished(pagePath: string): string {
+  publishedCache ??= buildPublishedMap();
+  const modified = docLastModified(pagePath);
+  const published = publishedCache.get(pagePath);
+  if (!published) return modified;
+  return published <= modified ? published : modified;
 }
 
 const fileCache = new Map<string, string>();
@@ -73,17 +143,21 @@ export function fileLastModified(repoRelPath: string): string {
   const hit = fileCache.get(repoRelPath);
   if (hit) return hit;
   let date = FALLBACK;
-  try {
-    const out = execSync(`git log -1 --format=%cI -- ${repoRelPath}`, {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-      // Route source paths contain `[...]` (Next dynamic segments) which git
-      // would treat as pathspec glob magic; force literal matching.
-      env: { ...process.env, GIT_LITERAL_PATHSPECS: "1" },
-    }).trim();
-    if (/^\d{4}-\d{2}-\d{2}T/.test(out)) date = out;
-  } catch {
-    // Leave FALLBACK.
+  const root = repoRoot();
+  if (root) {
+    try {
+      const out = execFileSync("git", ["log", "-1", "--format=%cI", "--", repoRelPath], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        // Route source paths contain `[...]` (Next dynamic segments) which git
+        // would treat as pathspec glob magic; force literal matching.
+        env: { ...process.env, GIT_LITERAL_PATHSPECS: "1" },
+      }).trim();
+      if (/^\d{4}-\d{2}-\d{2}T/.test(out)) date = out;
+    } catch {
+      // Leave FALLBACK.
+    }
   }
   fileCache.set(repoRelPath, date);
   return date;

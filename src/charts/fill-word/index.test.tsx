@@ -29,7 +29,7 @@ describe("<FillWord>", () => {
     const texts = container.querySelectorAll("text");
     expect(texts.length).toBe(2);
     const accent = container.querySelector('text[data-mc-ink="accent"]')!;
-    expect(accent.getAttribute("style")).toContain("inset(0 50% 0 0)");
+    expect(accent.getAttribute("style")).toMatch(/inset\(0(?:px)? 50% 0(?:px)? 0(?:px)?\)/);
   });
 
   it("label='value' appends the percent numeral", () => {

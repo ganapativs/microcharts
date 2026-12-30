@@ -6,7 +6,7 @@
 // read. All coords 2-dp.
 import { extent, scaleLinear } from "../../core/scale.js";
 import { textGutter } from "../../core/labels.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 
 /** Age-opacity ramp: newest prior point ≈ 0.7 → oldest ≈ 0.1, 5 steps. */
 const AGE_OPACITY = [0.7, 0.55, 0.4, 0.25, 0.1] as const;
@@ -76,7 +76,9 @@ export function cometTrailGeometry(opts: {
    *  clipping the top/bottom edge when the head sits at a value extreme. */
   vPad?: number | undefined;
 }): CometTrailGeometry {
-  const { width, height, pad } = opts;
+  const { pad } = opts;
+  const width = chartSide(opts.width, 60);
+  const height = chartSide(opts.height, 16);
   // The head has to fit the box it is drawn in. A caller-set `fontSize` (or a
   // tall chart in a narrow one) made the reserved gutter wider than the plot,
   // `scaleLinear` inverted its range without complaint, and dots landed at
@@ -90,7 +92,7 @@ export function cometTrailGeometry(opts: {
   // label half-height from the edge, so the side numeral always aligns to the
   // head — but never so far in that the band collapses or turns inside out.
   const vInset = Math.min(Math.max(headR, opts.vPad ?? 0), (height - 2 * pad) * 0.4);
-  const trailR = Math.max(0.8, headR * 0.7);
+  const trailR = round2(Math.max(0.8, headR * 0.7));
   // `trail` is usually computed by the host, and `Number("")` is NaN. A NaN
   // floor slipped past both clamps, and `slice(-NaN)` is `slice(0)` — so a
   // 500-point stream painted all 500 dots, 25× the documented cap.

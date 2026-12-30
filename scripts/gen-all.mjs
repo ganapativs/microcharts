@@ -87,7 +87,11 @@ const STEPS = [
     // Reads the docs registry AND the built dist/styles.css — hence last.
     label: "packages/mcp embedded catalog + assets",
     cmd: ["pnpm", "--filter", "@microcharts/mcp", "gen"],
-    paths: ["packages/mcp/src/catalog.generated.json", "packages/mcp/src/assets.generated.ts"],
+    paths: [
+      "packages/mcp/src/catalog.generated.json",
+      "packages/mcp/src/assets.generated.ts",
+      "packages/mcp/src/agent-setup.generated.ts",
+    ],
   },
 ];
 

@@ -197,7 +197,7 @@ export function PresetDeltas() {
         return (
           <div
             key={p.id}
-            className="group/preset overflow-hidden rounded-xl border border-fd-border/70 bg-fd-card/40 transition-all duration-200 hover:-translate-y-0.5 hover:border-fd-primary/40 hover:shadow-sm"
+            className="group/preset overflow-hidden rounded-xl border border-fd-border/70 bg-fd-card/40 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-fd-primary/40 hover:shadow-sm"
           >
             {/* live preview — real charts rendered under this preset's tokens,
                 on paper: a line (stroke + weight + accent dot) over signed bars

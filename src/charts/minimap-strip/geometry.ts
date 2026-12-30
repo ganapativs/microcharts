@@ -144,23 +144,23 @@ export function minimapGeometry(opts: {
   // stopped rendering and the inline seat went negative with them.
   const band = Math.max(0, height - inset * 2);
   const laneH = Math.min(clamp(round2(height * 0.22), 2, 6), round2(band / 2));
-  const contentBottom = round2(height - inset);
+  const contentBottom = Math.max(0, round2(height - inset));
   const contentTop = Math.min(round2(inset + laneH), contentBottom);
   const contentH = Math.max(0, contentBottom - contentTop);
-  const xOf = (v: number): number =>
-    round2(inset + ((clamp(v, d0, d1) - d0) / span) * (width - inset * 2));
+  const usableW = Math.max(0, width - inset * 2);
+  const xOf = (v: number): number => round2(inset + ((clamp(v, d0, d1) - d0) / span) * usableW);
 
-  const nb = Math.max(1, Math.min(Math.floor((width - inset * 2) / 2), content.length || 1));
+  const nb = Math.max(1, Math.min(Math.floor(usableW / 2), content.length || 1));
   const vals = maxPerBucket(content, nb, { abs: true });
   let maxV = 0;
   for (const v of vals) if (isFiniteValue(v) && Math.abs(v) > maxV) maxV = Math.abs(v);
-  const bucketW = (width - inset * 2) / Math.max(1, vals.length);
+  const bucketW = usableW / Math.max(1, vals.length);
   const buckets: ContentBucket[] = vals.map((v, i) => {
     const norm = maxV > 0 && isFiniteValue(v) ? Math.abs(v) / maxV : 0;
-    const h = round2(norm * contentH);
+    const h = round2(Math.max(0, norm * contentH));
     return {
       x: round2(inset + i * bucketW),
-      width: round2(Math.max(0.4, bucketW - 0.3)),
+      width: round2(usableW > 0 ? Math.max(0.4, bucketW - 0.3) : 0),
       height: h,
       norm: round2(norm),
     };
@@ -173,17 +173,17 @@ export function minimapGeometry(opts: {
   const [w0, w1] = winPair ?? [d0, d1];
   const windowRect: Rect = {
     x: xOf(w0),
-    y: round2(inset - 0.5),
-    width: round2(Math.max(1, xOf(w1) - xOf(w0))),
-    height: round2(height - inset + 0.5),
+    y: round2(Math.max(0, inset - 0.5)),
+    width: round2(Math.max(usableW > 0 ? 1 : 0, xOf(w1) - xOf(w0))),
+    height: round2(Math.max(0, height - inset + 0.5)),
   };
 
   const { gaps, unknownShare } = minimapFog(known, domain);
   const fogRects: Rect[] = gaps.map(([a, b]) => ({
     x: xOf(a),
     y: contentTop,
-    width: round2(xOf(b) - xOf(a)),
-    height: round2(contentH),
+    width: round2(Math.max(0, xOf(b) - xOf(a))),
+    height: round2(Math.max(0, contentH)),
   }));
 
   const markX = marks.filter(isFiniteValue).map(xOf);

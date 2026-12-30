@@ -1,8 +1,8 @@
 ---
 title: Sizing & scaling
-description:
-  How to size a chart — the intrinsic default box, width and height as viewBox units, filling a container with one line
-  of CSS, and sitting inline on a line of text.
+description: >-
+  How to size a microchart: intrinsic viewBox dimensions, filling a container with one line of CSS, and seating inline
+  charts directly on a line of text.
 ---
 
 Every chart is a single `<svg>` with a `viewBox` and `preserveAspectRatio`. Give it a size in whatever way suits the
@@ -13,14 +13,14 @@ scales through SVG and CSS alone.
 
 | You want…                    | Do this                                                  |
 | ---------------------------- | -------------------------------------------------------- |
-| A sensible default           | Pass nothing — every chart has an intrinsic box.         |
+| A sensible default           | Pass nothing. Every chart has an intrinsic box.          |
 | An exact pixel size          | Set `width` / `height` props (where the chart has them). |
-| To fill whatever contains it | Give it a width in CSS — the height follows.             |
+| To fill whatever contains it | Give it a width in CSS; the height follows.              |
 
 <Callout type="warn">
   Not every chart has `width`/`height`. Grid charts derive their box from the cell: `ActivityGrid`, `CalendarStrip`,
   `GardenGrid` and `CohortTriangle` take `cell` and `gap`, `Honeycomb` takes `cell`, and `ConfusionGrid` takes `size`.
-  The box then follows from the number of cells, so you tune the cell rather than the frame. Glyph marks (`StatusDot`,
+  The box then follows from the number of cells, so you tune the cell size directly. Glyph marks (`StatusDot`,
   `TrendArrow`, `MoonPhase`, `DicePips`, and the rest) have one fixed intrinsic box and are sized with CSS. And
   `TokenConfidence` isn't an `<svg>` at all: it renders text, so it inherits the font size of whatever it sits in.
   Everything below about `viewBox` scaling applies to the SVG charts.
@@ -49,7 +49,7 @@ screen.
 
 <LiveDemo
   label="Fixed size"
-  code={`// width & height are viewBox units — they also set the pixel box
+  code={`// width & height are viewBox units, and they also set the pixel box
 <Sparkline data={[3, 5, 4, 8, 6, 9]} width={200} height={48} />`}
 >
   <Sparkline data={[3, 5, 4, 8, 6, 9]} width={200} height={48} title="Weekly revenue" />
@@ -107,15 +107,14 @@ The chart now grows and shrinks with its parent. To constrain it, size the conta
 </div>
 ```
 
-A chart also never overflows a container narrower than itself: `.mc-root` carries `max-width: 100%`, so a 80-unit Bullet
-in a 60px cell shrinks to 60px instead of spilling.
+A chart also never overflows a container narrower than itself: `.mc-root` carries `max-width: 100%`, so an 80-unit
+Bullet in a 60px cell shrinks to 60px without spilling.
 
 You can still pass `width`/`height` alongside fluid CSS. They set the chart's aspect ratio and its size before CSS takes
-over the width, and geometry still resolves in those units, so a wider `width` prop spreads a series further apart
-rather than magnifying it.
+over the width, and geometry still resolves in those units, so a wider `width` prop spreads a series further apart.
 
-To give a whole row of charts one identical box rather than sizing each by hand, put `width`/`height` on `SparkGroup`:
-it enforces them on every series child that didn't set its own, and shares one scale at the same time. See
+To give a whole row of charts one identical box, put `width`/`height` on `SparkGroup`: it enforces them on every series
+child that didn't set its own, and shares one scale at the same time. See
 [Formatting & scale](/docs/formatting#scale-the-domain-decision).
 
 ## Measure the container with useFluidWidth
@@ -140,8 +139,8 @@ export function Card({ data }: { data: number[] }) {
 ```
 
 `width` is a number on every chart, with no string form anywhere in the catalog, and that is why measuring is the
-answer. A CSS `width: 100%` over a rendered viewBox scales the drawing rather than re-laying it out, so the spacing
-between ticks stops meaning what it meant at the authored size.
+answer. A CSS `width: 100%` over a rendered viewBox stretches the existing drawing instead of re-laying it out, so the
+spacing between ticks stops matching the authored size.
 
 The hook is opt-in, and nothing in the library imports it. Static entries are hook-free, listener-free, and
 observer-free by architecture: they render on the server, where there is nothing to measure, so a chart can never do
@@ -184,14 +183,14 @@ base class, so the same recipe fills it:
 ```tsx
 import { Sparkline } from "@microcharts/react/sparkline/interactive";
 
-// identical to the static entry — fills its container
+// identical to the static entry: fills its container
 <Sparkline data={data} style={{ width: "100%", height: "auto" }} />;
 ```
 
 <Callout type="info">
   Because the wrapper and the SVG share one box, hit-testing is exact at any size: the crosshair, highlight, and readout
-  land under the cursor, a touch drag scrubs the unit beneath the finger, and a pinned selection stays on the right unit
-  when the box reflows. An interactive chart is its static twin plus interaction, at the same size.
+  align under the cursor, a touch drag scrubs the unit beneath the finger, and a pinned selection stays on the right
+  unit when the box reflows. An interactive chart is its static twin plus interaction, at the same size.
 </Callout>
 
 ## The readout in a tight container
@@ -204,20 +203,20 @@ doesn't need room inside your container and no ancestor can clip it.
 Three behaviors follow, and none of them costs you a prop:
 
 - It **flips below** the chart when there isn't room above.
-- It **stops at the window edge** and grows the other way instead of running off-screen. A chart flush against the right
-  edge opens its readout to the left.
-- It **hides** when the chart scrolls out of view, rather than floating over unrelated UI.
+- It **stops at the window edge** and grows the other way so it stays on screen. A chart flush against the right edge
+  opens its readout to the left.
+- It **hides** when the chart scrolls out of view so it never floats over unrelated UI.
 
 Chrome, Edge, and Safari place it this way. Firefox has no anchor positioning yet, so it keeps the older placement:
-above the chart, positioned against the chart's own box. That degrades the placement, never the reading — the value and
-the announcement are identical either way.
+above the chart, positioned against the chart's own box. The placement falls back, while the value and screen-reader
+announcement stay identical.
 
 You don't need to reserve headroom, add padding, raise a `z-index`, or set `readout={false}` to stop a clipped chip. If
 you set `readout={false}` for that reason, you can drop it.
 
 ## Inline in a sentence
 
-A chart in running prose should scale with the **font** rather than a pixel box. Wrap it in `className="mc-inline"`
+A chart in running prose should scale with the **font**, not a fixed pixel box. Wrap it in `className="mc-inline"`
 (shipped in `styles.css`) and size it in `em` so it rides the text:
 
 ```tsx
@@ -231,9 +230,9 @@ A chart in running prose should scale with the **font** rather than a pixel box.
 ```
 
 `mc-inline` handles vertical alignment; the `em` height ties the mark to the surrounding type size, so it stays
-proportional wherever the text lands. The alignment is a **baseline seat** rather than a fixed nudge: the wrapper is an
-`inline-flex` box whose only child is the SVG, so it takes its baseline from the SVG's bottom edge and the mark stands
-on the text baseline like a glyph. That holds in any typeface.
+proportional at any font size. The alignment uses a **baseline seat**: the wrapper is an `inline-flex` box whose only
+child is the SVG, so it takes its baseline from the SVG's bottom edge and the mark stands on the text baseline like a
+glyph. That holds in any typeface.
 
 Symmetric glyph marks have no bottom edge to stand on, so `mc-inline` centers those on the cap band instead:
 `TrendArrow`, `StatusDot`, `MoonPhase`, `DicePips`, the radial dials, and the other glyph shapes read like an icon set

@@ -15,6 +15,8 @@
  */
 import { CATALOG_SCHEMA_PATH } from "./catalog-json";
 import { STABLE_CHARTS } from "./catalog";
+import { COLLECTIONS } from "./collections";
+import { SHOWCASE } from "./showcase";
 import { SITE, abs } from "./site";
 
 /** The published catalog schema, and JSON-pointer refs into its subschemas. */
@@ -37,6 +39,8 @@ function ok(description: string, mediaType: string, schema: unknown) {
 export function buildOpenApi() {
   const slugs = STABLE_CHARTS.map((c) => c.slug).sort();
   const exampleSlug = slugs.includes("sparkline") ? "sparkline" : slugs[0];
+  const collections = COLLECTIONS.map((c) => c.key);
+  const exampleSlugs = SHOWCASE.map((a) => a.slug);
 
   return {
     openapi: "3.1.1",
@@ -241,6 +245,34 @@ export function buildOpenApi() {
           },
         },
       },
+      "/charts/{collection}.md": {
+        get: {
+          operationId: "getCollectionMarkdown",
+          tags: ["Documentation"],
+          summary: "Get a chart collection hub as Markdown",
+          description:
+            "The Markdown twin for one of the four catalog collection hubs (`core`, `decision`, `expressive`, `frontier`), listing every chart in that collection.",
+          parameters: [{ $ref: "#/components/parameters/CollectionKey" }],
+          responses: {
+            ...ok("The collection hub as Markdown.", "text/markdown", { type: "string" }),
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+      },
+      "/examples/{slug}.md": {
+        get: {
+          operationId: "getExampleMarkdown",
+          tags: ["Documentation"],
+          summary: "Get an example app detail page as Markdown",
+          description:
+            "The Markdown twin for one of the seven production example apps, including its summary, live URL, and every chart type it renders.",
+          parameters: [{ $ref: "#/components/parameters/ExampleSlug" }],
+          responses: {
+            ...ok("The example app page as Markdown.", "text/markdown", { type: "string" }),
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+      },
       "/sitemap.xml": {
         get: {
           operationId: "getSitemap",
@@ -270,6 +302,20 @@ export function buildOpenApi() {
           required: true,
           description: "The chart's slug, as listed by `listCharts`.",
           schema: { type: "string", enum: slugs, examples: [exampleSlug] },
+        },
+        CollectionKey: {
+          name: "collection",
+          in: "path",
+          required: true,
+          description: "One of the four chart catalog collections.",
+          schema: { type: "string", enum: collections, examples: [collections[0]] },
+        },
+        ExampleSlug: {
+          name: "slug",
+          in: "path",
+          required: true,
+          description: "The example app slug from the showcase.",
+          schema: { type: "string", enum: exampleSlugs, examples: [exampleSlugs[0]] },
         },
         Accept: {
           name: "Accept",
@@ -406,9 +452,24 @@ export function buildOpenApi() {
           properties: {
             $schema: { type: "string", format: "uri" },
             name: { type: "string", examples: ["io.github.ganapativs/microcharts"] },
+            title: { type: "string", examples: ["microcharts MCP"] },
             description: { type: "string" },
             version: { type: "string" },
             websiteUrl: { type: "string", format: "uri" },
+            icons: {
+              type: "array",
+              description: "Light and dark server icons (SVG and PNG).",
+              items: {
+                type: "object",
+                required: ["src"],
+                properties: {
+                  src: { type: "string", format: "uri" },
+                  mimeType: { type: "string" },
+                  sizes: { type: "array", items: { type: "string" } },
+                  theme: { type: "string", enum: ["light", "dark"] },
+                },
+              },
+            },
             repository: { type: "object" },
             packages: {
               type: "array",

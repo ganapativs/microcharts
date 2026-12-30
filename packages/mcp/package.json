@@ -3,24 +3,42 @@
   "version": "0.1.17",
   "description": "MCP server + Vercel AI-SDK tools for microcharts — let a model find, wire, and render word-sized charts.",
   "keywords": [
+    "agent-tools",
     "ai",
     "ai-sdk",
     "charts",
+    "claude",
+    "claude-code",
+    "cursor",
+    "data-visualization",
+    "inline-charts",
     "llm",
     "mcp",
     "microcharts",
     "model-context-protocol",
+    "react",
     "sparkline",
-    "svg"
+    "svg",
+    "vercel-ai-sdk",
+    "vscode",
+    "zero-dependency"
   ],
   "homepage": "https://microcharts.dev/docs/mcp",
+  "bugs": {
+    "url": "https://github.com/ganapativs/microcharts/issues"
+  },
   "license": "MIT",
-  "author": "Ganapati V S",
+  "author": {
+    "name": "Ganapati V S",
+    "email": "vsg.inbox@gmail.com",
+    "url": "https://meetguns.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ganapativs/microcharts.git",
     "directory": "packages/mcp"
   },
+  "funding": "https://github.com/sponsors/ganapativs",
   "bin": {
     "microcharts-mcp": "./dist/cli.mjs"
   },
@@ -52,18 +70,18 @@
   },
   "dependencies": {
     "@microcharts/react": "workspace:^",
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "zod": "^3.25.76 || ^4.0.0"
+    "zod": "^3.25.76 || ^4.6.6"
   },
   "devDependencies": {
-    "@types/node": "^26.6.3",
-    "ai": "^7.0.118",
+    "@types/node": "^26.6.12",
+    "ai": "^7.1.22",
     "esbuild": "^0.28.2",
-    "tsdown": "^0.23.0",
-    "tsx": "^4.23.15",
-    "vitest": "^5.0.2"
+    "tsdown": "0.23.0",
+    "tsx": "^4.23.18",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "ai": "^7.0.0"

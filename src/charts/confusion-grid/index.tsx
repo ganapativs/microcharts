@@ -9,7 +9,7 @@ import { labelFont } from "../../core/labels.js";
 import { devWarn } from "../../core/dev.js";
 import { makePercentFormatter, makeUnitFormatter, type Format } from "../../core/format.js";
 import { EN_CONFUSION, type ConfusionStrings } from "../../core/strings-confusion.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { confusionGridGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 
@@ -113,7 +113,7 @@ export function ConfusionGrid(props: ConfusionGridProps): ReactNode {
     devWarn("<ConfusionGrid> counts must be a square k×k matrix.");
   const kk = Math.max(2, Math.min(4, k));
 
-  const size = props.size ?? 54 + (kk - 2) * 8;
+  const size = chartSide(props.size ?? 54 + (kk - 2) * 8, 54 + (kk - 2) * 8);
   const fontSize = labelFont(size, 0.16, labelSize);
   const gutterCh = fontSize + 1;
   // Percent formatting goes through the shared cached formatter (never a
@@ -154,17 +154,20 @@ export function ConfusionGrid(props: ConfusionGridProps): ReactNode {
           accent === "errors"
             ? geo.maxErrorCell?.row === c.row && geo.maxErrorCell?.col === c.col
             : c.diagonal;
-        const rx = shape === "round" ? c.w / 2 : 0.5;
+        const rx = shape === "round" ? round2(c.w / 2) : 0.5;
         const key = `${c.row}-${c.col}`;
+        const cellX = round2(c.x + 0.4);
+        const cellY = round2(c.y + 0.4);
+        const cellW = Math.max(0, round2(c.w - 0.8));
         if (c.share == null) {
           // empty row → hollow "measured nothing here" cell
           return [
             <rect
               key={key}
-              x={c.x + 0.4}
-              y={c.y + 0.4}
-              width={c.w - 0.8}
-              height={c.w - 0.8}
+              x={cellX}
+              y={cellY}
+              width={cellW}
+              height={cellW}
               rx={rx}
               data-mc-ink="unit-off"
             />,
@@ -173,25 +176,26 @@ export function ConfusionGrid(props: ConfusionGridProps): ReactNode {
         const nodes = [
           <rect
             key={key}
-            x={c.x + 0.4}
-            y={c.y + 0.4}
-            width={c.w - 0.8}
-            height={c.w - 0.8}
+            x={cellX}
+            y={cellY}
+            width={cellW}
+            height={cellW}
             rx={rx}
             data-mc-ink="cell"
             fillOpacity={c.count > 0 ? Math.max(0.08, c.share) : 0}
             style={color ? { fill: color } : undefined}
           />,
         ];
-        if (emphasized)
+        if (emphasized) {
+          const ringW = Math.max(0, round2(c.w - 2));
           nodes.push(
             <rect
               key={`ring-${key}`}
-              x={c.x + 1}
-              y={c.y + 1}
-              width={c.w - 2}
-              height={c.w - 2}
-              rx={shape === "round" ? (c.w - 2) / 2 : 0.5}
+              x={round2(c.x + 1)}
+              y={round2(c.y + 1)}
+              width={ringW}
+              height={ringW}
+              rx={shape === "round" ? round2(ringW / 2) : 0.5}
               fill="none"
               // rect isn't covered by the accent ink-role's path/line/polyline
               // element-split, so a plain data-mc-ink="accent" would have its
@@ -203,6 +207,7 @@ export function ConfusionGrid(props: ConfusionGridProps): ReactNode {
               data-mc-ring="accent"
             />,
           );
+        }
         return nodes;
       })}
 
@@ -240,8 +245,8 @@ export function ConfusionGrid(props: ConfusionGridProps): ReactNode {
       })}
       {accLabel ? (
         <text
-          x={size - 1}
-          y={size / 2}
+          x={round2(size - 1)}
+          y={round2(size / 2)}
           dominantBaseline="central"
           textAnchor="end"
           fontSize={fontSize}

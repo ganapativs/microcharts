@@ -56,7 +56,7 @@ function AccentChip({
       aria-pressed={active}
       title={label}
       className={cn(
-        "group flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-all duration-200 hover:-translate-y-px",
+        "group flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
         active
           ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
           : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
@@ -106,14 +106,18 @@ export function AppearanceMenu() {
       // to avoid clipping.
       const PANEL_H = 610;
       const openUp = r.bottom + PANEL_H > window.innerHeight && r.top > PANEL_H;
+      const alignLeft = r.left < window.innerWidth / 2;
       const vertical: CSSProperties = openUp
         ? { bottom: window.innerHeight - r.top + 10 }
         : { top: r.bottom + 10 };
-      const horizontal: CSSProperties =
-        r.left < window.innerWidth / 2
-          ? { left: Math.max(12, r.left) }
-          : { right: Math.max(12, window.innerWidth - r.right) };
-      setPos({ ...vertical, ...horizontal });
+      const horizontal: CSSProperties = alignLeft
+        ? { left: Math.max(12, r.left) }
+        : { right: Math.max(12, window.innerWidth - r.right) };
+      setPos({
+        ...vertical,
+        ...horizontal,
+        transformOrigin: `${openUp ? "bottom" : "top"} ${alignLeft ? "left" : "right"}`,
+      });
     }
     setOpen((v) => !v);
   }
@@ -210,7 +214,7 @@ export function AppearanceMenu() {
           <div
             ref={panelRef}
             style={pos}
-            className="glass glass-strong pop-in fixed z-[60] w-[20rem] max-w-[calc(100vw-1.5rem)] overflow-hidden"
+            className="glass glass-strong appearance-popover fixed z-[60] w-[20rem] max-w-[calc(100vw-1.5rem)] overflow-hidden"
           >
             <div className="border-b border-hairline">
               <div className="flex items-center justify-between px-4 pb-1.5 pt-3">
@@ -300,7 +304,7 @@ export function AppearanceMenu() {
                       // reach, and sighted readers get it on hover.
                       aria-describedby={`${noteId}-${p.id}`}
                       className={cn(
-                        "rounded-lg border py-1.5 text-[0.7rem] transition-all duration-200 hover:-translate-y-px",
+                        "rounded-lg border py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
                         active
                           ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
                           : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",

@@ -58,9 +58,11 @@ for (const c of CASES) {
       const cls = attr(tag, "class") ?? "";
       const ink = attr(tag, "data-mc-ink");
       const hasW = /data-mc-w="/.test(tag);
-      const sw = (tag.match(/stroke-width:\s*([^;"]+)/) ||
+      const sw = (
+        tag.match(/stroke-width:\s*([^;"]+)/) ||
         tag.match(/stroke-width="([^"]+)"/) ||
-        [])[1];
+        []
+      )[1];
       const width = sw?.trim();
       if (width === "0") continue; // paints no stroke
 

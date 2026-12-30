@@ -10,6 +10,7 @@ import { CHIP, named, fillFor, useScalarActive, wrap } from "../../shared/intera
 import type { MicroDatum } from "../../shared/interactive.js";
 import { heartbeatCount, resolveNow } from "./geometry.js";
 import { usePrefersReducedMotion, useInViewport } from "../../shared/motion.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import { EN_HEARTBEAT, type HeartbeatStrings } from "../../core/strings-heartbeat.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import {
@@ -20,6 +21,13 @@ import {
 
 export interface InteractiveHeartbeatBlipProps extends HeartbeatBlipProps {
   strings?: HeartbeatStrings;
+  /**
+   * Opt-in entrance motion (default `false`): the trace wipes on when the chart
+   * first mounts client-side — a whole-svg clip animation, so it never collides
+   * with the continuous drift. Inert on the server and on hydrated server HTML;
+   * `prefers-reduced-motion` always wins.
+   */
+  animate?: boolean;
   /**
    * Show the floating count chip on hover/focus (default `true`). `false`
    * suppresses only the chip. Inert when `label="count"` already prints it.
@@ -46,6 +54,7 @@ export function HeartbeatBlip(props: InteractiveHeartbeatBlipProps): React.React
     strings = EN_HEARTBEAT,
     title,
     summary,
+    animate = false,
     readout = true,
     onActive,
     onSelect,
@@ -56,6 +65,7 @@ export function HeartbeatBlip(props: InteractiveHeartbeatBlipProps): React.React
 
   const reduced = usePrefersReducedMotion();
   const [wrapRef, inView] = useInViewport<HTMLSpanElement>();
+  useEntrance(wrapRef, "wipe", animate);
   const baseNow = useMemo(() => resolveNow(events, now), [events, now]);
   // The live clock: starts at the latest event, advances while motion is active,
   // and resets to the latest whenever the data changes (new events anchor at now).
@@ -102,13 +112,29 @@ export function HeartbeatBlip(props: InteractiveHeartbeatBlipProps): React.React
       if (grew && !reduced && inView) {
         const dot = wrapRef.current?.querySelector<SVGCircleElement>(".mc-heartbeat-now");
         if (dot) {
+          let alive = true;
           dot.style.transformBox = "fill-box";
           dot.style.transformOrigin = "center";
           // ≤200ms, canonical strong ease-out (Emil ruling — motion-typed chart).
-          dot.animate(
+          const anim = dot.animate(
             [{ transform: "scale(1)" }, { transform: "scale(2.6)" }, { transform: "scale(1)" }],
-            { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+            { duration: 200, easing: MC_EASE_ENTER },
           );
+          anim.finished.then(
+            () => {
+              if (alive) {
+                dot.style.transformBox = "";
+                dot.style.transformOrigin = "";
+              }
+            },
+            () => {},
+          );
+          return () => {
+            alive = false;
+            anim.cancel();
+            dot.style.transformBox = "";
+            dot.style.transformOrigin = "";
+          };
         }
       }
     }

@@ -7,7 +7,7 @@ import { Chart } from "../../shared/Chart.js";
 import { clamp } from "../../core/scale.js";
 import { textGutter } from "../../core/labels.js";
 import { makeFormatter, makePercentFormatter, type Format } from "../../core/format.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { EN_GRADE_PROFILE, type GradeProfileStrings } from "../../core/strings-grade-profile.js";
 import { DEFAULT_BINS, gradeLayout, gradeProfileGeometry, type GradePoint } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
@@ -81,8 +81,8 @@ export function GradeProfile(props: GradeProfileProps): ReactNode {
     data,
     bins = DEFAULT_BINS,
     label = "max",
-    width = 120,
-    height = 40,
+    width: widthProp = 120,
+    height: heightProp = 40,
     format,
     locale,
     strings = EN_GRADE_PROFILE,
@@ -94,6 +94,8 @@ export function GradeProfile(props: GradeProfileProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 120);
+  const height = chartSide(heightProp, 40);
 
   const { fontSize, topPad } = gradeLayout(height, label, labelSize);
   const geo = gradeProfileGeometry({ data, width, height, bins, topPad });

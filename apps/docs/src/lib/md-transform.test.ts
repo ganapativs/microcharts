@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expandComponents } from "./md-transform";
 import { AI_SNIPPETS } from "./ai-snippets";
+import { CATALOG } from "./docs-facts";
 
 describe("expandComponents", () => {
   it("expands <Snippet> to the real code block", () => {
@@ -125,6 +126,12 @@ describe("expandComponents", () => {
     const nested = expandComponents(`## Section\n\n### Sub\n\nBody.`);
     expect(nested).toContain("## Section");
     expect(nested).toContain("### Sub");
+  });
+
+  it("expands <CatalogTotal /> to the exact stable catalog count (matching HTML)", () => {
+    const out = expandComponents("ships <CatalogTotal /> types");
+    expect(out).toBe(`ships ${CATALOG.total} types`);
+    expect(out).toBe("ships 106 types");
   });
 
   it("leaves no known component tags behind on the real AI page shape", () => {

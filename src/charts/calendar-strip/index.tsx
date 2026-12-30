@@ -117,6 +117,7 @@ export function CalendarStrip(props: CalendarStripProps): ReactNode {
 
   const geo = calendarStripGeometry({
     weeks,
+    // oxlint-disable-next-line react/purity -- defaults `end` to today when omitted (devWarn above flags SSR)
     end: end ?? new Date(),
     weekStart,
     entries: calendarEntries(data),

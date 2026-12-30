@@ -217,6 +217,9 @@ export function GalleryView({
             </span>{" "}
             yet. Try another term, or clear the filter.
           </p>
+          <button type="button" className="door mt-4" data-gallery-clear>
+            <span className="door-label">Clear filter</span>
+          </button>
         </div>
       </div>
 

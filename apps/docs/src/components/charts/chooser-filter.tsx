@@ -52,6 +52,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={activeState}
       data-active={activeState}
       className={cn(
         "rounded-full border px-3 py-1.5 text-sm transition-colors",

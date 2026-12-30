@@ -12,11 +12,18 @@ const AI_AGENTS = [
   "ChatGPT-User",
   "ClaudeBot",
   "Claude-User",
+  "Claude-SearchBot",
   "anthropic-ai",
   "PerplexityBot",
   "Perplexity-User",
   "Google-Extended",
+  "Applebot",
   "Applebot-Extended",
+  "DuckAssistBot",
+  "Meta-ExternalAgent",
+  "Meta-ExternalFetcher",
+  "MistralAI-User",
+  "Amazonbot",
   "CCBot",
 ];
 

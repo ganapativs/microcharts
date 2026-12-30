@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   brandMarkdown,
   chartsMarkdown,
+  collectionMarkdown,
+  exampleMarkdown,
   examplesMarkdown,
   homeMarkdown,
   notFoundMarkdown,
@@ -18,6 +20,8 @@ const MIRRORS = [
   ["examples", examplesMarkdown()],
   ["brand", brandMarkdown()],
   ["404", notFoundMarkdown()],
+  ...COLLECTIONS.map((c) => [`charts/${c.key}`, collectionMarkdown(c.key)!] as const),
+  ...SHOWCASE.map((a) => [`examples/${a.slug}`, exampleMarkdown(a.slug)!] as const),
 ] as const;
 
 describe.each(MIRRORS)("the %s mirror", (_name, md) => {
@@ -104,5 +108,30 @@ describe("the 404 mirror", () => {
   it("still hands over the entry points", () => {
     expect(md).toContain(`${SITE.url}/llms.txt`);
     expect(md).toContain(`${SITE.url}/sitemap.xml`);
+  });
+});
+
+describe("collection and example mirrors", () => {
+  it("lists every chart in each collection hub", () => {
+    for (const c of COLLECTIONS) {
+      const md = collectionMarkdown(c.key);
+      expect(md, c.key).not.toBeNull();
+      for (const chart of STABLE_CHARTS.filter((x) => x.collection === c.key)) {
+        expect(md, `${c.key}/${chart.slug}`).toContain(`${SITE.url}/docs/charts/${chart.slug}.md`);
+      }
+    }
+    expect(collectionMarkdown("nope")).toBeNull();
+  });
+
+  it("lists every chart each example imports", () => {
+    for (const app of SHOWCASE) {
+      const md = exampleMarkdown(app.slug);
+      expect(md, app.slug).not.toBeNull();
+      expect(md, app.slug).toContain(app.url);
+      for (const slug of app.charts) {
+        expect(md, `${app.slug}/${slug}`).toContain(`${SITE.url}/docs/charts/${slug}.md`);
+      }
+    }
+    expect(exampleMarkdown("nope")).toBeNull();
   });
 });

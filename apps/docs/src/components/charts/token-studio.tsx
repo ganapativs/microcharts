@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { LeanCodeBlock } from "@/components/ui/lean-code-block";
 import { Sparkline } from "@microcharts/react/sparkline";
 import { MiniBar } from "@microcharts/react/mini-bar";
 import { SegmentedBar } from "@microcharts/react/segmented-bar";
@@ -58,11 +58,7 @@ function Segmented<T extends string>({
   return (
     <div>
       <div className="mono-label mb-1.5 text-[0.56rem]">{label}</div>
-      <div
-        role="radiogroup"
-        aria-label={label}
-        className="inline-flex rounded-lg border border-fd-border/70 bg-fd-card/40 p-0.5"
-      >
+      <div role="radiogroup" aria-label={label} className="seg">
         {options.map((o) => {
           const active = o.id === value;
           return (
@@ -71,13 +67,9 @@ function Segmented<T extends string>({
               type="button"
               role="radio"
               aria-checked={active}
+              data-active={active}
               onClick={() => onChange(o.id)}
-              className={cn(
-                "rounded-[0.4rem] px-2.5 py-1 text-[0.72rem] font-medium transition-colors",
-                active
-                  ? "bg-fd-primary/12 text-fd-foreground shadow-[inset_0_0_0_1px] shadow-fd-primary/30"
-                  : "text-fd-muted-foreground hover:text-fd-foreground",
-              )}
+              className="seg-opt"
             >
               {o.label}
             </button>
@@ -215,7 +207,7 @@ export function TokenStudio() {
   const fileName = format === "js" ? "theme.ts" : mode === "dark" ? "theme.dark.css" : "theme.css";
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-2xl border border-fd-border/70 bg-fd-card/30">
+    <div className="panel not-prose my-6 overflow-hidden">
       <div className="flex flex-col gap-3.5 border-b border-fd-border/60 p-4 sm:p-5">
         <FieldRow label="Style">
           <div className="flex flex-wrap gap-1.5">
@@ -274,7 +266,7 @@ export function TokenStudio() {
               value={include}
               onChange={setInclude}
               options={[
-                { id: "color", label: "Colours" },
+                { id: "color", label: "Colors" },
                 { id: "all", label: "All" },
               ]}
             />
@@ -320,7 +312,7 @@ export function TokenStudio() {
       </div>
 
       <div className="token-code p-4 sm:p-5 [&_.fd-scroll-container]:!max-h-none [&_.line]:whitespace-pre-wrap [&_.line]:break-words [&_figure]:!my-0 [&_pre]:!w-full">
-        <DynamicCodeBlock
+        <LeanCodeBlock
           lang={format === "js" ? "ts" : "css"}
           code={code}
           codeblock={{ title: fileName, keepBackground: false }}
@@ -357,7 +349,7 @@ function Choice({
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
-        "rounded-lg border px-2.5 py-1.5 text-[0.72rem] transition-all duration-200 hover:-translate-y-px",
+        "rounded-lg border px-2.5 py-1.5 text-[0.72rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
         active
           ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
           : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
@@ -386,7 +378,7 @@ function AccentDot({
       title={label}
       onClick={onSelect}
       className={cn(
-        "group flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-all duration-200 hover:-translate-y-px",
+        "group flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[0.7rem] transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px",
         active
           ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
           : "border-fd-border text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",

@@ -1,7 +1,7 @@
 // Opt-in `animate` gate: inert on SSR/default; engine is a separate import.
 // SSR-hydrated first paint must not replay entrance (flash over painted HTML) —
 // only fresh client mounts animate. `prefers-reduced-motion` wins.
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from "react";
 
 /**
  * Published motion tokens for consumer UI — not the per-archetype engine tables.
@@ -109,13 +109,26 @@ export function registerMotionEngine(run: Engine): void {
 }
 
 const subscribeNever = (): (() => void) => () => {};
-const clientSnap = (): boolean => false;
-const serverSnap = (): boolean => true;
+
+/**
+ * @internal `true` when this mount hydrated server HTML, latched for the
+ * component's lifetime so post-hydration re-renders never replay mount motion.
+ */
+export function useHydrated(): boolean {
+  return useState(
+    useSyncExternalStore(
+      subscribeNever,
+      () => false,
+      () => true,
+    ),
+  )[0];
+}
 
 // useLayoutEffect on the client (starts the entrance before first paint, so
 // the finished chart never flashes), useEffect on the server (never runs;
 // avoids the SSR useLayoutEffect warning).
-const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/** @internal */
+export const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Wire the opt-in entrance onto the interactive wrapper. Pass the wrapper ref
@@ -127,23 +140,19 @@ export function useEntrance(
   animate: boolean | undefined,
   options?: EntranceOptions,
 ): void {
-  // `true` on the very first render only when that render is hydrating server
-  // HTML. Latched: post-hydration re-renders must not re-arm the entrance.
-  const hydrating = useSyncExternalStore(subscribeNever, clientSnap, serverSnap);
-  const ssr = useRef(hydrating);
+  const ssr = useHydrated();
 
   useClientLayoutEffect(() => {
-    if (!animate || ssr.current) return;
+    if (!animate || ssr) return;
     if (!engine) {
       if ((typeof process === "undefined" || process.env.NODE_ENV !== "production") && !warned) {
         warned = true;
-        console.warn(
-          '[microcharts] `animate` needs the motion engine: add `import "@microcharts/react/motion"` once in client code.',
-        );
+        console.warn('[microcharts] animate requires: import "@microcharts/react/motion"');
       }
       return;
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const svg = ref.current?.querySelector("svg");
     if (!svg) return;
     return engine(svg, archetype, options);

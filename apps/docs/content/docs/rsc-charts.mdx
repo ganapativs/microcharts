@@ -1,0 +1,103 @@
+---
+title: React Server Component charts
+description: >-
+  Render accessible SVG charts in React Server Components and Next.js App Router with zero client JS, and opt into
+  /interactive entries where needed.
+---
+
+Most React chart libraries require a browser. They call `useState`, `useEffect`, or `ResizeObserver` on mount, which
+forces every chart behind a `'use client'` boundary and ships the charting runtime to the browser even when nobody
+hovers the chart.
+
+Every chart in `@microcharts/react` is split in two:
+
+1. **Static default entry** (`@microcharts/react/<slug>`): pure functions that return inline `<svg>` with no hooks or
+   event listeners, shipping zero client JavaScript.
+2. **Interactive entry** (`@microcharts/react/<slug>/interactive`): a `'use client'` sibling that adds hover readouts,
+   roving keyboard navigation, touch scrub, click-to-pin selection, and optional entrance motion.
+
+## Render charts on the server (zero client JS)
+
+Import the default entry directly inside an `async` React Server Component. It needs no `'use client'` directive, skips
+client hydration, and renders at its final size without waiting for `ResizeObserver`.
+
+```tsx
+// app/dashboard/page.tsx (React Server Component)
+import { Sparkline } from "@microcharts/react/sparkline";
+import { Bullet } from "@microcharts/react/bullet";
+import { Delta } from "@microcharts/react/delta";
+
+export default async function DashboardPage() {
+  const metrics = await loadMetrics();
+
+  return (
+    <table>
+      <tbody>
+        {metrics.map((m) => (
+          <tr key={m.id}>
+            <td>{m.name}</td>
+            <td>
+              <Delta value={m.change} />
+            </td>
+            <td>
+              <Sparkline data={m.trend} width={88} height={22} title={`${m.name} 30-day trend`} />
+            </td>
+            <td>
+              <Bullet value={m.current} target={m.goal} bands={[50, 80]} title={`${m.name} goal`} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+Import `@microcharts/react/styles.css` once in your root layout (`app/layout.tsx`). Because the SVG carries a `viewBox`
+and CSS variables (`--mc-*`), it scales cleanly and picks up dark mode on the first byte of HTML.
+
+## Opt into client interactivity selectively
+
+When one panel in the page needs hover scrubbing or selection, swap only that component to its `/interactive` subpath
+inside a small client leaf:
+
+```tsx
+"use client";
+
+import { Sparkline } from "@microcharts/react/sparkline/interactive";
+
+export function ScrubbableRevenue({ data }: { data: number[] }) {
+  return (
+    <Sparkline
+      data={data}
+      width={180}
+      height={40}
+      title="Weekly revenue"
+      onSelect={(d) => console.log("Selected point", d?.index, d?.formatted)}
+    />
+  );
+}
+```
+
+Everything else on the page remains static server HTML. See the [Pulse example](/examples/pulse) for a full Next.js App
+Router analytics app built this way.
+
+## Why static SVG works in RSC without a measurement hook
+
+Full chart libraries need `ResizeObserver` to lay out axis ticks, rotated labels, and collision-free legends. Word-sized
+microcharts omit axes and legends by design, so every chart's geometry is a pure deterministic function of `data`,
+`width`, and `height` in viewBox units. To fill a responsive container, set `style={{ width: "100%", height: "auto" }}`
+(see [Sizing & scaling](/docs/sizing)).
+
+## Streaming and AI responses
+
+Static entries also serialize cleanly with `renderToStaticMarkup` and stream inside React Server Components generated
+from LLM tool calls or Server Actions. Every SVG includes `role="img"` and a generated plain-language `aria-label` built
+from your numbers, so the server HTML is accessible before any script runs.
+
+## Next
+
+- [Quickstart](/docs/quickstart) for installation and stylesheet setup
+- [Pulse example](/examples/pulse) to inspect a live RSC analytics app
+- [Performance](/docs/performance) for static SSR throughput (~0.03 ms per chart) and per-chart bundle sizes
+- [When to use microcharts](/docs/when-to-use) and [microcharts vs shadcn/ui Charts](/docs/vs-shadcn-charts)

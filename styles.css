@@ -40,16 +40,16 @@
     --mc-stroke: #1a1917; /* primary data ink — warm graphite near-black */
     --mc-positive: #0e7a5f; /* up / good — deep viridian */
     --mc-negative: #bd4b2d; /* down / bad — burnt terracotta */
-    --mc-neutral: #8a8986; /* no-valence data — warm gray */
+    --mc-neutral: #6e6d6a; /* no-valence data — warm gray (5.17:1 on #fff) */
     --mc-accent: #1f6091; /* emphasis: endpoint dot, active — deep steel blue */
     --mc-band: color-mix(in oklab, var(--mc-stroke) 8%, transparent);
-    --mc-moon: #c1922f; /* warm moonlight (MoonPhase lit area) — rich amber */
+    --mc-moon: #b38018; /* warm moonlight (MoonPhase lit area) — rich amber (3.49:1 on #fff) */
 
     /* categorical (valence-free series) — matte jewel tones, hue-diverse and
        lightness-ordered for grayscale/CVD separation. Ochre omitted-of-yellow
        leads; the two blues split by lightness (cerulean light, sapphire deep). */
-    --mc-cat-1: #d2982f; /* gold */
-    --mc-cat-2: #5b9fd4; /* azure */
+    --mc-cat-1: #c08820; /* gold (3.10:1 on #fff) */
+    --mc-cat-2: #5295cb; /* azure (3.22:1 on #fff) */
     --mc-cat-3: #2e8c66; /* emerald */
     --mc-cat-4: #285788; /* sapphire */
     /* Terracotta and mauve sat at L* 49.6 / 49.3 — dead mid-lightness, which is
@@ -60,8 +60,8 @@
        the lightness ordering separates better rather than worse. */
     --mc-cat-5: #bc5138; /* terracotta */
     --mc-cat-6: #a55a89; /* mauve */
-    --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #d2982f 7.5:1 */
-    --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #5b9fd4 6.71:1 */
+    --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c08820 6.22:1 */
+    --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #5295cb 5.99:1 */
     --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #2e8c66 4.71:1 */
     --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #285788 7.04:1 */
     --mc-on-cat-5: rgba(255, 255, 255, 0.96); /* #bc5138 4.56:1 */
@@ -179,16 +179,16 @@
     --mc-positive: #0e7a5f;
     --mc-negative: #bd4b2d;
     --mc-accent: #1f6091;
-    --mc-neutral: #8a8986;
-    --mc-moon: #c1922f;
-    --mc-cat-1: #d2982f;
-    --mc-cat-2: #5b9fd4;
+    --mc-neutral: #6e6d6a;
+    --mc-moon: #b38018;
+    --mc-cat-1: #c08820;
+    --mc-cat-2: #5295cb;
     --mc-cat-3: #2e8c66;
     --mc-cat-4: #285788;
     --mc-cat-5: #bc5138;
     --mc-cat-6: #a55a89;
-    --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #d2982f 7.5:1 */
-    --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #5b9fd4 6.71:1 */
+    --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c08820 6.22:1 */
+    --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #5295cb 5.99:1 */
     --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #2e8c66 4.71:1 */
     --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #285788 7.04:1 */
     --mc-on-cat-5: rgba(255, 255, 255, 0.96); /* #bc5138 4.56:1 */
@@ -239,8 +239,8 @@
      the preset only turns up weight + valence. (editorial's red IS its identity,
      so that one keeps its pin.) */
   :where([data-mc-theme="vivid"], [data-mc-preset="vivid"]) {
-    --mc-positive: #0f9e78; /* louder than default, still matte not neon */
-    --mc-negative: #e24d2e;
+    --mc-positive: #057e5c; /* saturated but AA on white (5.07:1) + white on-fill (4.80:1) */
+    --mc-negative: #c8381b; /* saturated but AA on white (5.20:1) + white on-fill (4.91:1) */
     --mc-stroke-width: 2;
   }
   /* "print" — paper output: near-black ink at a hairline weight; valence
@@ -262,7 +262,7 @@
     --mc-stroke: #000000;
     --mc-positive: #000000;
     --mc-negative: #595959;
-    --mc-neutral: #8c8c8c;
+    --mc-neutral: #666666;
     --mc-accent: #000000;
     --mc-moon: #000000;
     --mc-band: color-mix(in oklab, #000000 14%, transparent);
@@ -270,47 +270,42 @@
   }
   /* mono + eink are the two ACHROMATIC presets: mono collapses every semantic
      token onto `--mc-stroke`, and eink's own comment says "no chroma (the panel
-     can't show it)". Neither remapped `--mc-cat-*`, so the nine categorical
-     charts kept full jewel-tone colour inside a preset that had just declared it
-     unavailable — a SegmentedBar in `eink` shipped six hues to a grayscale panel.
-     Both now ride one lever, `--mc-stroke`, since each already pins that: six
-     tints, lightness-ordered, so the series order survives.
+     can't show it)". Both derive six lightness-ordered tints of `--mc-stroke`
+     and reset every `--mc-on-cat-1..6` back to `--mc-stroke` so PartitionStrip
+     and SegmentedBar never inherit white-on-pale-gray text from `:root`.
 
-     The range is deliberately narrow (16% → 5%). A tint of the ink over the page
-     is mid-grey in the middle of a wider ramp, and there is then NO single label
-     ink that clears 4.5:1 on every step — the light ink fails the dark steps and
-     the dark ink fails the light ones. Keeping every step light means the
-     ordinary `--mc-stroke` label ink stays legible on all six in both themes
-     (measured: 4.6:1 on the darkest step against a dark page, 12:1 against a
-     light one), which is why these presets take no `--mc-on-cat` override. A
-     whisper of ordering is the honest reading anyway: in a one-ink preset the
-     label is the identifier and colour is explicitly not carrying meaning.
-
-     `print` keeps the chromatic palette on purpose — it is a COLOUR-output
-     context (it only deepens valence for CMYK), not an achromatic one. */
+     The 28% -> 3% ramp widens adjacent steps for laser printers and 16-level
+     e-paper while keeping `--mc-stroke` >= 6.5:1 on dark and >= 9.5:1 on light
+     even at the darkest step. `print` keeps the chromatic palette on purpose —
+     it is a colour-output context (CMYK valence), not an achromatic one. */
   :where(
     [data-mc-theme="mono"],
     [data-mc-preset="mono"],
     [data-mc-theme="eink"],
     [data-mc-preset="eink"]
   ) {
-    --mc-cat-1: color-mix(in oklab, var(--mc-stroke) 16%, transparent);
-    --mc-cat-2: color-mix(in oklab, var(--mc-stroke) 13%, transparent);
-    --mc-cat-3: color-mix(in oklab, var(--mc-stroke) 11%, transparent);
-    --mc-cat-4: color-mix(in oklab, var(--mc-stroke) 9%, transparent);
+    --mc-cat-1: color-mix(in oklab, var(--mc-stroke) 28%, transparent);
+    --mc-cat-2: color-mix(in oklab, var(--mc-stroke) 22%, transparent);
+    --mc-cat-3: color-mix(in oklab, var(--mc-stroke) 16%, transparent);
+    --mc-cat-4: color-mix(in oklab, var(--mc-stroke) 11%, transparent);
     --mc-cat-5: color-mix(in oklab, var(--mc-stroke) 7%, transparent);
-    --mc-cat-6: color-mix(in oklab, var(--mc-stroke) 5%, transparent);
+    --mc-cat-6: color-mix(in oklab, var(--mc-stroke) 3%, transparent);
     --mc-on-cat: var(--mc-stroke);
+    --mc-on-cat-1: var(--mc-stroke);
+    --mc-on-cat-2: var(--mc-stroke);
+    --mc-on-cat-3: var(--mc-stroke);
+    --mc-on-cat-4: var(--mc-stroke);
+    --mc-on-cat-5: var(--mc-stroke);
+    --mc-on-cat-6: var(--mc-stroke);
   }
-  /* print/eink pin a fixed light-surface ink — right for paper, but on a dark
-     viewer that ink sinks into the field. Give them hand-tuned dark twins: eink
-     flips to true night-mode (light ink on black — a real e-paper mode), print
-     lifts to a "dark paper" ink. Weight + band identity (set above) carry over;
-     only the pinned colours are re-tuned. mono/vivid/editorial already leave ink
-     to the active theme, so they need no twin. Both dark signals are covered —
-     @media(prefers-color-scheme) and an explicit [data-mc-theme="dark"] scope —
-     and each sits AFTER its light block so it wins at equal (zero) specificity. */
+  /* editorial/print/eink pin a fixed light-surface accent or ink — right for
+     paper, but on a dark viewer it sinks into the field. Give each a hand-tuned
+     dark twin for both @media(prefers-color-scheme) and [data-mc-theme="dark"],
+     placed AFTER its light block so it wins at equal (zero) specificity. */
   @media (prefers-color-scheme: dark) {
+    :where([data-mc-theme="editorial"], [data-mc-preset="editorial"]) {
+      --mc-accent: #e06072; /* lifted claret (5.24:1 on #161616, dark on-fill 5.63:1) */
+    }
     :where([data-mc-theme="print"], [data-mc-preset="print"]) {
       --mc-stroke: #e8e6e1;
       --mc-neutral: #9a958c;
@@ -329,6 +324,10 @@
       --mc-moon: #ffffff;
       --mc-band: color-mix(in oklab, #ffffff 14%, transparent);
     }
+  }
+  :where([data-mc-theme="dark"]) :where([data-mc-theme="editorial"], [data-mc-preset="editorial"]),
+  :where([data-mc-theme="dark"][data-mc-preset="editorial"]) {
+    --mc-accent: #e06072;
   }
   :where([data-mc-theme="dark"]) :where([data-mc-theme="print"], [data-mc-preset="print"]),
   :where([data-mc-theme="dark"][data-mc-preset="print"]) {
@@ -349,6 +348,35 @@
     --mc-accent: #ffffff;
     --mc-moon: #ffffff;
     --mc-band: color-mix(in oklab, #ffffff 14%, transparent);
+  }
+  /* Paper print always forces the light `print` palette — even when the host
+     is in OS dark mode or wrapped in `[data-mc-theme="dark"]`. */
+  @media print {
+    :where(:root, [data-mc-theme="dark"], [data-mc-theme="dark"] .mc-root) {
+      --mc-stroke: #1a1a1a;
+      --mc-neutral: #666666;
+      --mc-positive: #0c6249;
+      --mc-negative: #a33f22;
+      --mc-accent: #14507a;
+      --mc-moon: #7a5a12;
+      --mc-band: color-mix(in oklab, #1a1a1a 9%, transparent);
+      --mc-stroke-width: 1.25;
+      --mc-surface: #ffffff;
+      --mc-surface-ink: #1a1a1a;
+      --mc-cat-1: #c08820;
+      --mc-cat-2: #5295cb;
+      --mc-cat-3: #2e8c66;
+      --mc-cat-4: #285788;
+      --mc-cat-5: #bc5138;
+      --mc-cat-6: #a55a89;
+      --mc-on-cat-1: rgba(0, 0, 0, 0.9); /* #c08820 6.22:1 */
+      --mc-on-cat-2: rgba(0, 0, 0, 0.9); /* #5295cb 5.99:1 */
+      --mc-on-cat-3: rgba(0, 0, 0, 0.9); /* #2e8c66 4.71:1 */
+      --mc-on-cat-4: rgba(255, 255, 255, 0.96); /* #285788 7.04:1 */
+      --mc-on-cat-5: rgba(255, 255, 255, 0.96); /* #bc5138 4.56:1 */
+      --mc-on-cat-6: rgba(255, 255, 255, 0.96); /* #a55a89 4.52:1 */
+      --mc-on-fill: rgba(255, 255, 255, 0.96);
+    }
   }
 }
 
@@ -658,8 +686,12 @@
       .mc-root
       :is([data-mc-ink], [data-mc-cat], [data-mc-cone]):not([data-mc-ui], [data-mc-ui] *)
   ) {
-    transition-property: x, y, width, height, cx, cy, r;
-    transition-duration: 200ms;
+    transition-property: x, y, width, height, cx, cy, r, opacity;
+    transition-duration:
+      calc(var(--mc-duration) * 2 / 3), calc(var(--mc-duration) * 2 / 3),
+      calc(var(--mc-duration) * 2 / 3), calc(var(--mc-duration) * 2 / 3),
+      calc(var(--mc-duration) * 2 / 3), calc(var(--mc-duration) * 2 / 3),
+      calc(var(--mc-duration) * 2 / 3), calc(var(--mc-duration) * 0.45);
     transition-timing-function: var(--mc-easing);
   }
   /* @mc-chart fill-word */
@@ -667,7 +699,7 @@
      a geometry property, so this stays outside the shared data-change rule above
      and only borrows its 200ms. Reduced-motion is handled by the block below. */
   :where(.mc-fillword-live text[data-mc-ink="accent"]) {
-    transition: clip-path 200ms var(--mc-easing);
+    transition: clip-path calc(var(--mc-duration) * 2 / 3) var(--mc-easing);
   }
   /* @mc-chart-end */
   /* @mc-chart fat-digits */
@@ -675,7 +707,7 @@
      A font axis is not a geometry property, so this stays outside the shared
      data-change rule and only borrows its 200ms. */
   :where(.mc-fat-live tspan) {
-    transition: font-weight 200ms var(--mc-easing);
+    transition: font-weight calc(var(--mc-duration) * 2 / 3) var(--mc-easing);
   }
   /* @mc-chart-end */
 }
@@ -834,7 +866,7 @@
      keeps it and opts out of the host's dim; a mark that does not is free to
      take one. */
   :where(
-    .mc-root:has([data-mc-active])
+    .mc-root:has([data-mc-active]:not([opacity="0"]))
       :is([data-mc-ink], [data-mc-cat]):not(
         [data-mc-active],
         [data-mc-ui],
@@ -1010,6 +1042,25 @@
   :where(.mc-root [data-mc-cat="6"]) {
     fill: var(--mc-cat-6);
     stroke: none;
+  }
+  /* Crisp separator hairlines between adjacent categorical segments in
+     achromatic presets so boundaries stay legible without chroma. */
+  :where(
+      [data-mc-theme="mono"],
+      [data-mc-preset="mono"],
+      [data-mc-theme="eink"],
+      [data-mc-preset="eink"]
+    )
+    :where(.mc-root [data-mc-cat]),
+  :where(
+    .mc-root[data-mc-theme="mono"] [data-mc-cat],
+    .mc-root[data-mc-preset="mono"] [data-mc-cat],
+    .mc-root[data-mc-theme="eink"] [data-mc-cat],
+    .mc-root[data-mc-preset="eink"] [data-mc-cat]
+  ) {
+    stroke: var(--mc-surface, #fff);
+    stroke-width: 0.5;
+    paint-order: stroke;
   }
 
   /* TraceFold + PartitionStrip — dense span/segment strips. Shared presentation
@@ -1426,9 +1477,9 @@
        The cost was not the pixels, it was that a host retuning `--mc-easing`
        retuned every chart transition except this one. */
     transition:
-      opacity 140ms var(--mc-easing),
-      translate 140ms var(--mc-easing),
-      scale 140ms var(--mc-easing);
+      opacity calc(var(--mc-duration) * 0.467) var(--mc-easing),
+      translate calc(var(--mc-duration) * 0.467) var(--mc-easing),
+      scale calc(var(--mc-duration) * 0.467) var(--mc-easing);
     @starting-style {
       opacity: 0;
       translate: 0 2px;
@@ -1482,8 +1533,12 @@
   }
   :where(.mc-root [data-mc-ui], .mc-root [data-mc-ui] :is(g, rect, circle, line)) {
     transition-property: transform;
-    transition-duration: 120ms;
+    transition-duration: calc(var(--mc-duration) * 0.4);
     transition-timing-function: var(--mc-easing);
+  }
+  /* Zero-latency snap during keyboard roving (`data-mc-key` set on host). */
+  :where([data-mc-key] [data-mc-ui], [data-mc-key] [data-mc-ui] :is(g, rect, circle, line)) {
+    transition-duration: 0s;
   }
 
   @keyframes mc-pulse {
@@ -1516,7 +1571,7 @@
   }
   :where(.mc-delta-live[data-enter="1"] .mc-delta-num) {
     display: inline-block;
-    animation: mc-delta-num-in 200ms var(--mc-easing) backwards;
+    animation: mc-delta-num-in calc(var(--mc-duration) * 2 / 3) var(--mc-easing) backwards;
   }
   /* one-shot glyph pulse when an interactive TrendArrow's direction changes */
   :where(.mc-trend-live[data-pulse="1"] .mc-root) {
@@ -1583,42 +1638,76 @@
   :where(.mc-root .mc-celebrate) {
     transform-box: fill-box;
     transform-origin: center;
-    animation: mc-burst 600ms var(--mc-easing) backwards;
+    animation: mc-burst calc(var(--mc-duration) * 2) var(--mc-easing) backwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
     :where(.mc-root *),
     :where(.mc-root),
-    :where(.mc-delta-live .mc-delta-num),
-    :where(.mc-spark-readout) {
+    :where(.mc-delta-live .mc-delta-num) {
       animation: none !important;
       transition: none !important;
+    }
+    :where(.mc-spark-readout) {
+      animation: none !important;
+      transition: opacity 120ms ease !important;
+      translate: none;
+      scale: 1;
+      @starting-style {
+        opacity: 0;
+        translate: none;
+        scale: 1;
+      }
     }
   }
 
   @media (prefers-contrast: more) {
     :where(.mc-root) {
       --mc-stroke-width: 2;
+      --mc-neutral: var(--mc-stroke);
       --mc-band: color-mix(in oklab, var(--mc-stroke) 16%, transparent);
+    }
+    :where(.mc-spark-readout) {
+      --mc-surface-edge: CanvasText;
+      box-shadow:
+        0 0 0 1.5px CanvasText,
+        0 2px 6px -2px var(--mc-surface-shadow);
+    }
+  }
+
+  @media print {
+    :where(.mc-root) {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    :where(.mc-root [data-mc-cat]) {
+      stroke: var(--mc-surface, #fff);
+      stroke-width: 0.5;
+      paint-order: stroke;
+    }
+    :where(.mc-spark-readout) {
+      display: none !important;
+    }
+    :where([data-mc-host]:focus-visible, .mc-root:focus-visible) {
+      outline: none !important;
+    }
+    :where(.mc-root *),
+    :where(.mc-root),
+    :where(.mc-delta-live .mc-delta-num) {
+      animation: none !important;
+      transition: none !important;
     }
   }
 
   @media (forced-colors: active) {
     :where(.mc-root) {
       forced-color-adjust: none;
-    }
-    /* The accent TOKEN, not just the accent role. Roughly a hundred interactive
-       entries draw their focus/selection ring as a literal
-       `stroke="var(--mc-accent)"` with no `data-mc-ink` — that is the house
-       pattern, not a mistake in one chart — so the role mapping below never
-       reached them and every focus ring kept the brand hex against the user's
-       chosen Canvas (cobalt on black is about 2.5:1). Remapping the variable
-       fixes all of them at once instead of editing a hundred client entries.
-       Safe against `color-mix`: the one rule that mixes this token
-       (`[data-mc-cell-mix]`) is itself overridden further down this block, and
-       `--mc-surface-edge` already mixes `CanvasText` in the tokens layer. */
-    :where(.mc-root) {
+      --mc-stroke: CanvasText;
+      --mc-neutral: GrayText;
+      --mc-positive: CanvasText;
+      --mc-negative: GrayText;
       --mc-accent: Highlight;
+      --mc-moon: Highlight;
     }
     /* data ink → CanvasText, accent → Highlight, muted → GrayText */
     :where(.mc-root [data-mc-ink="data"]) {
@@ -1670,6 +1759,17 @@
     }
     :where(.mc-root [data-mc-ink="negative"]) {
       fill: GrayText;
+    }
+    :where(.mc-root :is(line, polyline, path[fill="none"])[data-mc-ink="positive"]) {
+      fill: none;
+      stroke: CanvasText;
+    }
+    :where(.mc-root :is(line, polyline, path[fill="none"])[data-mc-ink="negative"]) {
+      fill: none;
+      stroke: GrayText;
+    }
+    :where(.mc-root [data-mc-moon]) {
+      fill: Highlight;
     }
     /* flat/off marks: shape already says "no direction" — quiet system ink */
     :where(.mc-root [data-mc-ink="neutral"]) {

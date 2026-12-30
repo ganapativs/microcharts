@@ -7,9 +7,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
 import { scaleLinear, extent } from "../../core/scale.js";
-import { round2, isFiniteValue } from "../../core/types.js";
+import { chartSide, round2, isFiniteValue } from "../../core/types.js";
 import { makeFormatter, makePercentFormatter, withPlus, type Format } from "../../core/format.js";
-import { labelFont } from "../../core/labels.js";
+import { labelFitsBand, labelFont } from "../../core/labels.js";
 import { EN_CHANGE_POINT, type ChangePointStrings } from "../../core/strings-change-point.js";
 import { CHANGE_POINT_PAD, changePointGeometry, type ChangePointGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
@@ -91,8 +91,8 @@ export function ChangePoint(props: ChangePointProps): ReactNode {
     domain,
     format,
     locale,
-    width = 80,
-    height = 16,
+    width: widthProp = 80,
+    height: heightProp = 16,
     color,
     strings = EN_CHANGE_POINT,
     labelSize,
@@ -103,6 +103,8 @@ export function ChangePoint(props: ChangePointProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 16);
 
   const FONT = labelFont(height, 0.55, labelSize);
   const fmt = makeFormatter(format, locale);
@@ -112,7 +114,8 @@ export function ChangePoint(props: ChangePointProps): ReactNode {
   const cls = className ? `mc-change-point ${className}` : "mc-change-point";
 
   const probe = changePointGeometry({ width, height, data, breaks, maxItems, domain });
-  const showLabel = label === "delta" && probe != null && probe.breaks.length > 0;
+  const showLabel =
+    label === "delta" && probe != null && probe.breaks.length > 0 && labelFitsBand(height, FONT);
   const labelText = showLabel
     ? changePointDelta(probe!.breaks[probe!.breaks.length - 1]!.delta, pctFmt)
     : "";

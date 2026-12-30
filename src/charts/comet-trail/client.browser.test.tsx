@@ -20,6 +20,37 @@ describe("interactive <CometTrail>", () => {
     await vi.waitFor(() => expect(head.getAnimations().length).toBeGreaterThan(0));
   });
 
+  it("samples live DOMMatrix transform on mid-flight updates and cancels cleanly on unmount", async () => {
+    const screen = await render(<CometTrail data={[0, 100]} domain={[0, 100]} title="Price" />);
+    const head = screen.container.querySelector(".mc-comet-head") as SVGCircleElement;
+    const prevY = Number(head.getAttribute("cy"));
+    // Trigger first ease: head moves from 100 → 0.
+    await screen.rerender(<CometTrail data={[0, 100, 0]} domain={[0, 100]} title="Price" />);
+    await vi.waitFor(() => expect(head.getAnimations().length).toBe(1));
+    const firstAnim = head.getAnimations()[0]!;
+    // Pin animation near its midpoint so the live transform is reliably non-zero.
+    firstAnim.pause();
+    firstAnim.currentTime = 100;
+    const liveMatrix = new DOMMatrix(getComputedStyle(head).transform);
+    expect(Math.abs(liveMatrix.f)).toBeGreaterThan(0.1);
+    const midY = Number(head.getAttribute("cy"));
+
+    // Mid-flight update back to 100: new keyframe must incorporate liveMatrix.f instead of jumping from midY.
+    await screen.rerender(<CometTrail data={[0, 100, 0, 100]} domain={[0, 100]} title="Price" />);
+    await vi.waitFor(() => expect(head.getAnimations().length).toBe(1));
+    const nextAnim = head.getAnimations()[0]!;
+    expect(nextAnim).not.toBe(firstAnim);
+    const kf0 = (nextAnim.effect as KeyframeEffect).getKeyframes()[0]?.transform as string;
+    const match = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(kf0);
+    expect(match).not.toBeNull();
+    const expectedDy = midY - prevY + liveMatrix.f;
+    expect(Number(match![2])).toBeCloseTo(expectedDy, 1);
+
+    // Unmount mid-flight must cancel the running animation cleanly.
+    screen.unmount();
+    expect(document.getAnimations().length).toBe(0);
+  });
+
   it("arrows walk the trail left (older) to right (now)", async () => {
     const screen = await render(<CometTrail data={RISING} title="Price" />);
     const fig = screen.getByRole("img").element() as HTMLElement;

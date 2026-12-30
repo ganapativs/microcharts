@@ -26,20 +26,15 @@ export interface TrendArrowModel {
 export function trendArrowModel(props: TrendArrowProps): TrendArrowModel {
   const { value, flatBand = 0, positive = "up", format, locale, strings = EN_SCALAR } = props;
   const finite = Number.isFinite(value);
+  const abs = Math.abs(value);
   const band = Number.isFinite(flatBand) ? Math.max(0, flatBand) : 0;
-  const direction: TrendDirection = !finite
-    ? "flat"
-    : Math.abs(value) <= band
-      ? "flat"
-      : value > 0
-        ? "up"
-        : "down";
+  const direction: TrendDirection = !finite || abs <= band ? "flat" : value > 0 ? "up" : "down";
 
   const fmt = makeFormatter(format, locale);
   // The GLYPH carries direction, so the number is a magnitude. `unsigned` keeps
   // a caller's `signDisplay: "always"` from printing `+5` beside a down arrow —
   // a sign that contradicts the mark it sits next to.
-  const display = finite ? unsigned(fmt(Math.abs(value))) : "—";
+  const display = finite ? unsigned(fmt(abs)) : "—";
   const goodDir = positive === "down" ? "down" : "up";
 
   return {
@@ -83,6 +78,7 @@ export interface TrendArrowProps {
 }
 
 const SIZE = 16;
+const INK = { pos: "positive", neg: "negative", flat: "neutral" } as const;
 
 export function TrendArrow(props: TrendArrowProps): ReactNode {
   const {
@@ -97,67 +93,40 @@ export function TrendArrow(props: TrendArrowProps): ReactNode {
     children,
   } = props;
 
-  const model = trendArrowModel(props);
-  const geo = trendArrowGeometry({
+  const { direction, valence, display, summary: auto } = trendArrowModel(props);
+  const { d, fontSize, labelX, labelY } = trendArrowGeometry({
     width: SIZE,
     height: SIZE,
-    direction: model.direction,
+    direction,
     glyph,
     labelSize,
   });
 
-  // Right gutter reserved from the rendered text's char count
-  // (0.62em/char over-estimate; never measured).
-  // A numeral taller than the 16-unit glyph box straddles both edges of a
-  // viewBox `.mc-root` does not clip, so a raised `labelSize` the box cannot
-  // seat DROPS the number and hands its gutter back (core/labels degradation).
-  const showNumeral = showValue && labelFitsBand(SIZE, geo.fontSize);
-  const width = showNumeral
-    ? Math.ceil(geo.labelX + model.display.length * geo.fontSize * 0.62 + 1)
-    : SIZE;
-
-  const accName = resolveSummary(summary, () => model.summary);
-  const ink =
-    model.valence === "pos" ? "positive" : model.valence === "neg" ? "negative" : "neutral";
-
-  // Pin the label size in viewBox units. `styles.css` sets `font-size` on
-  // `.mc-root text`, and a CSS declaration outranks the SVG presentation
-  // attribute, so `fontSize={...}` alone is inert and the reserved gutters would
-  // be sized for a font the browser never paints (see label-containment tests).
-  const rootStyle = { ...style, "--mc-label-px": `${geo.fontSize}px` } as CSSProperties;
+  const showNumeral = showValue && labelFitsBand(SIZE, fontSize);
+  const width = showNumeral ? Math.ceil(labelX + display.length * fontSize * 0.62 + 1) : SIZE;
 
   return (
     <Chart
       width={width}
       height={SIZE}
       title={title}
-      summary={accName}
+      summary={resolveSummary(summary, () => auto)}
       id={id}
-      // Symmetric glyph — every direction variant is drawn centred in BOX, so
-      // the box itself is the plot box and holds for arrow/triangle/chevron/flat
-      // alike. `showValue` only widens the viewBox; the glyph's band is unmoved.
       seat={{ mode: "center", top: 0, bottom: SIZE }}
       className={className ? `mc-trend ${className}` : "mc-trend"}
-      style={rootStyle}
+      style={{ ...style, "--mc-label-px": `${fontSize}px` } as CSSProperties}
     >
-      <path d={geo.d} data-mc-ink={ink} />
-      {/* `data-mc-ink="label"` is the ink ROLE, not just a color: bare
-          `.mc-root text` falls back to `--mc-stroke` (a literal #1a1917) and
-          `.mc-root` sets `forced-color-adjust: none`, so High Contrast Mode
-          painted that near-black against whatever background the user chose.
-          The role picks up the `fill: CanvasText` mapping — and elsewhere quiets
-          the number to `--mc-neutral`, which is what a direct value label is
-          across the catalog. */}
+      <path d={d} data-mc-ink={INK[valence]} />
       {showNumeral ? (
         <text
-          x={geo.labelX}
-          y={geo.labelY}
-          fontSize={geo.fontSize}
+          x={labelX}
+          y={labelY}
+          fontSize={fontSize}
           dominantBaseline="central"
           textAnchor="start"
           data-mc-ink="label"
         >
-          {model.display}
+          {display}
         </text>
       ) : null}
       {children}

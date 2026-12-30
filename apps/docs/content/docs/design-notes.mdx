@@ -1,8 +1,8 @@
 ---
 title: Design notes
-description:
-  Why microcharts defaults the way it does — no axes or legends, static-first entries, one shared grammar, generated
-  summaries, size budgets as CI gates, and the bar a new chart type has to clear.
+description: >-
+  Why microcharts defaults as it does: no axes or legends, static-first entries, one shared grammar, generated
+  summaries, size gates, and the chart bar.
 ---
 
 These are the decisions baked into the defaults, so you rarely have to make them yourself. Each one below explains what
@@ -32,24 +32,22 @@ and live announcements live in a separate `/interactive` subpath you import only
 never mix, so you pay for interactivity only where you ask for it, and a static chart can't drag a listener into your
 server bundle.
 
-The interactive entry composes the static one rather than re-implementing it, so the two renderings can't drift. Every
-multi-unit chart resolves a gesture to a navigable _unit_ through the same kernel, so interaction is one thing to learn
-across the catalog. Single-unit charts have nothing to rove between and take the hover/select half of that contract
-without the index half.
+The interactive entry composes the static one so the two renderings can't drift. Every multi-unit chart resolves a
+gesture to a navigable _unit_ through the same kernel, so interaction is one thing to learn across the catalog.
+Single-unit charts have nothing to rove between and take the hover/select half of that contract without the index half.
 
 ## One grammar, not an options bag
 
-`data` alone always renders something correct. A prop name means the same thing on every chart — `title`, `color`,
-`domain`, `format`, `summary` — so what you learn on one chart transfers to all of them. Variants are props; a genuinely
-different data shape is a different component rather than a deeper options object. Annotations are children you nest: a
+`data` alone always renders something correct. A prop name means the same thing on every chart (`title`, `color`,
+`domain`, `format`, `summary`), so what you learn on one chart transfers to all of them. Variants are props; a genuinely
+different data shape is a separate component, avoiding deep options objects. Annotations are children you nest: a
 threshold, a target zone, a marker. The result is an API you can mostly guess.
 
 ## Generated summaries
 
 Each chart generates a natural-language sentence from its data, and that one deterministic sentence does three jobs: it
-is the accessible name a screen reader speaks, the text a crawler indexes, and the string a model can quote back. It
-degrades on empty, single, and flat data instead of describing a chart that isn't there. See
-[Accessibility](/docs/accessibility) for the details.
+is the accessible name a screen reader announces, the text a crawler indexes, and the string a model can quote back. It
+degrades cleanly on empty, single, and flat data. See [Accessibility](/docs/accessibility) for the details.
 
 ## Small is a design material
 
@@ -72,18 +70,17 @@ bounce, loop, or pull the eye away from the data.
 
 ## When the data changes
 
-An interactive chart whose `data` prop changes travels to the new reading instead of cutting to it. The transition is
-200 ms of CSS. No JavaScript runs, no extra render happens, and the marks are the same DOM nodes carrying new numbers.
-It needs no opt-in, because it answers an update you sent rather than starting on its own; `animate` stays reserved for
-the entrance. Static entries take no part in it: the rule is scoped to the interactive wrapper, so a chart rendered on
-the server behaves exactly as it did before.
+An interactive chart whose `data` prop changes transitions smoothly to the new reading. The transition is 200 ms of CSS.
+No JavaScript runs, no extra render happens, and the marks are the same DOM nodes carrying new numbers. It needs no
+opt-in, because it responds to an update you sent (`animate` stays reserved for the entrance). Static entries take no
+part in it: the rule is scoped to the interactive wrapper, so a chart rendered on the server behaves unchanged.
 
 Three limits are worth knowing before you rely on it.
 
-Marks drawn as an SVG `<path>` cut to their new shape. No browser has a CSS geometry property for `d`, so every line,
-area, arc, and wedge in the catalog snaps rather than travels.
+Marks drawn as an SVG `<path>` cut straight to their new shape. No browser has a CSS geometry property for `d`, so every
+line, area, arc, and wedge in the catalog snaps immediately.
 
-The geometry properties this uses — `x`, `y`, `width`, `height`, `cx`, `cy`, `r` — became animatable in Safari 17.4 and
+The geometry properties this uses (`x`, `y`, `width`, `height`, `cx`, `cy`, `r`) became animatable in Safari 17.4 and
 Firefox 128. This package supports Safari 16.4, and there those charts snap too.
 
 Focus rings, selection rings, and crosshairs never travel on a data change. A ring names one unit, and a ring in flight
@@ -110,12 +107,12 @@ measured.
 ## One package
 
 All the chart types ship from a single package, `@microcharts/react`, each behind its own subpath so you only bundle
-what you import. The catalog's collections — core, decision, expressive, frontier — are metadata for browsing, never
+what you import. The catalog's collections (core, decision, expressive, frontier) are metadata for browsing, never
 package or import boundaries. There's no plugin to install and no engine to configure.
 
 The root barrel (`@microcharts/react`, no subpath) carries only the shared pieces, so importing it pulls in no chart
-code: the `Chart` root wrapper every chart composes — a `role="img"` `<svg>` with the viewBox, `title`, and generated
-`summary` already wired, there if you ever need to build a custom mark — plus
+code: the `Chart` root wrapper every chart composes (a `role="img"` `<svg>` with the viewBox, `title`, and generated
+`summary` wired in, available if you ever build a custom mark), plus
 [`SparkGroup`](/docs/composition#small-multiples-one-shared-scale) for shared-scale small multiples,
 [`MicroProvider`](/docs/theming#a-component-api-if-you-prefer) for theming, and the `describeSeries` / `makeFormatter` /
 `EN` helpers documented under [Formatting](/docs/formatting) and [Accessibility](/docs/accessibility).
@@ -132,6 +129,6 @@ No pie, no needle gauge, no battery, no waffle, no violin, no 3-D, no gradients-
 no looping animation (with the one exemption noted above, where the loop carries the reading). These aren't theme
 options you can switch on. They're designed out, because at word size they mislead more than they inform. Where a
 rejected chart answered a real question, the catalog ships a replacement: [Bullet](/docs/charts/bullet) or
-[TapeGauge](/docs/charts/tape-gauge) instead of a speedometer, [SegmentedBar](/docs/charts/segmented-bar) for
-comparative part-to-whole, [MicroDonut](/docs/charts/micro-donut) as a capped icon-size mix when a glyph is specifically
-wanted, and [MicroBox](/docs/charts/micro-box) instead of a violin.
+[TapeGauge](/docs/charts/tape-gauge) for speedometers, [SegmentedBar](/docs/charts/segmented-bar) for comparative
+part-to-whole, [MicroDonut](/docs/charts/micro-donut) as a capped icon-size mix when a glyph is wanted, and
+[MicroBox](/docs/charts/micro-box) for violins.

@@ -12,7 +12,7 @@ import {
   wrap as wrapAttrs,
   type MicroDatum,
 } from "../../shared/interactive.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion } from "../../shared/live-region.js";
 import {
   MoonPhase as StaticMoonPhase,
@@ -77,43 +77,57 @@ export function MoonPhase(props: InteractiveMoonPhaseProps): React.ReactNode {
   useEffect(() => {
     if (prev.current === value) return;
     prev.current = value;
+    let alive = true;
+    let lit: SVGPathElement | null = null;
+    let anim: Animation | null = null;
     if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       // The terminator can't morph (no d: interpolation on Safari), but a bare
       // fade reads flat — pair it with a subtle bloom so the light visibly
       // changes rather than dissolving.
-      const lit = wrap.current?.querySelector<SVGPathElement>("[data-mc-moon]");
+      lit = wrap.current?.querySelector<SVGPathElement>("[data-mc-moon]") ?? null;
       if (lit) {
-        lit.style.transformBox = "fill-box";
-        lit.style.transformOrigin = "center";
-        lit
-          .animate(
-            [
-              { opacity: 0, transform: "scale(0.94)" },
-              { opacity: 1, transform: "scale(1)" },
-            ],
-            { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-          )
-          .finished.then(
-            () => {
-              lit.style.transformBox = "";
-              lit.style.transformOrigin = "";
-            },
-            () => {},
-          );
+        const el = lit;
+        el.style.transformBox = "fill-box";
+        el.style.transformOrigin = "center";
+        anim = el.animate(
+          [
+            { opacity: 0, transform: "scale(0.94)" },
+            { opacity: 1, transform: "scale(1)" },
+          ],
+          { duration: 200, easing: MC_EASE_ENTER },
+        );
+        anim.finished.then(
+          () => {
+            if (alive) {
+              el.style.transformBox = "";
+              el.style.transformOrigin = "";
+            }
+          },
+          () => {},
+        );
       }
     }
-    if (!live) return;
-    const emit = () => {
-      last.current = performance.now();
-      setAnnounced(text);
-    };
-    const since = performance.now() - last.current;
-    if (since >= 1000) emit();
-    else {
-      clearTimeout(timer.current);
-      timer.current = setTimeout(emit, 1000 - since);
+    if (live) {
+      const emit = () => {
+        last.current = performance.now();
+        setAnnounced(text);
+      };
+      const since = performance.now() - last.current;
+      if (since >= 1000) emit();
+      else {
+        clearTimeout(timer.current);
+        timer.current = setTimeout(emit, 1000 - since);
+      }
     }
-    return () => clearTimeout(timer.current);
+    return () => {
+      alive = false;
+      clearTimeout(timer.current);
+      anim?.cancel();
+      if (lit) {
+        lit.style.transformBox = "";
+        lit.style.transformOrigin = "";
+      }
+    };
   }, [value, text, live]);
 
   // The caller's `summary` owns the wrapper's name: `false` is the decorative

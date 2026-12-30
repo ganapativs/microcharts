@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { StrictMode } from "react";
 import { render } from "@testing-library/react";
 import { SparkBar } from "./index.js";
+import { Marker } from "../../shared/annotations.js";
 import { expectNoA11yViolations } from "../../test/a11y.js";
 import { seriesEdgeSuite } from "../../test/edge-cases.js";
 
@@ -77,6 +78,29 @@ describe("<SparkBar> static structure", () => {
     const { container } = draw(<SparkBar data={[]} title="e" />);
     expect(container.querySelectorAll("rect")).toHaveLength(0);
     expect(container.querySelector("svg")!.getAttribute("aria-label")).toBe("e. No data.");
+  });
+
+  it("caps high-N series to 120 bars by default; maxPoints={Infinity} opts out", () => {
+    const big = Array.from({ length: 500 }, (_, i) => i + 1);
+    expect(draw(<SparkBar data={big} />).container.querySelectorAll("rect")).toHaveLength(120);
+    expect(
+      draw(<SparkBar data={big} maxPoints={Infinity} />).container.querySelectorAll("rect"),
+    ).toHaveLength(500);
+  });
+
+  it("scales Marker x by original data length when bucketed past maxPoints", () => {
+    const big = Array.from({ length: 240 }, (_, i) => i + 1);
+    const { container } = draw(
+      <SparkBar data={big} width={80} height={20}>
+        <Marker x={200} />
+      </SparkBar>,
+    );
+    const line = container.querySelector("line")!;
+    expect(line).not.toBeNull();
+    const x1 = Number(line.getAttribute("x1"));
+    // pad = 1, plotW = 78 → x(200) = 1 + 200.5 * (78 / 240) ≈ 66.16 (never clamped off-scale at 80)
+    expect(x1).toBeGreaterThan(60);
+    expect(x1).toBeLessThan(72);
   });
 });
 

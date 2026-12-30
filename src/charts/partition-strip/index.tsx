@@ -127,7 +127,7 @@ export function PartitionStrip(props: PartitionStripProps): ReactNode {
   const geo = partitionStripGeometry({ data, width, height, gap: 1 });
   const fontSize = labelFont(height, 0.42, labelSize);
   const inset = PARTITION_INSET;
-  const rowH = (height - inset * 2 - 1) / 2;
+  const rowH = Math.max(0, (height - inset * 2 - 1) / 2);
   // Shares take `locale` but never the value `format` (which carries units).
   const pctFmt = makePercentFormatter(props.locale);
   const accName = resolveSummary(summary, () => partitionStripSummary(data, strings, pctFmt));

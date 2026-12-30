@@ -10,7 +10,7 @@ import { scaleLinear } from "../../core/scale.js";
 import { devWarn } from "../../core/dev.js";
 import { makeFormatter, type Format } from "../../core/format.js";
 import { EN_PAIRED, type PairedStrings } from "../../core/strings-paired.js";
-import { isFiniteValue } from "../../core/types.js";
+import { chartSide, isFiniteValue } from "../../core/types.js";
 import { pairedBarsGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 
@@ -81,8 +81,8 @@ export function PairedBars(props: PairedBarsProps): ReactNode {
     orientation = "vertical",
     positive,
     domain,
-    width = 60,
-    height = 20,
+    width: widthProp = 60,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -94,6 +94,8 @@ export function PairedBars(props: PairedBarsProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 60);
+  const height = chartSide(heightProp, 20);
 
   if (data.length > 5) {
     devWarn(`<PairedBars> ${data.length} pairs — past 5 the grouped read blurs (documented cap).`);

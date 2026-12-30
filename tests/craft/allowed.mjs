@@ -19,6 +19,8 @@ export const ALLOWED = (line) =>
   // FillWord stacks an accent copy of the word ON the muted base — that exact
   // same-word overlap IS the "label is the bar" encoding, not a collision.
   /^fill-word .*TEXT-TEXT "([^"]+)" × "\1"$/.test(line) ||
+  // TokenConfidence renders inline HTML spans rather than SVG by design.
+  /^token-confidence .*NO SVG$/.test(line) ||
   // The "NN%" hugs the word using its REAL extent (~0.56 em/char); the craft
   // 0.62 over-estimate reads a phantom overlap that the browser sweep disproves.
   /^fill-word .*TEXT-TEXT "[^"]+" × "\d+%"$/.test(line);

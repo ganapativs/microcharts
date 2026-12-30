@@ -18,7 +18,7 @@ import {
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
 import { scaleLinear, clamp } from "../../core/scale.js";
 import { labelFont, labelFitsY } from "../../core/labels.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { resolveSummary } from "../../core/summary.js";
 
 export function forecastSummary(
@@ -86,8 +86,8 @@ export function ForecastCone(props: ForecastConeProps): ReactNode {
     unit = "week",
     label = "landing",
     domain,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     color,
     format,
     locale,
@@ -100,6 +100,8 @@ export function ForecastCone(props: ForecastConeProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   const fmt = makeFormatter(format, locale);
   const cls = className ? `mc-forecast-cone ${className}` : "mc-forecast-cone";
@@ -220,9 +222,9 @@ export function ForecastCone(props: ForecastConeProps): ReactNode {
       <path
         d={geo.mid.d}
         fill="none"
+        data-mc-w="full"
         strokeDasharray="2.5 2.5"
-        vectorEffect="non-scaling-stroke"
-        style={{ stroke: accent, strokeWidth: "var(--mc-sw)" }}
+        style={{ stroke: accent }}
       />
       {geo.target ? (
         <line

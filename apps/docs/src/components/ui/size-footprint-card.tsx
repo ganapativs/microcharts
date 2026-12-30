@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type PointerEvent } from "react";
+import { useMemo, useState } from "react";
 import { HistogramStrip } from "@microcharts/react/histogram-strip/interactive";
 import { INTERACTIVE_SIZES, SIZE } from "@/lib/docs-facts";
 
@@ -28,13 +28,6 @@ const fmt = (n: number) => n.toFixed(1);
 export function SizeFootprintCard() {
   const [active, setActive] = useState<number | null>(null);
 
-  const onMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    if (r.width === 0) return;
-    const i = Math.floor(((e.clientX - r.left) / r.width) * BIN_N);
-    setActive(i >= 0 && i < BIN_N ? i : null);
-  }, []);
-
   const readout = useMemo(() => {
     if (active === null) {
       return {
@@ -58,7 +51,7 @@ export function SizeFootprintCard() {
   }, [active]);
 
   return (
-    <div className="glass relative flex h-full flex-col justify-between gap-3 overflow-hidden px-4 py-4 sm:px-5 sm:py-5">
+    <div className="panel relative flex h-full flex-col justify-between gap-3 overflow-hidden px-4 py-4 sm:px-5 sm:py-5">
       <div aria-hidden className="pointer-events-none absolute inset-0 grid-paper opacity-40" />
 
       <div className="relative">
@@ -69,17 +62,14 @@ export function SizeFootprintCard() {
           </span>
         </div>
 
-        <div
-          className="w-full [&_.mc-histogram-live]:block [&_.mc-histogram-live]:w-full [&_.mc-spark-readout]:hidden"
-          onPointerMove={onMove}
-          onPointerLeave={() => setActive(null)}
-        >
+        <div className="w-full [&_.mc-histogram-live]:block [&_.mc-histogram-live]:w-full">
           <HistogramStrip
             data={INTERACTIVE_SIZES}
             bins={BIN_N}
             width={W}
             height={H}
-            animate
+            readout={false}
+            onActive={(d) => setActive(d?.index ?? null)}
             format={{ maximumFractionDigits: 1, style: "unit", unit: "kilobyte" }}
             title={`Interactive gzip size of all ${SIZE.interactiveCount} charts`}
             className="h-auto w-full"
@@ -121,7 +111,7 @@ export function SizeFootprintCard() {
         </div>
         <div className="mono-label w-full opacity-55">
           median {SIZE.interactiveMedian} · static median {SIZE.median}
-          {active === null ? " · hover" : ""}
+          {active === null ? " · hover or arrow" : ""}
         </div>
       </div>
     </div>

@@ -115,13 +115,16 @@ describe("every MCP entry point on the site points at the canonical page", () =>
   it("the server.json registry manifest agrees with package.json", () => {
     const server = JSON.parse(read("server.json")) as {
       name: string;
+      title?: string;
       description: string;
       version: string;
       websiteUrl: string;
+      icons?: { src: string; mimeType?: string; sizes?: string[]; theme?: string }[];
       packages: { identifier: string; version: string }[];
     };
     const full = JSON.parse(read("package.json")) as { version: string; mcpName: string };
     expect(server.name).toBe(full.mcpName);
+    expect(server.title).toBe("microcharts MCP");
     expect(server.version).toBe(full.version);
     expect(server.packages[0]!.identifier).toBe(pkg.name);
     expect(server.packages[0]!.version).toBe(full.version);
@@ -130,5 +133,18 @@ describe("every MCP entry point on the site points at the canonical page", () =>
     // websiteUrl must be a page this site actually builds.
     const path = new URL(server.websiteUrl).pathname.replace(/^\/docs\//, "");
     expect(existsSync(resolve(process.cwd(), `content/docs/${path}.mdx`))).toBe(true);
+    // When icons are declared on server.json, verify >= 2 entries, valid HTTPS
+    // URLs <= 255 chars, real files under apps/docs/public/, and parity with src/server.ts.
+    if (server.icons) {
+      expect(server.icons.length).toBeGreaterThanOrEqual(2);
+      for (const icon of server.icons) {
+        const iconUrl = new URL(icon.src);
+        expect(iconUrl.protocol).toBe("https:");
+        expect(icon.src.length).toBeLessThanOrEqual(255);
+        const rel = iconUrl.pathname.replace(/^\//, "");
+        expect(existsSync(resolve(process.cwd(), "public", rel)), icon.src).toBe(true);
+        expect(serverSrc, icon.src).toContain(icon.src);
+      }
+    }
   });
 });

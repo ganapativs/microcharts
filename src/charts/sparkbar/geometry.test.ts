@@ -123,6 +123,21 @@ describe("sparkBarGeometry (edge matrix, )", () => {
     const tight = geo([1, 1, 1], { gap: 0.1 }).bars[0]!.width;
     expect(wide).toBeLessThan(tight);
   });
+
+  it("bucketing past maxPoints stores the winning original peak index on each bar", () => {
+    // 240 points → 120 buckets of 2: odd indices hold larger values so each bucket picks j = 2*b + 1.
+    const data = Array.from({ length: 240 }, (_, i) => i + 1);
+    const g = geo(data);
+    expect(g.bars).toHaveLength(120);
+    expect(g.bars[0]!.index).toBe(1);
+    expect(g.bars[0]!.value).toBe(2);
+    expect(g.bars.at(-1)!.index).toBe(239);
+    expect(g.bars.at(-1)!.value).toBe(240);
+    for (let i = 1; i < g.bars.length; i++) {
+      expect(g.bars[i]!.index).toBeGreaterThan(g.bars[i - 1]!.index);
+      expect(g.bars[i]!.value).toBe(data[g.bars[i]!.index]);
+    }
+  });
 });
 
 // Hostile CONFIG: props a host computes rather than types. Each case below

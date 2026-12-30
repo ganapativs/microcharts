@@ -204,26 +204,27 @@ export function PercentileTrace(props: InteractivePercentileTraceProps): React.R
             data-mc-w="tick"
           />
         ) : null}
-        {/* Crosshair + focus ring TRAVEL to the reading they name. `x1`/`x2`
-            have no CSS geometry property in any engine, so the line sits at
-            x=0 and a transitioned `translateX` carries it; the ring's
-            `cx`/`cy` are real CSS properties and glide on the same 120 ms
-            curve. */}
         {p ? (
-          <>
+          <g data-mc-ui="" style={{ transform: `translateX(${p.x}px)` }}>
             <line
               x1={0}
               y1={0.5}
               x2={0}
               y2={height - 0.5}
-              stroke="var(--mc-neutral)"
-              data-mc-ui=""
+              data-mc-ink="muted"
               data-mc-w="support"
               strokeDasharray="1.5 2"
-              style={{ transform: `translateX(${p.x}px)` }}
             />
-            <circle cx={p.x} cy={p.y} r={2.4} fill="none" data-mc-active="" data-mc-w="support" />
-          </>
+            <circle
+              cx={0}
+              cy={0}
+              r={2.4}
+              fill="none"
+              data-mc-active=""
+              data-mc-w="support"
+              style={{ transform: `translateY(${p.y}px)` }}
+            />
+          </g>
         ) : null}
         {rest.children}
       </StaticPercentileTrace>

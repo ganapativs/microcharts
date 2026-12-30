@@ -81,7 +81,10 @@ export function pickInk(fill, ground = "light") {
 }
 
 /** Does this selector describe a dark-ground scope? */
-const groundOf = (sel) => (/dark/i.test(sel) ? "dark" : "light");
+const groundOf = (sel, body = "") => {
+  if (/--mc-surface:\s*#fff(?:fff)?\b/i.test(body)) return "light";
+  return /dark/i.test(sel) ? "dark" : "light";
+};
 
 /** Every scope in a stylesheet that declares categorical fills. */
 export function paletteScopes(css) {
@@ -110,30 +113,30 @@ const FILES = ["styles.css", "apps/docs/src/app/global.css"];
  * back to it, so those palettes keep working untouched.
  */
 export function injectInks(css) {
-  const stripped = css.replace(/^[ \t]*--mc-on-cat-[1-6]:[^\n]*\n/gm, "");
-  return stripped.replace(
-    /^([ \t]*)--mc-cat-6:\s*(#[0-9a-fA-F]{6})\s*;([^\n]*)$/gm,
-    (line, indent, cat6, trailing, offset, whole) => {
-      // Read cats 1–5 from the same scope: walk back to the nearest `{`.
-      const open = whole.lastIndexOf("{", offset);
-      const scope = whole.slice(open, offset + line.length);
-      const cats = {};
-      for (let i = 1; i <= 6; i++) {
-        const m = new RegExp(`--mc-cat-${i}:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(scope);
-        if (m) cats[i] = m[1];
-      }
-      cats[6] = cat6;
-      if (Object.keys(cats).length < 6) return line;
-      const ground = groundOf(whole.slice(Math.max(0, open - 200), open));
-      const decls = Object.entries(cats)
-        .map(([i, fill]) => {
-          const best = pickInk(fill, ground);
-          return `${indent}--mc-on-cat-${i}: ${best.css}; /* ${fill} ${best.ratio}:1 */`;
-        })
-        .join("\n");
-      return `${line}\n${decls}`;
-    },
-  );
+  return css.replace(/\{([^{}]*)\}/g, (match, body, offset, whole) => {
+    const cats = {};
+    for (let i = 1; i <= 6; i++) {
+      const m = new RegExp(`--mc-cat-${i}:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(body);
+      if (m) cats[i] = m[1];
+    }
+    if (Object.keys(cats).length < 6) return match;
+    const stripped = body.replace(/^[ \t]*--mc-on-cat-[1-6]:[^\n]*\n/gm, "");
+    const sel = whole.slice(Math.max(0, offset - 200), offset);
+    const ground = groundOf(sel, body);
+    const nextBody = stripped.replace(
+      /^([ \t]*)--mc-cat-6:\s*(#[0-9a-fA-F]{6})\s*;([^\n]*)$/m,
+      (line, indent) => {
+        const decls = Object.entries(cats)
+          .map(([i, fill]) => {
+            const best = pickInk(fill, ground);
+            return `${indent}--mc-on-cat-${i}: ${best.css}; /* ${fill} ${best.ratio}:1 */`;
+          })
+          .join("\n");
+        return `${line}\n${decls}`;
+      },
+    );
+    return `{${nextBody}}`;
+  });
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/^.*[/\\]/, ""))) {
@@ -150,8 +153,12 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/^.*[/\\
     // mid-lightness hue, so this fails loudly rather than picking the best of
     // two bad options.
     for (const { sel, cats } of paletteScopes(css)) {
+      const m = new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^{}]*)\\}`).exec(
+        css,
+      );
+      const ground = groundOf(sel, m?.[1] ?? "");
       for (const [i, fill] of Object.entries(cats)) {
-        const best = pickInk(fill, groundOf(sel));
+        const best = pickInk(fill, ground);
         if (best.ratio < 4.5) {
           failures++;
           console.error(`UNDER AA  ${file}  ${sel}  --mc-cat-${i}: ${fill} → ${best.ratio}:1`);

@@ -48,10 +48,10 @@ function hoist(host: HTMLElement | null | undefined): void {
   host.dataset.mcSeated = "";
 }
 
-// No unmount cleanup in either hook: the host is torn down in the same unmount,
+// No unmount cleanup: the host is torn down in the same unmount,
 // so restoring properties on a dying element would be pure bytes.
 
-// Both hooks run after EVERY render, not just on mount. `Chart` recomputes the
+// Runs after EVERY render, not just on mount. `Chart` recomputes the
 // seat on every render, and a seat can legitimately change post-mount: `SparkBar`
 // is `floor` in bar mode and `center` in win-loss, and any chart whose plot box
 // depends on a prop moves when that prop moves. Freezing the hoisted copy at
@@ -68,12 +68,4 @@ function hoist(host: HTMLElement | null | undefined): void {
  */
 export function useSeatHoistFromChild(ref: RefObject<HTMLElement | null>): void {
   useEffect(() => hoist(ref.current?.parentElement));
-}
-
-/**
- * Hoist from a ref to the wrapper itself — for the entries that ship no
- * `LiveRegion` (whole-chart pickers and the scalar glyphs).
- */
-export function useSeatHoist(ref: RefObject<HTMLElement | null>): void {
-  useEffect(() => hoist(ref.current));
 }

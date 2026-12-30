@@ -16,6 +16,11 @@ import { AI_LOGOS } from "./ai-logos.ts";
 import { MCP_CLIENT_GROUPS } from "./mcp-clients.ts";
 import { interactionNote } from "./charts/interaction-note.ts";
 import { DOCS_CODE } from "./charts/docs-code.generated.ts";
+import { SHADCN_CHARTS, TREMOR } from "./competitor-facts.ts";
+import chartSizes from "./chart-sizes.json" with { type: "json" };
+import entries from "./charts/entries.generated.json" with { type: "json" };
+
+const STABLE_CATALOG_TOTAL = entries.filter((e) => e.status === "stable").length;
 
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``;
 
@@ -160,6 +165,9 @@ const VISUAL_ONLY = [
   "CatalogFacts",
   "PackageTabs",
   "ChartChooser",
+  "MotionShowcase",
+  "A11yInspector",
+  "InlineSeatDemo",
 ];
 
 /**
@@ -221,6 +229,48 @@ export function expandComponents(md: string, resolveChart?: ResolveChart): strin
   out = out.replace(/<Sizing\s+chart=["']([^"']+)["']\s*\/>/g, (_m, slug) => sizingMarkdown(slug));
   out = out.replace(/<FourContexts\s+slug=["']([^"']+)["']\s*\/>/g, (_m, slug) =>
     fourContextsMarkdown(slug),
+  );
+
+  // <MotionSize /> → measured gzip of `@microcharts/react/motion`
+  out = out.replace(/<MotionSize\s*\/>/g, () => {
+    const motionKb = (chartSizes as Record<string, { static?: number }>).motion?.static;
+    return motionKb !== undefined ? `${motionKb} kB gzip` : "";
+  });
+
+  // Inline measured facts & comparison tables for new pages
+  const sizesMap = chartSizes as Record<string, { static?: number; interactive?: number }>;
+  const spark = sizesMap.sparkline;
+  out = out.replace(/<CatalogTotal\s*\/>/g, () => String(STABLE_CATALOG_TOTAL));
+  out = out.replace(/<SizeMarketing\s*\/>/g, "~2–7 kB interactive · ~1–4 kB static");
+  out = out.replace(
+    /<ChartSize\s+slug=["']([^"']+)["'](?:\s+which=["'](static|interactive|both)["'])?\s*\/>/g,
+    (_m, slug: string, which?: string) => {
+      const row = sizesMap[slug];
+      if (!row) return "";
+      if (which === "static") return `${row.static} kB`;
+      if (which === "interactive") return `${row.interactive} kB`;
+      return `${row.static} kB static · ${row.interactive} kB interactive`;
+    },
+  );
+  out = out.replace(/<VsShadcnChartsTable\s*\/>/g, () =>
+    [
+      `| Signal | shadcn/ui Charts (recharts ${SHADCN_CHARTS.rechartsVersion}) | microcharts Sparkline |`,
+      "| --- | --- | --- |",
+      `| Gzip for one line chart | ~${SHADCN_CHARTS.withTooltipGzipKb} kB with Tooltip (~${SHADCN_CHARTS.minimalLineGzipKb} kB bare) + chart.tsx | ${spark?.static} kB static · ${spark?.interactive} kB interactive |`,
+      `| Runtime dependencies | ${SHADCN_CHARTS.rechartsRuntimeDeps} (via recharts) | 0 (React is a peer) |`,
+      `| Server Components | 'use client' required | Static entry renders in RSC with zero client JS |`,
+      `| Accessible name | Author writes aria-label per chart | role="img" + summary generated from data |`,
+    ].join("\n"),
+  );
+  out = out.replace(/<VsTremorTable\s*\/>/g, () =>
+    [
+      `| Signal | Tremor (${TREMOR.pkg} ${TREMOR.version} / Raw) | microcharts Sparkline |`,
+      "| --- | --- | --- |",
+      `| Gzip for one sparkline | ~${TREMOR.rawSparklineCoreGzipKb} kB Tremor Raw core (~${TREMOR.pkgSparklineGzipKb} kB via ${TREMOR.pkg}) | ${spark?.static} kB static · ${spark?.interactive} kB interactive |`,
+      `| Styling requirement | Tailwind CSS required | CSS custom properties (--mc-*) |`,
+      `| Runtime dependencies | ${TREMOR.pkgRuntimeDeps} in ${TREMOR.pkg} | 0 (React is a peer) |`,
+      `| Server Components | 'use client' required | Static entry renders in RSC with zero client JS |`,
+    ].join("\n"),
   );
 
   // <Snippet id="x" /> → the real code block

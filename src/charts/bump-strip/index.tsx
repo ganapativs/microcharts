@@ -9,7 +9,7 @@ import { Chart } from "../../shared/Chart.js";
 import { labelFitsBand, labelFont } from "../../core/labels.js";
 import { devWarn } from "../../core/dev.js";
 import { EN_FLOW, type FlowStrings } from "../../core/strings-flow.js";
-import { isFiniteValue, type Value } from "../../core/types.js";
+import { chartSide, isFiniteValue, round2, type Value } from "../../core/types.js";
 import { bumpGeometry, usableMaxRank } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 import { maxOf, minOf } from "../../core/scale.js";
@@ -55,8 +55,6 @@ export function BumpStrip(props: BumpStripProps): ReactNode {
     maxRank,
     dots = "changes",
     label = "ends",
-    width = 60,
-    height = 16,
     color,
     strings = EN_FLOW,
     labelSize,
@@ -67,6 +65,8 @@ export function BumpStrip(props: BumpStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(props.width ?? 60, 60);
+  const height = chartSide(props.height ?? 16, 16);
 
   if (data.some((r) => isFiniteValue(r) && (r < 1 || !Number.isInteger(r)))) {
     devWarn("<BumpStrip> ranks are 1-based ordinals — non-integers rounded, < 1 dropped.");
@@ -104,12 +104,12 @@ export function BumpStrip(props: BumpStripProps): ReactNode {
     fontSize,
   });
   const accName = resolveSummary(summary, () => bumpSummary(data, strings));
-
-  // Pin the label size in viewBox units. `styles.css` sets `font-size` on
-  // `.mc-root text`, and a CSS declaration outranks the SVG presentation
-  // attribute, so `fontSize={...}` alone is inert and the reserved gutters would
-  // be sized for a font the browser never paints (see label-containment tests).
-  const rootStyle = { ...style, "--mc-label-px": `${fontSize}px` } as CSSProperties;
+  const dotD =
+    dots === "changes"
+      ? [...geo.changes, ...geo.isolated]
+          .map((c) => `M${round2(c.x - 1.5)} ${c.y}a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0`)
+          .join("")
+      : "";
 
   return (
     <Chart
@@ -124,21 +124,20 @@ export function BumpStrip(props: BumpStripProps): ReactNode {
       // midpoint the band geometry would.
       seat={{ mode: "center", top: 0, bottom: height }}
       className={className ? `mc-bump ${className}` : "mc-bump"}
-      style={rootStyle}
+      style={{ ...style, "--mc-label-px": `${fontSize}px` } as CSSProperties}
     >
       {geo.d ? (
         <path d={geo.d} data-mc-ink="data" style={color ? { stroke: color } : undefined} />
       ) : null}
-      {/* Rank-change moments, plus the periods the line cannot reach: a period
-          with gaps on both sides is a bare `M` in the step path, and SVG never
-          strokes a lone moveto — `[3, null, 2]` painted an empty plot while the
-          name announced both ranks. Same dot either way; the reading is there,
-          the line simply has nothing to connect it to. */}
-      {dots === "changes"
-        ? [...geo.changes, ...geo.isolated].map((c, i) => (
-            <circle key={i} cx={c.x} cy={c.y} r={1.5} data-mc-ink="accent" />
-          ))
-        : null}
+      {/* Rank-change moments, plus isolated periods merged into one compound path. */}
+      {dotD ? (
+        <path
+          d={dotD}
+          data-mc-ink="point"
+          data-mc-bump-dots=""
+          style={{ fill: "var(--mc-accent)" }}
+        />
+      ) : null}
       {showLabel && geo.lastLabel ? (
         <text
           x={geo.lastLabel.x}

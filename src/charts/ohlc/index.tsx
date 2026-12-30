@@ -9,7 +9,7 @@ import { devWarn } from "../../core/dev.js";
 import { makeFormatter, makeUnitFormatter, type Format } from "../../core/format.js";
 import { labelFont } from "../../core/labels.js";
 import { EN_OHLC, type OhlcStrings } from "../../core/strings-ohlc.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { ohlcGeometry, ohlcLastClose, ohlcValid, ohlcWindow, type OhlcInput } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
 import { maxOf, minOf } from "../../core/scale.js";
@@ -81,8 +81,8 @@ export function Ohlc(props: OhlcProps): ReactNode {
     maxPeriods = 20,
     label = "none",
     domain,
-    width = 80,
-    height = 16,
+    width: widthProp = 80,
+    height: heightProp = 16,
     format,
     locale,
     strings = EN_OHLC,
@@ -94,6 +94,8 @@ export function Ohlc(props: OhlcProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 16);
 
   const fmt = makeFormatter(format, locale);
   const pctFmt = makeUnitFormatter(format, locale, { style: "percent", maximumFractionDigits: 1 });
@@ -180,7 +182,6 @@ export function Ohlc(props: OhlcProps): ReactNode {
               y={bodyTop}
               width={m.bodyW}
               height={round2(bodyH)}
-              shapeRendering="crispEdges"
               /* No `data-mc-ink`, deliberately — and this is the one place in
                  the catalog where withholding a role is the correct call. The
                  role would put the body inside the data-change transition,
@@ -230,8 +231,8 @@ export function Ohlc(props: OhlcProps): ReactNode {
       })}
       {geo.labelFits && lastMark && lastClose !== undefined ? (
         <text
-          x={width - 1}
-          y={Math.min(Math.max(lastMark.yC, fontSize * 0.55), height - fontSize * 0.55)}
+          x={round2(width - 1)}
+          y={round2(Math.min(Math.max(lastMark.yC, fontSize * 0.55), height - fontSize * 0.55))}
           fontSize={fontSize}
           dominantBaseline="central"
           textAnchor="end"

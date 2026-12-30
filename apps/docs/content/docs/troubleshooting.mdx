@@ -1,8 +1,8 @@
 ---
 title: Troubleshooting
 description: >-
-  Fixes for the common microcharts failures: unstyled charts, a chart invisible on a dark panel, a 'use client' error,
-  the removed onPointFocus callback, an inert animate prop, a chart that won't fill its container, and serif labels.
+  Fix common microcharts issues: unstyled charts, invisible dark-mode marks, 'use client' errors, removed callbacks,
+  inert animate, sizing, and serif text.
 ---
 
 Most issues trace back to one of a handful of causes. Each fix is below, with a link to the guide page that explains it
@@ -50,7 +50,7 @@ See [Theming](/docs/theming) for the full token set and how scope, preset, and p
 You imported a chart's `/interactive` entry into a Server Component:
 
 ```tsx
-// ❌ interactive entries are client components — this throws in an RSC
+// ❌ interactive entries are client components; this throws in an RSC
 import { Sparkline } from "@microcharts/react/sparkline/interactive";
 ```
 
@@ -93,9 +93,9 @@ import "@microcharts/react/motion";
 
 In development the chart logs this to the console when the engine is missing. Three other reasons `animate` is inert,
 none of them bugs: the reader has `prefers-reduced-motion: reduce`, the chart is a static entry (`animate` is an
-`/interactive`-only prop), or the markup came from the server and is being hydrated rather than freshly mounted, where
-an entrance would animate content the reader can already see. The entrance runs once per mount by design; remount with a
-changed `key` to replay it. The full contract is on [Motion](/docs/motion).
+`/interactive`-only prop), or the markup came from the server and hydrated in place (only fresh client mounts run the
+entrance, since server HTML is already visible). The entrance runs once per mount by design; remount with a changed
+`key` to replay it. The full contract is on [Motion](/docs/motion).
 
 ## A selected unit stays lit after I click away
 
@@ -124,14 +124,13 @@ inline parent no matter what you set on the chart itself.
 `.mc-root`, the chart's own `<svg>`, is `display: inline-block` by default, so it flows next to text; add
 `display: block` when you want it on its own line.
 
-A width alone is enough, and it is enough on a `className`. Before 0.15 it wasn't: the chart set both `width` and
-`height` as SVG attributes, your CSS replaced only the width, and `preserveAspectRatio` then fitted the drawing to the
-axis you hadn't touched. The element stretched, the drawing didn't, and you got a small mark centered in a wide box —
-which reads as a chart that failed to load. If you carry a `h-auto` next to a `w-full` for that reason, you can drop it.
-Interactive entries behave identically: `style`, `className`, and `width`/`height` size an interactive chart exactly the
-way they size its static twin, and hit-testing stays exact at any size, so the crosshair tracks the cursor and a touch
-drag scrubs the unit under the finger. Full recipes, including the inline-in-a-sentence case, are on
-[Sizing & scaling](/docs/sizing).
+A width alone is enough, and it works on a `className`. Before 0.15 it wasn't: the chart set both `width` and `height`
+as SVG attributes, your CSS replaced only the width, and `preserveAspectRatio` then fitted the drawing to the axis you
+hadn't touched. The element stretched, the drawing didn't, and you got a small mark centered in a wide box. If you carry
+a `h-auto` next to a `w-full` for that reason, you can drop it. Interactive entries behave identically: `style`,
+`className`, and `width`/`height` size an interactive chart the same way they size its static twin, and hit-testing
+stays exact at any size, so the crosshair tracks the cursor and a touch drag scrubs the unit under the finger. Full
+recipes, including the inline-in-a-sentence case, are on [Sizing & scaling](/docs/sizing).
 
 ## A chart stacks on its own line instead of sitting inline with text
 
@@ -144,10 +143,10 @@ overrides it, dropping the chart onto its own block-level line. Re-assert the la
 <Sparkline data={data} className="inline-block" />
 ```
 
-or wrap it in `className="mc-inline"` for text-flow placement — see
-[Sizing & scaling](/docs/sizing#inline-in-a-sentence).
+or wrap it in `className="mc-inline"` for text-flow placement (see
+[Sizing & scaling](/docs/sizing#inline-in-a-sentence)).
 
-## Chart labels look wrong — a serif fallback, or mismatched with the page
+## Chart labels look wrong (serif fallback or mismatched font)
 
 Charts inherit `font-family` from the page; they don't set one of their own. If the surrounding page never declares a
 font (a bare sandbox, a minimal starter), SVG text falls back to the browser's default serif. See

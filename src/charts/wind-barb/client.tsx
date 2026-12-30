@@ -4,7 +4,6 @@
 // polite region. No sub-part navigation — the shaft is a single unit, and the
 // accessible name already carries the full reading.
 import { useRef } from "react";
-import { useSeatHoist } from "../../shared/seat-hoist.js";
 import { useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion, useAnnounceOnChange } from "../../shared/live-region.js";
 import { EN_WIND_BARB, octant, type WindBarbStrings } from "../../core/strings-wind-barb.js";
@@ -68,9 +67,6 @@ export function WindBarb(props: InteractiveWindBarbProps): React.ReactNode {
   const fmt = makeFormatter(props.format, props.locale);
   const text = windBarbSummary(direction, magnitude, step, strings, fmt);
   const wrap = useRef<HTMLSpanElement>(null);
-  // seat the wrapper, not just the SVG, so the click target stays on the
-  // painted glyph when this sits inline in prose (see seat-hoist).
-  useSeatHoist(wrap);
   useEntrance(wrap, "pop", animate);
   const announced = useAnnounceOnChange(text, text, live);
 

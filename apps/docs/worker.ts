@@ -60,23 +60,69 @@ function addVary(headers: Headers, ...tokens: string[]): void {
   }
 }
 
-/** Advertise the OpenAPI description, per the RFC 8631 `service-desc` relation. */
-function addServiceDesc(headers: Headers, origin: string): void {
-  const link = `<${origin}/openapi.json>; rel="service-desc"; type="application/json"`;
+/** Append a link relation without clobbering existing Link entries. */
+function appendLink(headers: Headers, link: string): void {
   const existing = headers.get("Link");
   headers.set("Link", existing ? `${existing}, ${link}` : link);
+}
+
+/** Advertise the OpenAPI description, per the RFC 8631 `service-desc` relation. */
+function addServiceDesc(headers: Headers, origin: string): void {
+  appendLink(headers, `<${origin}/openapi.json>; rel="service-desc"; type="application/json"`);
 }
 
 /** Advertise the Markdown twin of a page route. */
 function addMarkdownAlternate(headers: Headers, origin: string, mdPath: string): void {
-  const link = `<${origin}${mdPath}>; rel="alternate"; type="text/markdown"`;
-  const existing = headers.get("Link");
-  headers.set("Link", existing ? `${existing}, ${link}` : link);
+  appendLink(headers, `<${origin}${mdPath}>; rel="alternate"; type="text/markdown"`);
+}
+
+/** Advertise `/llms.txt` as the site-level agent description. */
+function addLlmsDescribedBy(headers: Headers, origin: string): void {
+  appendLink(headers, `<${origin}/llms.txt>; rel="describedby"; type="text/plain"`);
+}
+
+const CONTENT_SIGNAL = "ai-train=yes, search=yes, ai-input=yes";
+
+/** Attach Content-Signal on text/HTML/Markdown/JSON content responses. */
+function maybeAddContentSignal(headers: Headers): void {
+  const ct = (headers.get("Content-Type") ?? "").toLowerCase();
+  if (
+    ct.startsWith("text/html") ||
+    ct.startsWith("text/markdown") ||
+    ct.startsWith("text/plain") ||
+    ct.startsWith("application/json")
+  ) {
+    headers.set("Content-Signal", CONTENT_SIGNAL);
+  }
+}
+
+/** Estimate tokens (~4 UTF-8 bytes per token) and return response body + header. */
+async function attachMarkdownTokens(
+  res: Response,
+  headers: Headers,
+  method: string,
+  fetchedWithGet: boolean,
+): Promise<BodyInit | null> {
+  const lenHeader = headers.get("Content-Length");
+  if (!headers.get("Content-Encoding") && lenHeader && /^\d+$/.test(lenHeader)) {
+    headers.set("x-markdown-tokens", String(Math.ceil(Number(lenHeader) / 4)));
+    return bodyFor(method, res.body);
+  }
+  if (!fetchedWithGet) {
+    void res.body?.cancel();
+    return null;
+  }
+  const text = await res.text();
+  const bytes = new TextEncoder().encode(text).byteLength;
+  headers.set("x-markdown-tokens", String(Math.ceil(bytes / 4)));
+  return bodyFor(method, text);
 }
 
 /** Body only on GET; a HEAD response carries the headers and nothing else. */
 function bodyFor(method: string, body: BodyInit | null): BodyInit | null {
-  return method === "HEAD" ? null : body;
+  if (method !== "HEAD") return body;
+  if (body instanceof ReadableStream) void body.cancel();
+  return null;
 }
 
 /** Render a problem in the format the caller asked for. */
@@ -169,9 +215,13 @@ export default {
         headers.set("Content-Type", "text/markdown; charset=utf-8");
         headers.set("Content-Location", mdPath);
         addVary(headers, "Accept", "Accept-Encoding");
+        addLlmsDescribedBy(headers, origin);
         addServiceDesc(headers, origin);
-        return new Response(bodyFor(method, mirror.body), { status: 200, headers });
+        maybeAddContentSignal(headers);
+        const body = await attachMarkdownTokens(mirror, headers, method, true);
+        return new Response(body, { status: 200, headers });
       }
+      void mirror.body?.cancel();
       // No mirror: fall through to HTML, or to the 406 below if this client
       // cannot read HTML either.
     }
@@ -216,7 +266,24 @@ export default {
 
     if (mdPath != null) {
       addVary(headers, "Accept", "Accept-Encoding");
+      if (response.status === 200) {
+        addMarkdownAlternate(headers, origin, mdPath);
+        addLlmsDescribedBy(headers, origin);
+      }
       addServiceDesc(headers, origin);
+    }
+
+    if (response.status === 200) {
+      maybeAddContentSignal(headers);
+      const ct = (headers.get("Content-Type") ?? "").toLowerCase();
+      if (ct.startsWith("text/markdown") || pathname.endsWith(".md")) {
+        const body = await attachMarkdownTokens(response, headers, method, method === "GET");
+        return new Response(body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers,
+        });
+      }
     }
 
     return new Response(bodyFor(method, response.body), {

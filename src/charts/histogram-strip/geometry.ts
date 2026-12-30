@@ -67,9 +67,9 @@ export function histogramGeometry(opts: {
   }
 
   const n = binned.bins.length;
-  const barW = (width - gap * (n - 1)) / n;
+  const barW = Math.max(0, (width - gap * (n - 1)) / n);
   const pitch = barW + gap;
-  const usableH = height - 0.5;
+  const usableH = Math.max(0, height - 0.5);
 
   let modalBin = -1;
   const bars: HistogramBar[] = binned.bins.map((b, index) => {
@@ -86,7 +86,7 @@ export function histogramGeometry(opts: {
     return {
       x,
       y: round2(height - h),
-      w: round2(Math.min(barW, round2(width - x))),
+      w: Math.max(0, round2(Math.min(barW, round2(width - x)))),
       h,
       count: b.count,
       x0: round2(b.x0),

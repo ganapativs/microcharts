@@ -8,7 +8,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
 import { resolveAnnotations, annotationFontSize } from "../../shared/annotations-host.js";
-import { round2, isFiniteValue } from "../../core/types.js";
+import { chartSide, round2, isFiniteValue } from "../../core/types.js";
 import { clamp, scaleLinear } from "../../core/scale.js";
 import { labelFont } from "../../core/labels.js";
 import { makeFormatter, makePercentFormatter, type Format } from "../../core/format.js";
@@ -58,8 +58,8 @@ export function WinProbWorm(props: WinProbWormProps): ReactNode {
     markSwing = true,
     format,
     locale,
-    width = 80,
-    height = 16,
+    width: widthProp = 80,
+    height: heightProp = 16,
     color,
     strings = EN_WIN_PROB_WORM,
     labelSize,
@@ -70,6 +70,8 @@ export function WinProbWorm(props: WinProbWormProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 16);
 
   const FONT = labelFont(height, 0.55, labelSize);
   const fmt = makeFormatter(format, locale);
@@ -176,7 +178,6 @@ export function WinProbWorm(props: WinProbWormProps): ReactNode {
             data-mc-w="full"
             strokeLinejoin="round"
             strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
             style={st}
           />
         ) : null,

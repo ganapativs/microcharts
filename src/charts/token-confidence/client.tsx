@@ -141,6 +141,12 @@ export function TokenConfidence(props: InteractiveTokenConfidenceProps): React.R
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setChip(null);
+        setActive(null);
+        e.preventDefault();
+        return;
+      }
       if (flagged.length === 0) return;
       const cur = active ?? 0;
       switch (e.key) {
@@ -188,7 +194,7 @@ export function TokenConfidence(props: InteractiveTokenConfidenceProps): React.R
          what `styles.css` hangs `anchor-name`/`anchor-scope` on. Without it the
          chip reached the top layer with no anchor to resolve against. */
       data-mc-host=""
-      {...(decorative ? { "aria-hidden": true as const } : { role: "img", "aria-label": label })}
+      {...(decorative ? { "aria-hidden": true as const } : { role: "group", "aria-label": label })}
       onKeyDown={decorative ? undefined : onKeyDown}
       onPointerOver={
         decorative

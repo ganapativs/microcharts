@@ -136,7 +136,9 @@ const HOSTILE = [
   ["-Infinity", Number.NEGATIVE_INFINITY],
   ["zero", 0],
   ["negative", -7],
+  ["tiny", 1e-9],
 ];
+const NEG_GEOM = /<(?:rect|circle|ellipse)\b[^>]*\b(?:width|height|rx|ry|r)="-[\d.]+/;
 
 for (const c of CASES) {
   let M;
@@ -148,7 +150,15 @@ for (const c of CASES) {
   const Comp = M[c.comp];
   if (!Comp) continue;
   const base = c.variants[0];
-  const scalars = Object.keys(base).filter((k) => typeof base[k] === "number");
+  // Always sweep width/height/size even when variants[0] relies on defaults.
+  const scalars = [
+    ...new Set([
+      ...Object.keys(base).filter((k) => typeof base[k] === "number"),
+      "width",
+      "height",
+      "size",
+    ]),
+  ];
   for (const key of scalars) {
     for (const [label, value] of HOSTILE) {
       total++;
@@ -172,11 +182,16 @@ for (const c of CASES) {
         );
         continue;
       }
+      const ng = html.match(NEG_GEOM);
+      if (ng) {
+        problems.push(`${c.slug} [config ${key}=${label}]: negative geometry — ${ng[0]}`);
+        continue;
+      }
       // An invalid viewBox is dropped by the browser, so the chart renders at
       // the wrong scale with its name still attached \u2014 silent, and worse than
       // a visible NaN.
       const vb = /viewBox="([^"]*)"/.exec(html);
-      if (vb && !/^0 0 \d+(\.\d+)? \d+(\.\d+)?$/.test(vb[1])) {
+      if (vb && !/^0 0 \d+(?:\.\d+)?(?:e[+-]?\d+)? \d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(vb[1])) {
         problems.push(`${c.slug} [config ${key}=${label}]: invalid viewBox "${vb[1]}"`);
       }
     }

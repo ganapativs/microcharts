@@ -286,7 +286,7 @@ export function TapeGauge(props: TapeGaugeProps): ReactNode {
         chevrons.push(
           up
             ? `M${round2(x - 1)} ${geo.pointer.labelY - 2}l1.6 2l-1.6 2`
-            : `M${round2(x + 1)} ${geo.pointer.labelY - 2}l-1.6 2l1.6 2`,
+            : `M${round2(x + 1)} ${round2(geo.pointer.labelY - 2)}l-1.6 2l1.6 2`,
         );
       }
     }

@@ -4,8 +4,7 @@
 // stroke-dashoffset sweep (≤200 ms, reduced-motion → instant). No pointer or
 // keyboard model beyond wrapper focus — a count has no sub-parts to navigate.
 import { memo, useEffect, useRef } from "react";
-import { useSeatHoist } from "../../shared/seat-hoist.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { MC_EASE_ENTER, useEntrance } from "../../shared/motion-gate.js";
 import { LiveRegion, useAnnounceOnChange } from "../../shared/live-region.js";
 import {
   named,
@@ -59,9 +58,6 @@ export function TallyMarks(props: InteractiveTallyMarksProps): React.ReactNode {
   } = props;
   const text = tallySummary(value, strings);
   const wrap = useRef<HTMLSpanElement>(null);
-  // seat the wrapper, not just the SVG, so the click target stays on the
-  // painted glyph when this sits inline in prose (see seat-hoist).
-  useSeatHoist(wrap);
   useEntrance(wrap, "pop", animate);
   const prev = useRef(value);
   // length of the path at the previous count — lets a +1 draw ONLY the newly
@@ -92,7 +88,7 @@ export function TallyMarks(props: InteractiveTallyMarksProps): React.ReactNode {
     path.style.strokeDasharray = String(len);
     const anim = path.animate([{ strokeDashoffset: delta }, { strokeDashoffset: 0 }], {
       duration: 200,
-      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      easing: MC_EASE_ENTER,
     });
     // drop the dash after the sweep so later static renders are clean
     anim.onfinish = () => {

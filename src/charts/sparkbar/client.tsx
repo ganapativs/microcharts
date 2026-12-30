@@ -57,6 +57,7 @@ export function SparkBar(props: InteractiveSparkBarProps): React.ReactNode {
     gap = 0.25,
     label = "none",
     positive = "up",
+    maxPoints,
     color,
     title,
     summary,
@@ -107,8 +108,9 @@ export function SparkBar(props: InteractiveSparkBarProps): React.ReactNode {
       domain,
       gap,
       gutterRight: metrics?.gutter ?? 0,
+      maxPoints,
     });
-  }, [data, width, height, mode, domain, gap, label, props.labelSize, fmt]);
+  }, [data, width, height, mode, domain, gap, label, props.labelSize, maxPoints, fmt]);
 
   // Bars only (gaps dropped) — the navigable stops. `index` in the datum is the
   // DATA index (what the consumer indexes into); we walk finite bars and never
@@ -218,6 +220,7 @@ export function SparkBar(props: InteractiveSparkBarProps): React.ReactNode {
         gap={gap}
         label={label}
         positive={positive}
+        maxPoints={maxPoints}
         color={color}
         format={format}
         locale={locale}

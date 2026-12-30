@@ -46,6 +46,9 @@ export interface SparkBarProps {
   label?: "none" | "last" | undefined;
   /** Which sign is the good outcome: `"up"` (default) or `"down"`. */
   positive?: "up" | "down" | undefined;
+  /** Bar count cap before peak-preserving bucketing kicks in (default 120).
+   *  `Infinity` opts out. */
+  maxPoints?: number | undefined;
   color?: string | undefined;
   /** Swappable summary strings (defaults to EN) — the accessible name is
    *  generated, so this is how a non-English host localizes it. */
@@ -75,6 +78,7 @@ export function SparkBar(props: SparkBarProps): ReactNode {
     gap = 0.25,
     label = "none",
     positive = "up",
+    maxPoints,
     color,
     labelSize,
     title,
@@ -117,13 +121,17 @@ export function SparkBar(props: SparkBarProps): ReactNode {
     domain,
     gap,
     gutterRight: metrics?.gutter ?? 0,
+    maxPoints,
   });
   const last = geo.bars[geo.bars.length - 1];
 
   // annotations host contract: Marker x = data INDEX (bar slot
   // center), Threshold/TargetZone y = data values (sign space in win-loss).
+  // Scale by raw `data.length` so markers stay on-scale when high-N bucketing runs.
+  const annSlot =
+    data.length > 0 ? Math.max(0, width - geo.x0 * 2 - (metrics?.gutter ?? 0)) / data.length : 0;
   const ann = resolveAnnotations(children, {
-    x: (i) => geo.x0 + i * geo.slot + geo.slot / 2,
+    x: (i) => geo.x0 + i * annSlot + annSlot / 2,
     y: scaleLinear(geo.domain, [height - 1, 1]),
     width,
     height,
@@ -158,17 +166,20 @@ export function SparkBar(props: SparkBarProps): ReactNode {
       style={rootStyle}
     >
       {ann.under}
-      {geo.bars.map((bar) => (
-        <rect
-          key={bar.index}
-          x={bar.x}
-          y={bar.y}
-          width={bar.width}
-          height={bar.height}
-          data-mc-ink={barInk(bar, mode, positive)}
-          style={color && barInk(bar, mode, positive) === "bar" ? { fill: color } : undefined}
-        />
-      ))}
+      {geo.bars.map((bar) => {
+        const ink = barInk(bar, mode, positive);
+        return (
+          <rect
+            key={bar.index}
+            x={bar.x}
+            y={bar.y}
+            width={bar.width}
+            height={bar.height}
+            data-mc-ink={ink}
+            style={color && ink === "bar" ? { fill: color } : undefined}
+          />
+        );
+      })}
       {labelText !== undefined && metrics && last ? (
         <text
           x={round2(last.x + last.width + 4)}

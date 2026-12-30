@@ -123,8 +123,8 @@ export function paretoGeometry(opts: {
   const total = valid.reduce((s, d) => s + d.value, 0);
   const degenerate = total === 0;
 
-  const plotW = width - 2 * pad;
-  const plotH = height - 2 * pad;
+  const plotW = Math.max(0, width - 2 * pad);
+  const plotH = Math.max(0, height - 2 * pad);
   const baseline = height - pad;
   // Bars are crispEdges fills (no stroke), so their floor seats flush with the
   // box bottom (y = height) — this removes the dead bottom pad so the strip
@@ -133,7 +133,7 @@ export function paretoGeometry(opts: {
   // stroke centred on `height` would bleed half its width past the viewBox.
   // Top pad is preserved for both — the max bar still tops at `pad`.
   const barFloor = height;
-  const barPlotH = height - pad;
+  const barPlotH = Math.max(0, height - pad);
   const k = rows.length;
   const colW = plotW / k;
   const maxVal = maxOf(

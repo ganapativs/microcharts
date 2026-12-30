@@ -218,8 +218,10 @@ export function PolarClock(props: InteractivePolarClockProps): React.ReactNode {
         strings={strings}
         summary={false}
       >
-        {pinPath ? <path d={pinPath} data-mc-ink="accent" data-mc-w="tick" /> : null}
-        {activePath ? <path d={activePath} data-mc-ink="accent" /> : null}
+        {pinPath ? <path d={pinPath} fill="none" data-mc-active="" data-mc-w="tick" /> : null}
+        {activePath ? (
+          <path d={activePath} fill="none" data-mc-active="" data-mc-w="support" />
+        ) : null}
         {rest.children}
       </StaticPolarClock>
       <LiveRegion>{announced}</LiveRegion>

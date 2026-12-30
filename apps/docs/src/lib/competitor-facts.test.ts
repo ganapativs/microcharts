@@ -5,7 +5,9 @@ import {
   MUI_X_CHARTS,
   REACT_SPARKLINES_LEGACY,
   RECHARTS,
+  SHADCN_CHARTS,
   TANSTACK_CHARTS,
+  TREMOR,
   VISX,
 } from "./competitor-facts";
 
@@ -65,6 +67,20 @@ describe("competitor-facts", () => {
     expect(VISX.minimalSparklineGzipKb).toBeGreaterThan(5);
     expect(VISX.minimalSparklineGzipKb).toBeLessThan(50);
     expect(VISX.shapeRuntimeDeps).toBe(5);
+  });
+
+  it("pins shadcn/ui Charts Recharts baseline", () => {
+    expect(SHADCN_CHARTS.rechartsVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(SHADCN_CHARTS.minimalLineGzipKb).toBeGreaterThan(50);
+    expect(SHADCN_CHARTS.withTooltipGzipKb).toBeGreaterThan(SHADCN_CHARTS.minimalLineGzipKb);
+    expect(SHADCN_CHARTS.rechartsRuntimeDeps).toBe(11);
+  });
+
+  it("pins Tremor npm barrel and Tremor Raw Recharts core", () => {
+    expect(TREMOR.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(TREMOR.rawSparklineCoreGzipKb).toBeGreaterThan(50);
+    expect(TREMOR.pkgSparklineGzipKb).toBeGreaterThan(TREMOR.rawSparklineCoreGzipKb);
+    expect(TREMOR.pkgRuntimeDeps).toBe(7);
   });
 
   // Competitor numbers are pinned, not live: each entry carries the date it was

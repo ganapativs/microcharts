@@ -14,6 +14,7 @@ import type { Value } from "../../core/types.js";
 import { labelFitsBand, labelFont } from "../../core/labels.js";
 import { COVERAGE_MAX_SLOTS, coverageGeometry, type CoverageStripGeometry } from "./geometry.js";
 import { resolveSummary } from "../../core/summary.js";
+import { chartSide } from "../../core/types.js";
 
 export function coverageSummary(
   geo: CoverageStripGeometry,
@@ -68,8 +69,8 @@ export function CoverageStrip(props: CoverageStripProps): ReactNode {
     domain,
     shape = "square",
     label = "none",
-    width = 80,
-    height = 10,
+    width: widthProp = 80,
+    height: heightProp = 10,
     color,
     locale,
     strings = EN_COVERAGE,
@@ -81,6 +82,8 @@ export function CoverageStrip(props: CoverageStripProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 10);
 
   if (expected !== undefined && data.length > expected) {
     devWarn("<CoverageStrip> data longer than `expected` — expected clamped up to data length.");

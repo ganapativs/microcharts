@@ -1,5 +1,5 @@
 "use client";
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { LeanCodeBlock } from "@/components/ui/lean-code-block";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CopyButton } from "@/components/ui/copy";
@@ -35,7 +35,7 @@ export function CodeWithData({
 
   return (
     <div className={cn("code-inset", className)}>
-      <DynamicCodeBlock lang={lang} code={shown} />
+      <LeanCodeBlock lang={lang} code={shown} />
       {defs ? (
         <details className="sample-data group/sd">
           <summary className="sample-data-summary">
@@ -46,7 +46,7 @@ export function CodeWithData({
             </span>
           </summary>
           <div className="sample-data-body">
-            <DynamicCodeBlock lang={lang} code={defs} />
+            <LeanCodeBlock lang={lang} code={defs} />
           </div>
         </details>
       ) : null}

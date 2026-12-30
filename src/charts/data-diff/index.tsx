@@ -4,7 +4,7 @@
 // replacement for the two bars (a +500/−480 churn must never look like +20/−0).
 import type { CSSProperties, ReactNode } from "react";
 import { Chart } from "../../shared/Chart.js";
-import { round2 } from "../../core/types.js";
+import { chartSide, round2 } from "../../core/types.js";
 import { makeFormatter, unsigned, type Format } from "../../core/format.js";
 import { devWarn } from "../../core/dev.js";
 import { EN_DATA_DIFF, type DataDiffStrings } from "../../core/strings-data-diff.js";
@@ -75,8 +75,8 @@ export function DataDiff(props: DataDiffProps): ReactNode {
     maxItems = 12,
     format,
     locale,
-    width = 80,
-    height = 20,
+    width: widthProp = 80,
+    height: heightProp = 20,
     strings = EN_DATA_DIFF,
     labelSize,
     title,
@@ -86,6 +86,8 @@ export function DataDiff(props: DataDiffProps): ReactNode {
     style,
     children,
   } = props;
+  const width = chartSide(widthProp, 80);
+  const height = chartSide(heightProp, 20);
 
   if (data.length > 12)
     devWarn(

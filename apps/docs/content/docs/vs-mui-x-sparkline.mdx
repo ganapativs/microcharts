@@ -1,15 +1,15 @@
 ---
-title: microcharts vs MUI X Sparkline — bundle size and RSC comparison
-description: >-
-  MUI X's SparkLineChart next to a microcharts Sparkline: measured gzip inside and outside a MUI app, required peer
-  dependencies, Server Component behavior, and accessibility defaults.
+title: microcharts vs MUI X Sparkline
+description:
+  Compare MUI X SparkLineChart and microcharts Sparkline on measured gzip inside and outside MUI, peer deps, Server
+  Components, and default accessibility.
 ---
 
 [MUI X Charts](https://mui.com/x/react-charts/) ships `SparkLineChart`, an inline-sized chart from the same family as
 its full Line, Bar, and Pie charts, themed by and integrated with Material UI. This comparison turns on one question:
-whether your app already ships MUI. Answer it first, because it changes which library is the cheap one. The question
-bites hardest where the mark must be cheap, static, or independent of MUI: a table column of trends, a KPI row in an
-RSC, a chart in a streamed AI reply.
+whether your app already ships MUI. Answer that first, because it decides which library is cheaper. The difference
+matters most when the mark needs to stay small, static, or independent of MUI: a table column of trends, a KPI row in an
+RSC, or a chart in a streamed AI reply.
 
 ## The numbers
 
@@ -22,10 +22,10 @@ are dated pins from the published package.
 
 ## If your app is already on MUI
 
-`SparkLineChart` is the coherent choice, and this page may talk you out of nothing. You get one vendor for the sparkline
-and the full charts beside it, the same theme object driving both, and the MUI X tooltip, highlighting, and animation
-stack you already use elsewhere. The shared charting core (data providers, interaction plugins, vendored d3) is what
-makes that family consistent, and it is why one sparkline carries tens of kilobytes.
+`SparkLineChart` is the coherent choice, and you probably don't need to switch. You get one vendor for the sparkline and
+the full charts beside it, the same theme object driving both, and the MUI X tooltip, highlighting, and animation stack
+you already use elsewhere. The shared charting core (data providers, interaction plugins, vendored d3) is what makes
+that family consistent, and it is why one sparkline carries tens of kilobytes.
 
 Two defaults are worth checking even there:
 
@@ -43,7 +43,7 @@ The mark then has to justify pulling in MUI, and microcharts is the cheaper answ
 - **Server Components.** The default export is hook-free static SVG with zero client JS; interactivity is a separate
   `/interactive` import.
 - **Accessibility.** Every microchart defaults to `role="img"` with a natural-language summary generated from the data,
-  so labeling is not a task per chart.
+  so you don't have to label each chart by hand.
 - **Coverage.** <CatalogTotal /> word-sized chart types under one grammar, when you need more shapes than a sparkline.
 
 Theming crosses both cases. MUI X charts theme through the MUI theme object, which is coherent if you live there.
@@ -55,4 +55,4 @@ including a MUI one.
 - [When to use microcharts](/docs/when-to-use)
 - [microcharts vs Recharts](/docs/vs-recharts)
 - [React sparklines](/docs/react-sparklines)
-- [Theming](/docs/theming) — fitting charts into an existing design system
+- [Theming](/docs/theming): fitting charts into an existing design system

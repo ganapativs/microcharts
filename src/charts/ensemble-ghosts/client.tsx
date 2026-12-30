@@ -110,11 +110,7 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
       const svg = hostRef.current?.querySelector("svg");
       if (!svg) return;
       const g = hopGroup(svg);
-      if (member === null) {
-        g.replaceChildren();
-        return;
-      }
-      const src = paths[posOf(member)];
+      const src = member === null ? undefined : paths[posOf(member)];
       if (!src) {
         g.replaceChildren();
         return;
@@ -255,15 +251,26 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
 
   const startLoop = useCallback(() => {
     setStopped("");
-    if (reduced || paths.length < 2 || timer.current !== null || selected !== null) return;
+    if (
+      reduced ||
+      paths.length < 2 ||
+      timer.current !== null ||
+      selected !== null ||
+      document.hidden
+    )
+      return;
     timer.current = setInterval(() => {
+      if (document.hidden) {
+        stop();
+        return;
+      }
       const p = hopRef.current === null ? -1 : posOf(hopRef.current);
       const next = paths[(p + 1) % paths.length]!.member;
       hopRef.current = next;
       setHopMember(next);
       paintHop(next);
     }, 400);
-  }, [reduced, paths, posOf, selected, paintHop]);
+  }, [reduced, paths, posOf, selected, paintHop, stop]);
 
   const clearHop = useCallback(() => {
     hopRef.current = null;
@@ -271,7 +278,16 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
     paintHop(null);
   }, [paintHop]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      stop();
+    };
+  }, [stop]);
 
   const accName =
     summary === false
@@ -321,6 +337,7 @@ export function EnsembleGhosts(props: InteractiveEnsembleGhostsProps): React.Rea
       onFocus={startLoop}
       onPointerDown={bind.onPointerDown}
       onPointerUp={bind.onPointerUp}
+      onPointerCancel={bind.onPointerCancel}
       onClick={(e) => {
         stop();
         clearHop();

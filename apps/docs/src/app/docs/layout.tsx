@@ -13,10 +13,10 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
       sidebar={{ tabs: false, prefetch: false, footer: <DocsSidebarChrome /> }}
       themeSwitch={{ enabled: false }}
     >
-      {/* Landmark + skip-link target; `contents` keeps Fumadocs' layout intact. */}
-      <main id="main-content" className="contents">
-        {children}
-      </main>
+      {/* Keep DocsPage slots (#nd-toc, #nd-tocnav, <main>) as direct children of
+          #nd-docs-layout so Fumadocs' `:has(> &)` layout rules set --fd-toc-width.
+          DocsPage owns the <main> landmark and the pages set id="main-content". */}
+      {children}
     </DocsLayout>
   );
 }

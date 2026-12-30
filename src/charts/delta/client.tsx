@@ -3,24 +3,16 @@
 // `live` mode: when the value changes it re-announces the new figure through a
 // polite region (for updating KPI cards) and gives a one-shot pulse. Motion is
 // gated on reduced-motion in CSS; the announcement always fires.
-import { memo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useRef } from "react";
 import { useScalarActive, type MicroDatum } from "../../shared/interactive.js";
-import { useEntrance } from "../../shared/motion-gate.js";
+import { useEntrance, useHydrated } from "../../shared/motion-gate.js";
 import { usePulseOnChange } from "../../shared/motion.js";
-import { LiveRegion } from "../../shared/live-region.js";
+import { LiveRegion, useAnnounceOnChange } from "../../shared/live-region.js";
 import { Delta as StaticDelta, deltaModel, type DeltaProps } from "./index.js";
 
 // Memoized like the other chip-less scalars: hover only flips wrapper state,
 // so the static markup must not re-render on the edge.
 const Static = memo(StaticDelta);
-
-// Fresh-client-mount detector, mirroring the motion gate's hydration latch: the
-// value change edge is `true` on the very first render only while hydrating
-// server HTML, so a hydrated mount never re-enters. Kept local (the engine's
-// snapshot helpers are private) — three trivial constants, no shared coupling.
-const subscribeNever = (): (() => void) => () => {};
-const clientSnap = (): boolean => false;
-const serverSnap = (): boolean => true;
 
 export interface InteractiveDeltaProps extends DeltaProps {
   /** Announce + pulse when the value changes (default true). */
@@ -53,44 +45,37 @@ export function Delta({
 }: InteractiveDeltaProps): React.ReactNode {
   const pulse = usePulseOnChange(props.value, live);
   const { summary, shown, display } = deltaModel(props);
+  const announced = useAnnounceOnChange(shown, summary, live);
   const hostRef = useRef<HTMLSpanElement>(null);
   useEntrance(hostRef, "pop", animate);
 
   // The `pop` entrance above animates only the glyph svg; the primary number is
   // an HTML sibling outside it. Cast the number into the same mount entrance so
-  // it lifts+scales in beside the glyph instead of teleporting. Gated exactly
-  // like the glyph: opt-in, fresh client mount only (never over hydrated HTML),
-  // and `prefers-reduced-motion` strips the keyframe (motion layer).
-  const hydrating = useSyncExternalStore(subscribeNever, clientSnap, serverSnap);
-  // Captured once, never written — `useState`'s initializer IS that, and a ref
-  // read during render is not (React may not see the read).
-  const [ssr] = useState(hydrating);
-  const enter = animate && !ssr;
-
-  // One value, one selectable unit (index 0) — no roving. The decorative form
-  // (`summary={false}` AND no `title` — a title is still a name) stays inert:
-  // nothing to name, so nothing to focus, activate or report.
-  const inert = props.summary === false && !props.title;
-  const datum = (): MicroDatum => ({ index: 0, value: shown, formatted: display });
-  const pick = onSelect && !inert ? onSelect : undefined;
-  const report = onActive && !inert ? onActive : undefined;
-  const { bind } = useScalarActive(datum, report, pick);
+  // it lifts+scales in beside the glyph instead of teleporting (fresh client
+  // mount only, never over hydrated HTML).
+  const ssr = useHydrated();
+  const muted = props.summary === false;
+  const inert = muted && !props.title;
+  const pick = inert ? undefined : onSelect;
+  const report = inert ? undefined : onActive;
+  const { bind } = useScalarActive(
+    () => ({ index: 0, value: shown, formatted: display }),
+    report,
+    pick,
+  );
 
   return (
     <span
       ref={hostRef}
       className="mc-delta-live"
-      // The tab stop below is this span, and the library's focus ring keys off
-      // `data-mc-host` (styles.css) — without it a focusable Delta fell back to
-      // the UA outline while every other interactive chart drew the accent ring.
       data-mc-host=""
-      data-pulse={pulse ? "1" : undefined}
-      data-enter={enter ? "1" : undefined}
+      data-pulse={pulse ? 1 : undefined}
+      data-enter={animate && !ssr ? 1 : undefined}
       tabIndex={pick || report ? 0 : undefined}
       {...bind}
     >
       <Static {...props} />
-      <LiveRegion>{live && props.summary !== false ? summary : ""}</LiveRegion>
+      <LiveRegion>{live && !muted ? announced : ""}</LiveRegion>
     </span>
   );
 }

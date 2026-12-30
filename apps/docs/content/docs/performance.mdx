@@ -1,8 +1,8 @@
 ---
 title: Performance
 description: >-
-  Where the size and speed numbers come from: 106 chart types at ~2–7 kB interactive · ~1–4 kB static, a static server
-  render of about 0.03 ms each, and the commands that regenerate every figure.
+  Measured size and speed for all 106 microcharts: ~1–4 kB static, ~2–7 kB interactive, ~0.03 ms static SSR per chart,
+  and the commands to verify them.
 ---
 
 Every figure on this page comes from a command you can run yourself. Each one is measured against the shipped `dist`,
@@ -17,28 +17,28 @@ the other 105. Sizes are gzip, measured by `pnpm size` and gated, so a chart tha
 
 <SizeDistribution />
 
-The `/interactive` subpath lands between **2.27 kB and 6.98 kB** gzip, with a **median of 5.31 kB**. That buys hover,
+The `/interactive` subpath measures between **2.3 kB and 6.88 kB** gzip, with a **median of 5.33 kB**. That buys hover,
 roving keyboard focus, select-to-pin (and light dismiss), touch scrub, and live announcements. Its static twin is pure
-SVG with zero client JavaScript, and lands between **1.08 kB and 4.26 kB**, with a **median of 2.78 kB**. A page pays
+SVG with zero client JavaScript, and measures between **1.08 kB and 4.27 kB**, with a **median of 2.8 kB**. A page pays
 for interactivity only where it uses it. About 0.5 kB of the interactive delta is the shared picker kernel, which the
 per-subpath gate measures standalone in every entry; a page using several interactive charts bundles it once.
 
 <SizeTable />
 
-Thirty-three charts sit above the 3 kB static reference line, none of them by more than 1.26 kB. Sparkline, the most
+Thirty-four charts sit above the 3 kB static reference line, none of them by more than 1.27 kB. Sparkline, the most
 configurable primitive in the set, is the largest. Most of the rest are value-series charts that host annotations
 (ChangePoint, WinProbWorm, ForecastCone, DualSparkline, BurnChart, SpreadBand, RetentionCurve, ControlStrip, QueueDepth,
 SparkBar, EnsembleGhosts, NetFlow, Slope), plus Station Glyph, PercentileLadder, PercentileTrace, ShiftHistogram,
 StackedArea, ABStrips, PolarClock, Constellation, Dumbbell, CyclePlot, Waterfall, TapeGauge, MiniBar, BenchmarkStrip,
-EventTimeline, VolumeProfile, GradedBand, LikertStrip and MicroDonut. GradedBand and LikertStrip crossed the line when
-their percent labels moved onto a real `Intl` formatter; MicroDonut crossed it when its total label gained a fit gate
-against the hole it sits in. The annotation hosts carry a small shared walker that resolves `Threshold`, `Marker`, and
-the rest against the chart's scale, and you pay for it only on those charts.
+EventTimeline, VolumeProfile, GradedBand, LikertStrip, MicroDonut and MusicStaff. GradedBand and LikertStrip crossed the
+line when their percent labels moved onto a real `Intl` formatter; MicroDonut crossed it when its total label gained a
+fit gate against the hole it sits in. The annotation hosts carry a small shared walker that resolves `Threshold`,
+`Marker`, and the rest against the chart's scale, and you pay for it only on those charts.
 
-Every number on this page is measured in this repo. For a reading nobody here produced, open the package on
+Every number on this page is measured in this repo. For an independent check, open the package on
 [Bundlephobia](https://bundlephobia.com/package/@microcharts/react): it installs the published tarball, counts the
-dependencies, and sizes the root entry. Its figure covers the package root rather than a per-chart subpath, so read it
-as a check on the dependency count, not as the number a chart costs you.
+dependencies, and sizes the root entry. Because it measures the package root instead of a per-chart subpath, use it to
+verify the dependency count, not a single chart's bundle cost.
 
 ### Splitting the stylesheet
 
@@ -118,7 +118,7 @@ call is yours to make.
   is small but it isn't zero, so reach for the static entry unless a chart needs hover, keyboard, selection, or live
   announcements.
 - **These numbers come from one machine and one Node.** They measure _relative_ cost and reproduce on your hardware;
-  treat them as a floor to reproduce rather than an absolute to quote.
+  treat them as a baseline to re-run on your own machine.
 
 ## Reproduce it
 
