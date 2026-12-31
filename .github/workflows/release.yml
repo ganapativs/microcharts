@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency: release-${{ github.ref }}
 
@@ -35,10 +36,13 @@ jobs:
       # npm error — seen 2026-07-10, run 29073720208). Bump the pin only after
       # verifying changesets parses that npm major's error output.
       - name: Ensure npm supports OIDC trusted publishing
+        if: github.event_name != 'workflow_dispatch'
         run: npm install -g npm@11
-      - run: pnpm install --frozen-lockfile
+      - if: github.event_name != 'workflow_dispatch'
+        run: pnpm install --frozen-lockfile
       - name: Create release PR or publish
         id: changesets
+        if: github.event_name != 'workflow_dispatch'
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         # v2 renamed every input (`version` → `version-script`, `publish` →
         # `publish-script`) and reads the token from the `github-token` input,
@@ -66,12 +70,13 @@ jobs:
       # released on its own", so it would go unnoticed. Check both.
       - name: Publish to the MCP registry
         if: >-
-          steps.changesets.outputs.published == 'true' &&
+          github.event_name == 'workflow_dispatch' ||
+          (steps.changesets.outputs.published == 'true' &&
           contains(
             format('{0}{1}',
               steps.changesets.outputs.publishedPackages,
               steps.changesets.outputs['published-packages']),
-            '@microcharts/mcp')
+            '@microcharts/mcp'))
         working-directory: packages/mcp
         run: |
           # The `version` script already synced this in the release PR; re-run so a
@@ -89,5 +94,8 @@ jobs:
           # Cheap pre-flight: a schema error here names the field, where a failed
           # publish just returns a rejection.
           ./mcp-publisher validate
+          # Wait for npm to index the newly published version before logging in,
+          # so propagation lag doesn't burn the OIDC token or exhaust publish retries.
+          ./mcp-publisher wait-for-npm
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
