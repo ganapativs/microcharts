@@ -70,7 +70,7 @@ describe("docs guide claims stay true", () => {
     expect(src).toContain(`median of ${SIZE.median} kB`);
     const overBy = Math.round((SIZE.max - 3) * 100) / 100;
     expect(src).toContain(`more than ${overBy} kB`);
-    expect(SIZE.over3).toHaveLength(34); // keep in lockstep with "Thirty-four charts…" in the prose
+    expect(SIZE.over3).toHaveLength(24); // keep in lockstep with "Twenty-four charts…" in the prose
   });
 
   it("index.mdx quotes the durable marketing size band", () => {

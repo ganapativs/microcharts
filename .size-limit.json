@@ -1304,6 +1304,7 @@
     "name": "styles.css (shared, whole library)",
     "path": "dist/styles.css",
     "limit": "12 kB",
-    "gzip": true
+    "gzip": true,
+    "rolldown": false
   }
 ]

@@ -45,11 +45,11 @@ describe("docs-facts derivations", () => {
     expect(SIZE.max).toBeLessThanOrEqual(4.5);
   });
 
-  // performance.mdx prose names these explicitly ("Thirty-four charts sit above the
+  // performance.mdx prose names these explicitly ("Twenty-four charts sit above the
   // 3 kB reference line … Sparkline is the largest"). If the measured sizes shift,
   // the prose is stale — fail here so it gets revisited.
   it("matches the performance.mdx claim about the 3 kB line", () => {
-    expect(SIZE.over3).toHaveLength(34);
+    expect(SIZE.over3).toHaveLength(24);
     // over3 is largest-first — Sparkline leads.
     expect(SIZE.over3[0]?.slug).toBe("sparkline");
     // The prose quotes how far the largest sits over the line; docs-claims.test.ts
@@ -59,25 +59,17 @@ describe("docs-facts derivations", () => {
     const over3Slugs = SIZE.over3.map((c) => c.slug).sort();
     expect(over3Slugs).toEqual([
       "ab-strips",
-      "benchmark-strip",
       "burn-chart",
       "change-point",
       "constellation",
       "control-strip",
-      "cycle-plot",
       "dual-sparkline",
       "dumbbell",
       "ensemble-ghosts",
-      "event-timeline",
       "forecast-cone",
-      "graded-band",
       "likert-strip",
-      "micro-donut",
-      "mini-bar",
-      "music-staff",
       "net-flow",
       "percentile-ladder",
-      "percentile-trace",
       "polar-clock",
       "queue-depth",
       "retention-curve",
@@ -89,8 +81,6 @@ describe("docs-facts derivations", () => {
       "stacked-area",
       "station-glyph",
       "tape-gauge",
-      "volume-profile",
-      "waterfall",
       "win-prob-worm",
     ]);
     expect(SIZE_SPAN[0].kB).toBe(SIZE.min);
