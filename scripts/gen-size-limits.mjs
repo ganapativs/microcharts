@@ -68,6 +68,7 @@ entries.push({
   path: importPath(pkg.exports["./styles.css"]),
   limit: budgets.styles,
   gzip: true,
+  rolldown: false,
 });
 
 const out = `${JSON.stringify(entries, null, 2)}\n`;

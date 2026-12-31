@@ -1,438 +1,438 @@
 {
   "sparkline": {
-    "static": 4.27,
-    "interactive": 6.88
+    "static": 4.04,
+    "interactive": 6.45
   },
   "sparkbar": {
-    "static": 3.49,
-    "interactive": 6.13
+    "static": 3.3,
+    "interactive": 5.7
   },
   "delta": {
-    "static": 1.24,
-    "interactive": 2.42
+    "static": 1.14,
+    "interactive": 2.17
   },
   "bullet": {
-    "static": 2.35,
-    "interactive": 3.88
+    "static": 2.21,
+    "interactive": 3.55
   },
   "activity-grid": {
-    "static": 2.48,
-    "interactive": 5.43
+    "static": 2.37,
+    "interactive": 5.06
   },
   "trend-arrow": {
-    "static": 2.04,
-    "interactive": 3.25
+    "static": 1.92,
+    "interactive": 2.95
   },
   "status-dot": {
-    "static": 1.78,
-    "interactive": 2.88
+    "static": 1.63,
+    "interactive": 2.55
   },
   "heat-cell": {
-    "static": 2.17,
-    "interactive": 3.58
+    "static": 1.97,
+    "interactive": 3.26
   },
   "progress": {
-    "static": 2.32,
-    "interactive": 3.78
+    "static": 2.18,
+    "interactive": 3.46
   },
   "rug-strip": {
-    "static": 2.49,
-    "interactive": 4.87
-  },
-  "mini-bar": {
-    "static": 3.17,
-    "interactive": 5.72
-  },
-  "pictogram-row": {
-    "static": 2.21,
-    "interactive": 4.88
-  },
-  "seismogram": {
-    "static": 2.68,
-    "interactive": 5.27
-  },
-  "heat-strip": {
-    "static": 2.65,
-    "interactive": 5.01
-  },
-  "dot-plot": {
-    "static": 2.69,
-    "interactive": 5.28
-  },
-  "dumbbell": {
-    "static": 3.33,
-    "interactive": 6.01
-  },
-  "paired-bars": {
-    "static": 2.97,
-    "interactive": 5.49
-  },
-  "slope": {
-    "static": 4.1,
-    "interactive": 6.78
-  },
-  "micro-scatter": {
-    "static": 2.1,
-    "interactive": 4.89
-  },
-  "segmented-bar": {
-    "static": 2.7,
-    "interactive": 5.21
-  },
-  "histogram-strip": {
-    "static": 2.35,
-    "interactive": 4.82
-  },
-  "micro-box": {
-    "static": 2.86,
-    "interactive": 5.28
-  },
-  "progress-ring": {
-    "static": 2.76,
-    "interactive": 4.36
-  },
-  "micro-donut": {
-    "static": 3.02,
-    "interactive": 5.53
-  },
-  "funnel": {
-    "static": 2.73,
-    "interactive": 5.18
-  },
-  "likert-strip": {
-    "static": 3.24,
-    "interactive": 5.76
-  },
-  "waterfall": {
-    "static": 3.14,
-    "interactive": 5.64
-  },
-  "bump-strip": {
-    "static": 2.47,
-    "interactive": 4.91
-  },
-  "dual-sparkline": {
-    "static": 3.75,
-    "interactive": 6.25
-  },
-  "stacked-area": {
-    "static": 3.46,
-    "interactive": 6.37
-  },
-  "ohlc": {
-    "static": 3,
-    "interactive": 5.54
-  },
-  "horizon": {
-    "static": 2.89,
-    "interactive": 5.32
-  },
-  "calendar-strip": {
-    "static": 2.71,
-    "interactive": 5.54
-  },
-  "event-timeline": {
-    "static": 3.14,
-    "interactive": 5.88
-  },
-  "coverage-strip": {
-    "static": 2.63,
-    "interactive": 5.03
-  },
-  "benchmark-strip": {
-    "static": 3.09,
-    "interactive": 5.51
-  },
-  "percentile-ladder": {
-    "static": 3.5,
-    "interactive": 6
-  },
-  "graded-band": {
-    "static": 3.06,
-    "interactive": 5.56
-  },
-  "net-flow": {
-    "static": 3.29,
-    "interactive": 5.78
-  },
-  "retention-curve": {
-    "static": 3.44,
-    "interactive": 6.06
-  },
-  "burn-chart": {
-    "static": 3.48,
-    "interactive": 6.15
-  },
-  "error-budget": {
-    "static": 3,
-    "interactive": 5.5
-  },
-  "control-strip": {
-    "static": 3.25,
-    "interactive": 5.82
-  },
-  "forecast-cone": {
-    "static": 3.59,
-    "interactive": 6.17
-  },
-  "quantile-dots": {
-    "static": 2.87,
-    "interactive": 5.58
-  },
-  "ab-strips": {
-    "static": 3.26,
-    "interactive": 5.96
-  },
-  "shift-histogram": {
-    "static": 3.31,
-    "interactive": 6.02
-  },
-  "pareto-strip": {
-    "static": 2.84,
-    "interactive": 5.46
-  },
-  "data-diff": {
-    "static": 2.96,
-    "interactive": 5.53
-  },
-  "quadrant-dot": {
-    "static": 2.59,
-    "interactive": 5.11
-  },
-  "cycle-plot": {
-    "static": 3.12,
-    "interactive": 6.04
-  },
-  "change-point": {
-    "static": 3.71,
-    "interactive": 6.54
-  },
-  "ensemble-ghosts": {
-    "static": 3.3,
-    "interactive": 6.65
-  },
-  "tally-marks": {
-    "static": 1.68,
-    "interactive": 3.25
-  },
-  "dice-pips": {
-    "static": 1.71,
-    "interactive": 3.31
-  },
-  "fill-word": {
-    "static": 1.84,
-    "interactive": 3.38
-  },
-  "fat-digits": {
-    "static": 1.9,
-    "interactive": 3.25
-  },
-  "thermometer": {
-    "static": 2.64,
-    "interactive": 4.2
-  },
-  "moon-phase": {
-    "static": 1.67,
-    "interactive": 3.41
-  },
-  "hourglass": {
-    "static": 2.23,
-    "interactive": 4.16
-  },
-  "balance-beam": {
-    "static": 2.58,
-    "interactive": 5.16
-  },
-  "sprout-row": {
-    "static": 2.28,
-    "interactive": 4.84
-  },
-  "garden-grid": {
-    "static": 2.07,
-    "interactive": 4.67
-  },
-  "bubble-row": {
-    "static": 2.32,
-    "interactive": 4.78
-  },
-  "music-staff": {
-    "static": 3.01,
-    "interactive": 5.47
-  },
-  "tree-rings": {
-    "static": 2.35,
-    "interactive": 4.93
-  },
-  "city-skyline": {
-    "static": 2.68,
-    "interactive": 5.19
-  },
-  "honeycomb": {
-    "static": 2.43,
-    "interactive": 5.19
-  },
-  "constellation": {
-    "static": 3.22,
-    "interactive": 5.88
-  },
-  "polar-clock": {
-    "static": 3.35,
-    "interactive": 5.89
-  },
-  "spiral-year": {
-    "static": 2.99,
-    "interactive": 5.53
-  },
-  "breathing-dot": {
-    "static": 2.1,
-    "interactive": 4.12
-  },
-  "heartbeat-blip": {
-    "static": 2.44,
+    "static": 2.25,
     "interactive": 4.46
   },
-  "comet-trail": {
-    "static": 2.48,
-    "interactive": 5.58
-  },
-  "orbit-status": {
-    "static": 2.49,
-    "interactive": 4.56
-  },
-  "rate-volume": {
-    "static": 2.92,
-    "interactive": 5.61
-  },
-  "icon-array": {
-    "static": 2.68,
-    "interactive": 5.27
-  },
-  "time-in-range": {
-    "static": 2.58,
-    "interactive": 5.09
-  },
-  "hypnogram": {
-    "static": 2.93,
-    "interactive": 5.56
-  },
-  "eta-bar": {
-    "static": 2.3,
-    "interactive": 3.88
-  },
-  "waveform": {
-    "static": 2.62,
-    "interactive": 5.24
-  },
-  "event-raster": {
-    "static": 2.8,
-    "interactive": 5.93
-  },
-  "rubric-strip": {
-    "static": 2.89,
-    "interactive": 5.42
-  },
-  "token-confidence": {
-    "static": 1.08,
-    "interactive": 2.3
-  },
-  "wind-barb": {
-    "static": 2.75,
-    "interactive": 4.3
-  },
-  "star-spoke": {
-    "static": 2.45,
-    "interactive": 5.01
-  },
-  "minimap-strip": {
+  "mini-bar": {
     "static": 2.94,
-    "interactive": 4.83
+    "interactive": 5.2
   },
-  "dual-window-meter": {
-    "static": 2.88,
-    "interactive": 5.33
+  "pictogram-row": {
+    "static": 1.98,
+    "interactive": 4.35
   },
-  "depth-wedge": {
-    "static": 2.47,
-    "interactive": 4.93
+  "seismogram": {
+    "static": 2.52,
+    "interactive": 4.91
   },
-  "partition-strip": {
-    "static": 2.57,
-    "interactive": 5.43
+  "heat-strip": {
+    "static": 2.48,
+    "interactive": 4.65
   },
-  "calibration-strip": {
-    "static": 2.8,
-    "interactive": 5.29
+  "dot-plot": {
+    "static": 2.44,
+    "interactive": 4.78
   },
-  "confusion-grid": {
-    "static": 2.86,
+  "dumbbell": {
+    "static": 3.09,
     "interactive": 5.49
   },
-  "folded-day-band": {
-    "static": 2.58,
-    "interactive": 4.98
+  "paired-bars": {
+    "static": 2.7,
+    "interactive": 4.96
   },
-  "volume-profile": {
-    "static": 3.05,
-    "interactive": 5.68
+  "slope": {
+    "static": 3.85,
+    "interactive": 6.27
   },
-  "phase-trace": {
-    "static": 2.58,
+  "micro-scatter": {
+    "static": 1.89,
+    "interactive": 4.41
+  },
+  "segmented-bar": {
+    "static": 2.43,
+    "interactive": 4.7
+  },
+  "histogram-strip": {
+    "static": 2.21,
+    "interactive": 4.39
+  },
+  "micro-box": {
+    "static": 2.6,
+    "interactive": 4.78
+  },
+  "progress-ring": {
+    "static": 2.66,
+    "interactive": 4.04
+  },
+  "micro-donut": {
+    "static": 2.76,
+    "interactive": 5.02
+  },
+  "funnel": {
+    "static": 2.5,
+    "interactive": 4.73
+  },
+  "likert-strip": {
+    "static": 3.02,
+    "interactive": 5.3
+  },
+  "waterfall": {
+    "static": 2.97,
+    "interactive": 5.2
+  },
+  "bump-strip": {
+    "static": 2.17,
+    "interactive": 4.44
+  },
+  "dual-sparkline": {
+    "static": 3.55,
+    "interactive": 5.89
+  },
+  "stacked-area": {
+    "static": 3.15,
+    "interactive": 5.83
+  },
+  "ohlc": {
+    "static": 2.69,
+    "interactive": 5.02
+  },
+  "horizon": {
+    "static": 2.7,
     "interactive": 4.97
   },
-  "trace-fold": {
-    "static": 2.55,
-    "interactive": 5.4
+  "calendar-strip": {
+    "static": 2.35,
+    "interactive": 4.97
   },
-  "tape-gauge": {
-    "static": 3.45,
-    "interactive": 5.07
-  },
-  "station-glyph": {
-    "static": 3.47,
-    "interactive": 6.24
-  },
-  "cohort-triangle": {
-    "static": 2.69,
+  "event-timeline": {
+    "static": 2.89,
     "interactive": 5.37
   },
-  "streak-spark": {
-    "static": 2.8,
-    "interactive": 5.19
+  "coverage-strip": {
+    "static": 2.35,
+    "interactive": 4.58
   },
-  "grade-profile": {
-    "static": 2.64,
+  "benchmark-strip": {
+    "static": 2.94,
     "interactive": 5.13
   },
+  "percentile-ladder": {
+    "static": 3.34,
+    "interactive": 5.58
+  },
+  "graded-band": {
+    "static": 2.89,
+    "interactive": 5.18
+  },
+  "net-flow": {
+    "static": 3.12,
+    "interactive": 5.39
+  },
+  "retention-curve": {
+    "static": 3.27,
+    "interactive": 5.7
+  },
+  "burn-chart": {
+    "static": 3.34,
+    "interactive": 5.79
+  },
+  "error-budget": {
+    "static": 2.88,
+    "interactive": 5.2
+  },
+  "control-strip": {
+    "static": 3.08,
+    "interactive": 5.43
+  },
+  "forecast-cone": {
+    "static": 3.31,
+    "interactive": 5.73
+  },
+  "quantile-dots": {
+    "static": 2.73,
+    "interactive": 5.2
+  },
+  "ab-strips": {
+    "static": 3.09,
+    "interactive": 5.55
+  },
+  "shift-histogram": {
+    "static": 3.18,
+    "interactive": 5.62
+  },
+  "pareto-strip": {
+    "static": 2.72,
+    "interactive": 5.1
+  },
+  "data-diff": {
+    "static": 2.73,
+    "interactive": 5.06
+  },
+  "quadrant-dot": {
+    "static": 2.45,
+    "interactive": 4.75
+  },
+  "cycle-plot": {
+    "static": 2.89,
+    "interactive": 5.55
+  },
+  "change-point": {
+    "static": 3.5,
+    "interactive": 6.1
+  },
+  "ensemble-ghosts": {
+    "static": 3.05,
+    "interactive": 6.16
+  },
+  "tally-marks": {
+    "static": 1.55,
+    "interactive": 2.96
+  },
+  "dice-pips": {
+    "static": 1.59,
+    "interactive": 3.02
+  },
+  "fill-word": {
+    "static": 1.72,
+    "interactive": 3.07
+  },
+  "fat-digits": {
+    "static": 1.77,
+    "interactive": 2.95
+  },
+  "thermometer": {
+    "static": 2.51,
+    "interactive": 3.84
+  },
+  "moon-phase": {
+    "static": 1.55,
+    "interactive": 3.13
+  },
+  "hourglass": {
+    "static": 2.08,
+    "interactive": 3.83
+  },
+  "balance-beam": {
+    "static": 2.44,
+    "interactive": 4.78
+  },
+  "sprout-row": {
+    "static": 2.15,
+    "interactive": 4.45
+  },
+  "garden-grid": {
+    "static": 1.87,
+    "interactive": 4.23
+  },
+  "bubble-row": {
+    "static": 2.16,
+    "interactive": 4.41
+  },
+  "music-staff": {
+    "static": 2.85,
+    "interactive": 5.08
+  },
+  "tree-rings": {
+    "static": 2.22,
+    "interactive": 4.57
+  },
+  "city-skyline": {
+    "static": 2.52,
+    "interactive": 4.81
+  },
+  "honeycomb": {
+    "static": 2.24,
+    "interactive": 4.76
+  },
+  "constellation": {
+    "static": 3.01,
+    "interactive": 5.38
+  },
+  "polar-clock": {
+    "static": 3.17,
+    "interactive": 5.53
+  },
+  "spiral-year": {
+    "static": 2.78,
+    "interactive": 5.13
+  },
+  "breathing-dot": {
+    "static": 1.97,
+    "interactive": 3.84
+  },
+  "heartbeat-blip": {
+    "static": 2.32,
+    "interactive": 4.16
+  },
+  "comet-trail": {
+    "static": 2.34,
+    "interactive": 5.22
+  },
+  "orbit-status": {
+    "static": 2.35,
+    "interactive": 4.29
+  },
+  "rate-volume": {
+    "static": 2.77,
+    "interactive": 5.26
+  },
+  "icon-array": {
+    "static": 2.42,
+    "interactive": 4.72
+  },
+  "time-in-range": {
+    "static": 2.42,
+    "interactive": 4.65
+  },
+  "hypnogram": {
+    "static": 2.7,
+    "interactive": 5.11
+  },
+  "eta-bar": {
+    "static": 2.18,
+    "interactive": 3.61
+  },
+  "waveform": {
+    "static": 2.48,
+    "interactive": 4.86
+  },
+  "event-raster": {
+    "static": 2.57,
+    "interactive": 5.42
+  },
+  "rubric-strip": {
+    "static": 2.61,
+    "interactive": 4.88
+  },
+  "token-confidence": {
+    "static": 0.89,
+    "interactive": 2.15
+  },
+  "wind-barb": {
+    "static": 2.46,
+    "interactive": 3.88
+  },
+  "star-spoke": {
+    "static": 2.19,
+    "interactive": 4.52
+  },
+  "minimap-strip": {
+    "static": 2.77,
+    "interactive": 4.48
+  },
+  "dual-window-meter": {
+    "static": 2.7,
+    "interactive": 4.96
+  },
+  "depth-wedge": {
+    "static": 2.32,
+    "interactive": 4.56
+  },
+  "partition-strip": {
+    "static": 2.27,
+    "interactive": 4.88
+  },
+  "calibration-strip": {
+    "static": 2.64,
+    "interactive": 4.87
+  },
+  "confusion-grid": {
+    "static": 2.55,
+    "interactive": 4.96
+  },
+  "folded-day-band": {
+    "static": 2.41,
+    "interactive": 4.64
+  },
+  "volume-profile": {
+    "static": 2.89,
+    "interactive": 5.23
+  },
+  "phase-trace": {
+    "static": 2.36,
+    "interactive": 4.51
+  },
+  "trace-fold": {
+    "static": 2.38,
+    "interactive": 4.92
+  },
+  "tape-gauge": {
+    "static": 3.3,
+    "interactive": 4.75
+  },
+  "station-glyph": {
+    "static": 3.28,
+    "interactive": 5.87
+  },
+  "cohort-triangle": {
+    "static": 2.46,
+    "interactive": 4.89
+  },
+  "streak-spark": {
+    "static": 2.55,
+    "interactive": 4.75
+  },
+  "grade-profile": {
+    "static": 2.48,
+    "interactive": 4.72
+  },
   "win-prob-worm": {
-    "static": 3.78,
-    "interactive": 6.23
+    "static": 3.54,
+    "interactive": 5.77
   },
   "queue-depth": {
-    "static": 3.38,
-    "interactive": 5.95
+    "static": 3.25,
+    "interactive": 5.61
   },
   "spread-band": {
-    "static": 3.41,
-    "interactive": 6.02
+    "static": 3.24,
+    "interactive": 5.6
   },
   "bias-strip": {
-    "static": 2.83,
-    "interactive": 5.45
+    "static": 2.66,
+    "interactive": 5.03
   },
   "percentile-trace": {
-    "static": 3.08,
-    "interactive": 5.65
+    "static": 2.87,
+    "interactive": 5.2
   },
   "annotations": {
-    "static": 1.65
+    "static": 1.6
   },
   "theme": {
-    "static": 2.19
+    "static": 2.16
   },
   "motion": {
-    "static": 3.27
+    "static": 3.1
   },
   "fluid": {
-    "static": 0.41
+    "static": 0.31
   }
 }
