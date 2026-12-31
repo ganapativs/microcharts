@@ -7,14 +7,14 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "0.1.17",
+  "version": "0.2.0",
   "websiteUrl": "https://microcharts.dev/docs/mcp",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@microcharts/mcp",
-      "version": "0.1.17",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }
